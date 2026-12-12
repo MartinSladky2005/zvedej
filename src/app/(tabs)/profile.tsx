@@ -29,7 +29,7 @@ export default function ProfileTab() {
                   pointerEvents="none"
                   style={{ position: 'absolute', top: -2, right: -4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}
                 >
-                  <T v="caption" color="#FFF" style={{ fontWeight: '800', fontSize: 11 }}>
+                  <T v="caption" color="#FFF" style={{ fontWeight: '800', fontSize: 12 }}>
                     {unread > 9 ? '9+' : unread}
                   </T>
                 </View>

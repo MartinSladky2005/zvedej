@@ -155,7 +155,7 @@ export function LogFeedback({ athleteId, logId }: { athleteId: string; logId: st
                       <View
                         style={{ backgroundColor: colors.primarySoft, borderRadius: 6, borderCurve: 'continuous', paddingHorizontal: 6, paddingVertical: 1 }}
                       >
-                        <T v="caption" color={colors.primary} style={{ fontFamily: FONTS.bold, fontSize: 10 }}>
+                        <T v="caption" color={colors.primary} style={{ fontFamily: FONTS.bold, fontSize: 12 }}>
                           {t('coach.coachBadge')}
                         </T>
                       </View>

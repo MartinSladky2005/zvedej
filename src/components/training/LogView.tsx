@@ -314,14 +314,14 @@ function LogCard({
           <T
             v="caption"
             color="rgba(255,255,255,0.85)"
-            style={{ fontFamily: FONTS.bold, textTransform: 'uppercase', fontSize: 11 }}
+            style={{ fontFamily: FONTS.bold, textTransform: 'uppercase', fontSize: 12 }}
           >
             {formatDate(log.date, locale, { weekday: 'short' }).replace('.', '')}
           </T>
           <T color="#FFF" style={{ fontFamily: FONTS.black, fontSize: 22, lineHeight: 26 }}>
             {d.getDate()}
           </T>
-          <T v="caption" color="rgba(255,255,255,0.85)" style={{ fontSize: 11 }}>
+          <T v="caption" color="rgba(255,255,255,0.85)" style={{ fontSize: 12, fontWeight: '600' }}>
             {`${d.getMonth() + 1}.`}
           </T>
         </View>

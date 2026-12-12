@@ -34,22 +34,9 @@ import { useSettings } from '../providers/SettingsProvider';
 import { useTraining } from '../providers/TrainingProvider';
 import { OfflineBadge } from '../components/OfflineBadge';
 import { onRestEvent } from '../lib/restEvents';
+import { easedGradient } from '../lib/gradient';
 
 const RPE = range(1, 10, 0.5);
-
-function withAlpha(hex: string, alpha: number) {
-  const h = hex.replace('#', '');
-  const n = parseInt(
-    h.length === 3
-      ? h
-          .split('')
-          .map((c) => c + c)
-          .join('')
-      : h,
-    16,
-  );
-  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
-}
 
 /** Modrý pruh, který plynule ubíhá zprava doleva; jeho pravý okraj je měkký jako mlha. */
 function RestFill({ until, total, color }: { until: number; total: number; color: string }) {
@@ -65,13 +52,18 @@ function RestFill({ until, total, color }: { until: number; total: number; color
     return () => anim.stop();
   }, [until, total, w, prog]);
   const translateX = prog.interpolate({ inputRange: [0, 1], outputRange: [-(w + FOG), 0] });
+  // mlha na okraji slábne po plynulé křivce (bez viditelné hrany)
+  const eased = easedGradient(color, 1, 0, w / (w + FOG || 1), 1);
+  const fog = {
+    colors: [color, ...eased.colors] as [string, string, ...string[]],
+    locations: [0, ...eased.locations] as [number, number, ...number[]],
+  };
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
       {w > 0 && (
         <Animated.View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: w + FOG, transform: [{ translateX }] }}>
           <LinearGradient
-            colors={[color, color, withAlpha(color, 0.55), withAlpha(color, 0)]}
-            locations={[0, w / (w + FOG), (w + FOG * 0.45) / (w + FOG), 1]}
+            {...fog}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={StyleSheet.absoluteFill}

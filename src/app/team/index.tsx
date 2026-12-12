@@ -258,7 +258,7 @@ function Mini({ label, value, danger }: { label: string; value: string; danger?:
       <T style={{ fontFamily: FONTS.black, fontSize: 15 }} color={danger ? colors.accent : undefined} numberOfLines={1}>
         {value}
       </T>
-      <T v="caption" muted numberOfLines={1} style={{ fontSize: 11 }}>
+      <T v="caption" muted numberOfLines={1} style={{ fontSize: 12 }}>
         {label}
       </T>
     </View>

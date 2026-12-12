@@ -191,10 +191,10 @@ function TimeChart({ maxes, best }: { maxes: Pt[]; best: Pt[] }) {
   return (
     <View style={{ gap: 4 }}>
       <View style={{ height: H }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-        <T v="caption" muted style={{ position: 'absolute', left: 0, top: -2, fontSize: 10 }}>
+        <T v="caption" muted style={{ position: 'absolute', left: 0, top: -2, fontSize: 11, fontWeight: '600' }}>
           {hi} {unit}
         </T>
-        <T v="caption" muted style={{ position: 'absolute', left: 0, bottom: -2, fontSize: 10 }}>
+        <T v="caption" muted style={{ position: 'absolute', left: 0, bottom: -2, fontSize: 11, fontWeight: '600' }}>
           {lo} {unit}
         </T>
         {w > 0 && (

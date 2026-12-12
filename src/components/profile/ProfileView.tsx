@@ -76,7 +76,15 @@ export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own
         </Row>
         <View style={{ gap: 2 }}>
           <T v="h3">{name || '—'}</T>
-          {profile.motto ? <T style={{ fontStyle: 'italic' }}>„{profile.motto}“</T> : null}
+          {profile.motto ? (
+            // úvodní uvozovka visí do okraje, takže text lícuje se jménem nad ním
+            <View>
+              <T aria-hidden style={{ fontStyle: 'italic', position: 'absolute', left: -7 }}>
+                „
+              </T>
+              <T style={{ fontStyle: 'italic' }}>{profile.motto}“</T>
+            </View>
+          ) : null}
         </View>
         <Row style={{ flexWrap: 'wrap' }} gap={6}>
           {club && (

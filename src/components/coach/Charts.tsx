@@ -41,7 +41,7 @@ export function BarChart({ bars, format }: { bars: { label: string; value: numbe
       </View>
       <View style={{ flexDirection: 'row', gap }}>
         {bars.map((b, i) => (
-          <T key={i} v="caption" muted style={{ flex: 1, textAlign: 'center', fontSize: 10 }} numberOfLines={1}>
+          <T key={i} v="caption" muted style={{ flex: 1, textAlign: 'center', fontSize: 11, fontWeight: '600' }} numberOfLines={1}>
             {/* u hodně sloupců jen každý třetí popisek, aby se vešly */}
             {bars.length <= 8 || (bars.length - 1 - i) % 3 === 0 ? b.label : ''}
           </T>

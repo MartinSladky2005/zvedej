@@ -8,6 +8,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, FlatList, Platform, Pressable, StyleSheet, View, type ListViewToken } from 'react-native';
 import { clubName } from '../../lib/clubs';
 import { currentMonthKey } from '../../lib/date';
+import { easedGradient } from '../../lib/gradient';
 import type { ChallengeVideo } from '../../lib/types';
 import { useSettings } from '../../providers/SettingsProvider';
 import { Avatar, T } from '../ui';
@@ -184,7 +185,7 @@ function ReelItem({
 
       <LinearGradient
         pointerEvents="none"
-        colors={['transparent', 'rgba(0,0,0,0.75)']}
+        {...SHADE}
         style={[styles.bottomShade, { height: 260 + bottomInset }]}
       />
 
@@ -276,6 +277,9 @@ function ReelVideo({ uri, playing }: { uri: string; playing: boolean }) {
     </>
   );
 }
+
+/** ztmavení pod popiskem videa – plynulý náběh, žádná viditelná hrana */
+const SHADE = easedGradient('#000000', 0, 0.75);
 
 const styles = StyleSheet.create({
   center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },

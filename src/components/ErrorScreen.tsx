@@ -46,5 +46,5 @@ const styles = StyleSheet.create({
   btnText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
   link: { padding: 10 },
   linkText: { color: '#11457E', fontWeight: '700' },
-  detail: { marginTop: 12, fontSize: 11, color: '#9DB0CC', textAlign: 'center' },
+  detail: { marginTop: 12, fontSize: 12, color: '#9DB0CC', textAlign: 'center' },
 });

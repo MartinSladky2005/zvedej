@@ -307,7 +307,12 @@ export function Button({
       ) : (
         <>
           {icon && <Ionicons name={icon} size={small ? 16 : 19} color={fg} />}
-          <RNText style={{ color: fg, fontFamily: FONTS.bold, fontSize: small ? 13.5 : 15.5, letterSpacing: 0 }}>{title}</RNText>
+          <RNText
+            numberOfLines={1}
+            style={{ color: fg, fontFamily: FONTS.bold, fontSize: small ? 13.5 : 15.5, letterSpacing: 0, flexShrink: 1 }}
+          >
+            {title}
+          </RNText>
         </>
       )}
     </PressScale>
@@ -539,7 +544,7 @@ export function Avatar({ uri, name, size = 44, ring }: { uri?: string | null; na
 
 export function Stat({ value, label }: { value: string | number; label: string }) {
   return (
-    <View style={{ alignItems: 'center', minWidth: 64 }}>
+    <View style={{ alignItems: 'center', minWidth: 56, flexShrink: 1 }}>
       <T v="h2">{value}</T>
       <T v="caption" muted>
         {label}

@@ -133,6 +133,6 @@ const styles = StyleSheet.create({
     textShadowRadius: 8,
   },
   byWrap: { position: 'absolute', left: 0, right: 0 },
-  byWord: { color: 'rgba(255,255,255,0.75)', fontSize: 14, fontWeight: '300', letterSpacing: 1.2, textAlign: 'center' },
-  by: { color: 'rgba(255,255,255,0.92)', fontSize: 16, fontWeight: '300', letterSpacing: 1.2, textAlign: 'center' },
+  byWord: { color: 'rgba(255,255,255,0.75)', fontSize: 14, fontWeight: '500', letterSpacing: 1.2, textAlign: 'center' },
+  by: { color: 'rgba(255,255,255,0.92)', fontSize: 16, fontWeight: '500', letterSpacing: 1.2, textAlign: 'center' },
 });
