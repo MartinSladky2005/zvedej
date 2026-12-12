@@ -490,7 +490,7 @@ export function Chip({ label, on, onPress, icon }: { label: string; on?: boolean
       }}
       style={[
         styles.chip,
-        { borderColor: on ? colors.accent : colors.border, backgroundColor: on ? colors.accent : colors.surface },
+        { borderColor: on ? colors.primary : colors.border, backgroundColor: on ? colors.primary : colors.surface },
       ]}
     >
       {icon && <Ionicons name={icon} size={14} color={on ? colors.onPrimary : colors.text} />}
@@ -642,8 +642,8 @@ export function ListItem({
     <Row style={{ paddingVertical: 12, paddingHorizontal: 14, minHeight: 52 }} gap={12}>
       {left}
       {icon && !left && (
-        <View style={[styles.listIcon, { backgroundColor: danger ? 'transparent' : colors.primarySoft }]}>
-          <Ionicons name={icon} size={18} color={danger ? colors.danger : colors.primary} />
+        <View style={styles.listIcon}>
+          <Ionicons name={icon} size={20} color={danger ? colors.danger : colors.textMuted} />
         </View>
       )}
       <View style={{ flex: 1 }}>
@@ -989,7 +989,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   group: { borderRadius: radius.lg, borderCurve: 'continuous', borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
-  listIcon: { width: 30, height: 30, borderRadius: 8, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
+  listIcon: { width: 24, alignItems: 'center', justifyContent: 'center' },
   sheet: { borderTopLeftRadius: 22, borderTopRightRadius: 22, borderCurve: 'continuous', paddingTop: 8 },
   grabberArea: { paddingTop: 2, paddingBottom: 12, alignItems: 'center' },
   grabber: { width: 40, height: 5, borderRadius: 3 },

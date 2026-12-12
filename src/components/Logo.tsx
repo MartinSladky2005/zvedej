@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import React from 'react';
-import Svg, { Defs, G, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { G, Rect } from 'react-native-svg';
 
 export const PLATE_RED = '#D7141A';
 export const PLATE_BLUE = '#1E5AA8';
@@ -60,13 +60,7 @@ export function BarbellLogo({ size = 120 }: { size?: number; color?: string; acc
 export function AppIcon({ size = 96 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">
-      <Defs>
-        <LinearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#1E5AA8" />
-          <Stop offset="1" stopColor="#09264A" />
-        </LinearGradient>
-      </Defs>
-      <Rect x="0" y="0" width="100" height="100" rx="24" fill="url(#g)" />
+      <Rect x="0" y="0" width="100" height="100" rx="24" fill="#11457E" />
       <G transform="translate(5 32) scale(0.3)">
         <BarbellEnd />
         <Rect x="118" y="56" width="64" height="8" rx="3" fill="#FFFFFF" />

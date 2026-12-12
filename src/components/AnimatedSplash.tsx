@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useBottomInset } from '../lib/insets';
@@ -90,7 +89,7 @@ export function AnimatedSplash({ ready, onDone }: { ready: boolean; onDone: () =
 
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { opacity: fade, zIndex: 100 }]} pointerEvents={ready ? 'none' : 'auto'}>
-      <LinearGradient colors={[BLUE[500], BLUE[600], BLUE[800]]} style={StyleSheet.absoluteFill} />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: BLUE[600] }]} />
       <View style={styles.center}>
         {/* činka jako na závodech: nápis Zvedej je v prostoru mezi kotouči */}
         <Animated.View style={[styles.barbell, { transform: [{ translateY }] }]}>

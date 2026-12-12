@@ -428,7 +428,7 @@ function Notice({
   );
 }
 
-/** Nadpis oddílu: barevná ikona v kroužku, název a volitelný podtitul */
+/** Nadpis oddílu: název a volitelný podtitul (ikona a barva se už nekreslí) */
 function SectionHead({
   icon,
   color,
@@ -441,19 +441,8 @@ function SectionHead({
   sub?: string;
 }) {
   return (
-    <Row gap={10} style={{ marginTop: 6 }}>
-      <View
-        style={{
-          width: 34,
-          height: 34,
-          borderRadius: 17,
-          backgroundColor: color,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Ionicons name={icon} size={18} color="#FFF" />
-      </View>
+    // nadpis sekce bez barevného kolečka s ikonou: stačí text
+    <Row gap={10} style={{ marginTop: 8 }}>
       <View style={{ flex: 1 }}>
         <T v="h2" style={{ fontSize: 20 }}>
           {title}

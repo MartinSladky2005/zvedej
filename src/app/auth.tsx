@@ -1,7 +1,6 @@
 import { Captcha, captchaRequired } from '../components/Captcha';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -113,7 +112,7 @@ export default function AuthScreen() {
   return (
     // na počítači: vlevo modrá úvodní plocha s logem, vpravo formulář
     <View style={{ flex: 1, backgroundColor: colors.bg, flexDirection: desktop ? 'row' : 'column' }}>
-      <LinearGradient colors={[BLUE[500], BLUE[800]]} style={desktop ? { flex: 1, justifyContent: 'center' } : styles.hero}>
+      <View style={[desktop ? { flex: 1, justifyContent: 'center' } : styles.hero, { backgroundColor: BLUE[600] }]}>
         <SafeAreaView edges={['top']} style={{ alignItems: 'center', gap: 6, paddingBottom: 28, paddingTop: 24 }}>
           <BarbellLogo size={150} color="#FFFFFF" accent={BLUE[200]} />
           <T v="h1" color="#FFFFFF" style={{ fontSize: 40, fontWeight: '900' }}>
@@ -123,7 +122,7 @@ export default function AuthScreen() {
             {t('auth.subtitle')}
           </T>
         </SafeAreaView>
-      </LinearGradient>
+      </View>
 
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

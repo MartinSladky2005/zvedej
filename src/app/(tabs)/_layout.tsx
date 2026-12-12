@@ -71,7 +71,7 @@ function InstaTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
         } else {
           const i = ICONS[route.name];
           label = t(i.label);
-          icon = <Ionicons name={focused ? i.on : i.off} size={27} color={focused && !dark ? colors.accent : fg} />;
+          icon = <Ionicons name={focused ? i.on : i.off} size={27} color={focused && !dark ? colors.primary : fg} />;
         }
         return (
           <Pressable
@@ -100,7 +100,7 @@ function InstaTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
             ) : (
               <TourTarget id={`tab-${route.name}`} style={{ alignItems: 'center', gap: 4, paddingHorizontal: 6 }}>
                 {icon}
-                <View style={[styles.dot, { backgroundColor: focused ? (dark ? '#FFF' : colors.accent) : 'transparent' }]} />
+                <View style={[styles.dot, { backgroundColor: focused ? (dark ? '#FFF' : colors.primary) : 'transparent' }]} />
               </TourTarget>
             )}
           </Pressable>

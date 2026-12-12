@@ -120,9 +120,9 @@ export function CheckIn({
                   borderRadius: 8, borderCurve: 'continuous',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: n <= level ? colors.accent : colors.surface,
+                  backgroundColor: n <= level ? colors.primary : colors.surface,
                   borderWidth: 1,
-                  borderColor: n <= level ? colors.accent : colors.border,
+                  borderColor: n <= level ? colors.primary : colors.border,
                 }}
               >
                 <T v="caption" color={n <= level ? '#FFF' : colors.textMuted}>

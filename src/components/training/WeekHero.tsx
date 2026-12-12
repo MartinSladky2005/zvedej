@@ -1,11 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { addDays, parseISODate, startOfWeek, toISODate, weekdayMon0 } from '../../lib/date';
 import { plural, type TKey } from '../../lib/i18n';
-import { BLUE, FONTS, FLAG } from '../../lib/theme';
+import { FONTS, FLAG } from '../../lib/theme';
 import { weekStats, weekStreak } from '../../lib/training';
 import type { TrainingData, TrainingPlan } from '../../lib/types';
 import { useSettings } from '../../providers/SettingsProvider';
@@ -46,8 +45,8 @@ function Ring({ progress, size = 86, stroke = 9 }: { progress: number; size?: nu
 }
 
 /**
- * Hlavní karta záložky Dnes: série týdnů s plamenem, kroužek týdenního cíle
- * a pás sedmi dní (odtrénované dny, dnešek, naplánované dny).
+ * Hlavní karta záložky Dnes jako výsledková tabule: jednobarevná plocha, velká čísla,
+ * kroužek týdenního cíle a pás sedmi dní (odtrénované dny, dnešek, naplánované dny).
  */
 export function WeekHero({ data, plan }: { data: TrainingData; plan: TrainingPlan | null }) {
   const { t, settings } = useSettings();
@@ -67,13 +66,10 @@ export function WeekHero({ data, plan }: { data: TrainingData; plan: TrainingPla
   const reached = done >= goal;
 
   return (
-    <LinearGradient colors={[BLUE[500], BLUE[600], BLUE[800]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.card}>
+    <View style={styles.card}>
       <View style={styles.top}>
         <View style={{ flex: 1, gap: 2 }}>
-          <View style={styles.flameRow}>
-            <Ionicons name="flame" size={30} color={streak > 0 ? '#FF8A3D' : 'rgba(255,255,255,0.35)'} />
-            <Text style={styles.big}>{streak}</Text>
-          </View>
+          <Text style={[styles.big, streak === 0 && { color: 'rgba(255,255,255,0.45)' }]}>{streak}</Text>
           <Text style={styles.sub}>
             {streak > 0 ? `${plural(settings.lang, 'week', streak).replace(/^\d+ /, '')} ${t('cel.inRow')}` : t('tr.streakStart')}
           </Text>
@@ -107,31 +103,30 @@ export function WeekHero({ data, plan }: { data: TrainingData; plan: TrainingPla
               <View
                 style={[
                   styles.dot,
-                  on && { backgroundColor: FLAG.red, borderColor: FLAG.red },
+                  on && { backgroundColor: '#FFF', borderColor: '#FFF' },
                   !on && plannedDay && { borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.6)' },
                   isToday && !on && { borderColor: '#FFF', borderWidth: 2 },
                 ]}
               >
-                {on && <Ionicons name="checkmark" size={16} color="#FFF" />}
+                {on && <Ionicons name="checkmark" size={16} color={FLAG.blue} />}
               </View>
             </View>
           );
         })}
       </View>
-    </LinearGradient>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 24, borderCurve: 'continuous', padding: 18, gap: 18, overflow: 'hidden' },
+  card: { backgroundColor: FLAG.blue, borderRadius: 24, borderCurve: 'continuous', padding: 20, gap: 20, overflow: 'hidden' },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  flameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  big: { color: '#FFF', fontSize: 44, lineHeight: 48, fontFamily: FONTS.black, fontVariant: ['tabular-nums'] },
+  big: { color: '#FFF', fontSize: 52, lineHeight: 56, fontFamily: FONTS.black, fontVariant: ['tabular-nums'] },
   sub: { color: 'rgba(255,255,255,0.85)', fontSize: 15, fontWeight: '500' },
   ton: { color: 'rgba(255,255,255,0.65)', fontSize: 13, marginTop: 4 },
   ringWrap: { alignItems: 'center', gap: 4 },
   ringCenter: { position: 'absolute', top: 0, height: 86, width: 86, alignItems: 'center', justifyContent: 'center' },
-  ringText: { color: '#FFF', fontSize: 26, fontFamily: FONTS.black },
+  ringText: { color: '#FFF', fontSize: 26, fontFamily: FONTS.black, fontVariant: ['tabular-nums'] },
   ringOf: { color: 'rgba(255,255,255,0.6)', fontSize: 16, fontFamily: FONTS.semi },
   ringLabel: { color: 'rgba(255,255,255,0.8)', fontSize: 12, fontFamily: FONTS.semi, letterSpacing: 0.4 },
   days: { flexDirection: 'row', justifyContent: 'space-between' },

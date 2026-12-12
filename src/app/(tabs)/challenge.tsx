@@ -223,7 +223,7 @@ export default function ChallengeScreen() {
           </Row>
           {theme && (
             <Pressable onPress={() => setRules(true)} style={styles.themePill}>
-              <Ionicons name="flame" size={14} color="#F2C230" />
+              <Ionicons name="calendar-outline" size={14} color="rgba(255,255,255,0.75)" />
               <T v="small" color="#FFF" numberOfLines={1} style={{ flexShrink: 1 }}>
                 <T v="small" color="rgba(255,255,255,0.75)">
                   {t('ch.theme')}:{' '}

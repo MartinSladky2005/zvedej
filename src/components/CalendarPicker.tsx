@@ -59,7 +59,7 @@ export function CalendarPicker({ value, onChange }: { value: string; onChange: (
                     alignItems: 'center',
                     justifyContent: 'center',
                     borderRadius: radius.pill,
-                    backgroundColor: on ? colors.accent : 'transparent',
+                    backgroundColor: on ? colors.primary : 'transparent',
                     borderWidth: isToday && !on ? 1.5 : 0,
                     borderColor: colors.primary,
                   }}

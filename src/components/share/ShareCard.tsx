@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Asset } from 'expo-asset';
-import { LinearGradient } from 'expo-linear-gradient';
 import React, { forwardRef } from 'react';
 import { Image, Platform, Text, View, type TextStyle } from 'react-native';
 import { exerciseName } from '../../data/exercises';
@@ -68,12 +67,7 @@ export const ShareCard = forwardRef<CardRef, ShareCardProps>(function ShareCard(
 
   return (
     <View ref={ref} collapsable={false} style={{ width, height, overflow: 'hidden' }}>
-      <LinearGradient
-        colors={[BLUE[500], BLUE[600], BLUE[800]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0.4, y: 1 }}
-        style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
-      />
+      <View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: BLUE[600] }} />
       {/* jemné kruhy v pozadí – „kotouče“ */}
       <View
         style={{
@@ -263,7 +257,6 @@ function WorkoutBody({
 
       {streak > 0 ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * u }}>
-          <Ionicons name="flame" size={22 * u} color="#FF8A3D" />
           <Text style={txt(16, FONTS.bold)}>{labels.weeksInRow}</Text>
         </View>
       ) : null}

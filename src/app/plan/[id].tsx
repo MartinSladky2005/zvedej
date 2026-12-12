@@ -101,12 +101,12 @@ export default function PlanEditor() {
             {[1, 2, 3].map((n) => (
               <View
                 key={n}
-                style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: n <= step ? colors.accent : colors.border }}
+                style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: n <= step ? colors.primary : colors.border }}
               />
             ))}
           </Row>
           <Row style={{ justifyContent: 'space-between' }}>
-            <T v="label" color={colors.accent}>
+            <T v="label" color={colors.primary}>
               {t('tr.step', { n: step, total: 3 })}
             </T>
             <T v="label" muted>

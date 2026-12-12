@@ -226,7 +226,7 @@ function WeekHeader({ section, label }: { section: WeekSection; label: string | 
                     borderRadius: 15,
                     alignItems: 'center',
                     justifyContent: 'center',
-                    backgroundColor: on ? colors.accent : 'transparent',
+                    backgroundColor: on ? colors.primary : 'transparent',
                     borderWidth: on ? 0 : isToday ? 2 : 1.5,
                     borderColor: isToday ? colors.primary : colors.border,
                   }}
@@ -307,7 +307,7 @@ function LogCard({
             width: 54,
             paddingVertical: 7,
             borderRadius: 14, borderCurve: 'continuous',
-            backgroundColor: isToday ? colors.accent : colors.primary,
+            backgroundColor: colors.primary,
             alignItems: 'center',
           }}
         >
@@ -331,7 +331,7 @@ function LogCard({
           </T>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 2 }}>
             {isToday ? (
-              <T v="caption" color={colors.accent} style={{ fontFamily: FONTS.bold }}>
+              <T v="caption" color={colors.primary} style={{ fontFamily: FONTS.bold }}>
                 {t('log.today')}
               </T>
             ) : null}
