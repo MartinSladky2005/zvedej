@@ -2,7 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { springConfig, useReducedMotion } from '../../lib/motion';
 import { useBottomInset } from '../../lib/insets';
 import { LionLogo } from '../../components/Logo';
 import { TourTarget } from '../../components/tour/TourTarget';
@@ -27,6 +28,7 @@ function InstaTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const dark = state.routes[state.index]?.name === 'challenge';
   const fg = dark ? '#FFFFFF' : colors.text;
   const desktop = useIsDesktop();
+  if (!desktop) return <FloatingTabBar state={state} emitter={emitter} navigateToTab={navigateToTab} />;
 
   return (
     <View
@@ -110,6 +112,137 @@ function InstaTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   );
 }
 
+/** Pružina pro rozměry (šířka/poloha) – ty nejdou animovat v nativním vlákně. */
+const layoutSpring = (v: Animated.Value, to: number, response: number, damping: number) =>
+  Animated.spring(v, { toValue: to, ...springConfig(response, damping), useNativeDriver: false });
+
+/**
+ * Plovoucí spodní lišta (telefon): ikony s popisky v zaoblené „pilulce“.
+ * Výběr se při přepnutí přelije jako kapka – přední okraj vyrazí rychleji než zadní,
+ * takže se cestou natáhne a v cíli zase stáhne.
+ */
+function FloatingTabBar({ state, emitter, navigateToTab }: Pick<BottomTabBarProps, 'state' | 'emitter' | 'navigateToTab'>) {
+  const bottomInset = useBottomInset();
+  const { colors, t, tap } = useSettings();
+  const { profile } = useAuth();
+  const reduce = useReducedMotion();
+  const video = state.routes[state.index]?.name === 'challenge';
+  const n = state.routes.length;
+  const [w, setW] = React.useState(0);
+  const itemW = w > 0 ? w / n : 0;
+  const [left] = React.useState(() => new Animated.Value(0));
+  const [right] = React.useState(() => new Animated.Value(0));
+  const placed = React.useRef(false);
+  const prev = React.useRef(state.index);
+
+  React.useEffect(() => {
+    if (!itemW) return;
+    const L = state.index * itemW + PAD;
+    const R = (state.index + 1) * itemW - PAD;
+    const forward = state.index >= prev.current;
+    prev.current = state.index;
+    if (!placed.current || reduce) {
+      left.setValue(L);
+      right.setValue(R);
+      placed.current = true;
+      return;
+    }
+    // vede okraj ve směru pohybu, druhý dobíhá s mírným zpožděním
+    const lead = (v: Animated.Value, to: number) => layoutSpring(v, to, 0.3, 0.92);
+    const trail = (v: Animated.Value, to: number) => layoutSpring(v, to, 0.5, 0.9);
+    Animated.parallel(forward ? [trail(left, L), lead(right, R)] : [lead(left, L), trail(right, R)]).start();
+  }, [state.index, itemW, reduce, left, right]);
+
+  const dark = video || colors.bg !== '#FFFFFF';
+  const pillBg = video ? '#1C1C1E' : dark ? colors.surface : colors.bg;
+  const blob = video ? 'rgba(255,255,255,0.16)' : colors.primarySoft;
+  const on = video ? '#FFFFFF' : colors.primaryText;
+  const off = video ? 'rgba(255,255,255,0.62)' : colors.textMuted;
+
+  return (
+    <View
+      style={{
+        backgroundColor: video ? '#000000' : colors.bg,
+        paddingHorizontal: 14,
+        paddingTop: 6,
+        // iPhony s tlačítkem nemají spodní odsazení – lišta by byla nalepená u okraje displeje
+        paddingBottom: Math.max(bottomInset, 12),
+      }}
+    >
+      <View
+        onLayout={(e) => setW(e.nativeEvent.layout.width)}
+        style={[
+          styles.pill,
+          {
+            backgroundColor: pillBg,
+            borderColor: video ? '#2C2C2E' : colors.border,
+            boxShadow: dark ? '0 6px 20px rgba(0,0,0,0.45)' : '0 6px 20px rgba(11,27,51,0.10)',
+          },
+        ]}
+      >
+        {itemW > 0 && (
+          <Animated.View
+            pointerEvents="none"
+            style={[styles.blob, { backgroundColor: blob, left, width: Animated.subtract(right, left) }]}
+          />
+        )}
+        {state.routes.map((route, index) => {
+          const focused = state.index === index;
+          const color = focused ? on : off;
+          const onPress = () => {
+            tap();
+            const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+            if (event.defaultPrevented) return;
+            emitTabEnter(route.name);
+            if (!focused) navigateToTab(route.key);
+          };
+          let icon: React.ReactNode;
+          let label: string;
+          if (route.name === 'index') {
+            label = t('tab.csv');
+            icon = (
+              <View style={{ opacity: focused ? 1 : 0.65 }}>
+                <LionLogo height={24} />
+              </View>
+            );
+          } else if (route.name === 'profile') {
+            label = t('tab.profile');
+            icon = (
+              <View style={[styles.avatarWrap, { borderColor: focused ? on : 'transparent' }]}>
+                <Avatar uri={profile?.avatarUrl} name={`${profile?.firstName ?? ''} ${profile?.lastName ?? ''}`} size={20} />
+              </View>
+            );
+          } else {
+            const i = ICONS[route.name];
+            label = t(route.name === 'challenge' ? 'tab.challengeShort' : i.label);
+            icon = <Ionicons name={focused ? i.on : i.off} size={22} color={color} />;
+          }
+          return (
+            <Pressable
+              key={route.key}
+              accessibilityRole="tab"
+              accessibilityLabel={label}
+              accessibilityState={{ selected: focused }}
+              onPress={onPress}
+              style={styles.pillItem}
+            >
+              <TourTarget id={`tab-${route.name}`} style={{ alignItems: 'center', gap: 3 }}>
+                <View style={{ height: 26, justifyContent: 'center' }}>{icon}</View>
+                <Text numberOfLines={1} style={[styles.pillLabel, { color, fontWeight: focused ? '700' : '600' }]}>
+                  {label}
+                </Text>
+              </TourTarget>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+/** mezera mezi okrajem pilulky a výběrem */
+const PAD = 4;
+
 export default function TabsLayout() {
   // na počítači (široké okno v prohlížeči) je navigace vlevo, na telefonu dole
   const desktop = useIsDesktop();
@@ -151,6 +284,16 @@ const styles = StyleSheet.create({
   item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 44 },
   avatarWrap: { borderWidth: 2, borderRadius: 20, borderCurve: 'continuous', padding: 1 },
   dot: { width: 4, height: 4, borderRadius: 2 },
+  pill: {
+    flexDirection: 'row',
+    height: 62,
+    borderRadius: 31,
+    borderCurve: 'continuous',
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  blob: { position: 'absolute', top: PAD, bottom: PAD, borderRadius: 27, borderCurve: 'continuous' },
+  pillItem: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44 },
+  pillLabel: { fontSize: 11, letterSpacing: 0 },
   side: {
     width: SIDEBAR_WIDTH,
     borderRightWidth: StyleSheet.hairlineWidth,

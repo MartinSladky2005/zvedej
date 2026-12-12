@@ -1061,6 +1061,7 @@ const cs = {
   'unsaved.title': 'Zahodit změny?',
   'unsaved.discard': 'Zahodit',
   'unsaved.keep': 'Pokračovat v úpravách',
+  'tab.challengeShort': 'Videa',
 };
 
 export type TKey = keyof typeof cs;
@@ -2113,6 +2114,7 @@ const en: Dict = {
   'unsaved.title': 'Discard changes?',
   'unsaved.discard': 'Discard',
   'unsaved.keep': 'Keep editing',
+  'tab.challengeShort': 'Videos',
 };
 
 const sk: Dict = {
@@ -3162,6 +3164,7 @@ const sk: Dict = {
   'unsaved.title': 'Zahodiť zmeny?',
   'unsaved.discard': 'Zahodiť',
   'unsaved.keep': 'Pokračovať v úpravách',
+  'tab.challengeShort': 'Videá',
 };
 
 export const DICTS: Record<Lang, Dict> = { cs, en, sk };

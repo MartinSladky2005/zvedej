@@ -1,3 +1,4 @@
+import { TiltCard } from '../TiltCard';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
@@ -66,7 +67,7 @@ export function WeekHero({ data, plan }: { data: TrainingData; plan: TrainingPla
   const reached = done >= goal;
 
   return (
-    <View style={styles.card}>
+    <TiltCard style={styles.card}>
       <View style={styles.top}>
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={[styles.big, streak === 0 && { color: 'rgba(255,255,255,0.45)' }]}>{streak}</Text>
@@ -114,7 +115,7 @@ export function WeekHero({ data, plan }: { data: TrainingData; plan: TrainingPla
           );
         })}
       </View>
-    </View>
+    </TiltCard>
   );
 }
 
