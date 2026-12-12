@@ -38,6 +38,42 @@
 
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
+      /* bez rámečku kolem tlačítek po fokusu */
+      [role]:focus,
+      [tabindex]:focus,
+      a:focus {
+        outline: none;
+      }
+      /* myš: jemná odezva při najetí (jen zařízení, která umí hover) */
+      @media (hover: hover) and (pointer: fine) {
+        [role='button'],
+        [role='tab'],
+        [role='link'],
+        [role='switch'],
+        [role='checkbox'],
+        [role='radio'] {
+          transition: opacity 120ms ease-out;
+        }
+        [role='button']:not([aria-disabled='true']):hover,
+        [role='tab']:not([aria-selected='true']):hover,
+        [role='link']:hover,
+        [role='switch']:hover,
+        [role='checkbox']:hover,
+        [role='radio']:hover {
+          opacity: 0.86;
+        }
+        [aria-disabled='true'] {
+          cursor: not-allowed !important;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0ms !important;
+          animation-duration: 0ms !important;
+        }
+      }
       /* These styles make the body full-height */
       html,
       body {

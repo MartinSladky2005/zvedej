@@ -203,6 +203,7 @@ export function PressScale({
   disabled,
   accessibilityLabel,
   accessibilityRole = 'button',
+  accessibilityState,
 }: {
   children: React.ReactNode;
   onPress?: () => void;
@@ -211,6 +212,7 @@ export function PressScale({
   disabled?: boolean;
   accessibilityLabel?: string;
   accessibilityRole?: 'button' | 'tab' | 'link';
+  accessibilityState?: { disabled?: boolean; busy?: boolean; selected?: boolean };
 }) {
   const [scale] = React.useState(() => new Animated.Value(1));
   // odezva hned při dotyku; pružina bez překmitu, kterou jde kdykoli otočit
@@ -219,6 +221,7 @@ export function PressScale({
     <AnimatedPressable
       accessibilityRole={accessibilityRole}
       accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled: !!disabled, ...accessibilityState }}
       disabled={disabled}
       onPress={onPress}
       onPressIn={() => to(scaleTo)}
@@ -294,6 +297,8 @@ export function Button({
   return (
     <PressScale
       disabled={disabled || showSpinner}
+      accessibilityLabel={title}
+      accessibilityState={{ busy: showSpinner }}
       onPress={press}
       style={[styles.btn, small && styles.btnSmall, { backgroundColor: bg, opacity: disabled ? 0.45 : 1 }, style]}
     >
@@ -484,6 +489,9 @@ export function Chip({ label, on, onPress, icon }: { label: string; on?: boolean
   const { colors, tap } = useSettings();
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!on }}
+      hitSlop={6}
       onPress={() => {
         tap();
         onPress?.();
@@ -647,11 +655,11 @@ export function ListItem({
         </View>
       )}
       <View style={{ flex: 1 }}>
-        <T color={color} style={{ fontWeight: '600' }}>
+        <T color={color} numberOfLines={2} style={{ fontWeight: '600' }}>
           {title}
         </T>
         {subtitle && (
-          <T v="caption" muted>
+          <T v="caption" muted numberOfLines={2}>
             {subtitle}
           </T>
         )}
@@ -713,7 +721,7 @@ export function Sheet({
   full?: boolean;
 }) {
   const bottomInset = useBottomInset();
-  const { colors } = useSettings();
+  const { colors, t } = useSettings();
   // na počítači se panel zobrazí jako dialog uprostřed obrazovky
   const desktop = useIsDesktop();
   const reduce = useReducedMotion();
@@ -807,7 +815,12 @@ export function Sheet({
     <Modal visible={mounted} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay, opacity: dim }]}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" />
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={onClose}
+            accessibilityRole="button"
+            accessibilityLabel={t('common.close')}
+          />
         </Animated.View>
         <View
           style={{ flex: 1, justifyContent: desktop ? 'center' : 'flex-end', alignItems: desktop ? 'center' : undefined }}

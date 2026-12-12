@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from 'react-native';
 import { CalendarPicker } from '../components/CalendarPicker';
@@ -46,6 +47,7 @@ export default function QuickLogScreen() {
   const [date, setDate] = useState(todayISO());
   const [calendar, setCalendar] = useState(false);
   const [title, setTitle] = useState('');
+  const allowLeave = useUnsavedGuard(!!(text.trim() || title.trim()));
   const parsed = parseQuickLog(text, data.customExercises, data.maxes);
   const valid = parsed.filter((p) => !p.error && p.sets.length);
   const last = [...data.logs].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))[0];
@@ -69,6 +71,7 @@ export default function QuickLogScreen() {
     };
     training.saveLog(log);
     toast(t('ql.saved'));
+    allowLeave();
     router.back();
   };
 

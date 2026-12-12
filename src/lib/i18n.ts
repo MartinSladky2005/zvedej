@@ -1058,6 +1058,9 @@ const cs = {
   'undo.routine': 'Smazáno',
   'undo.workout': 'Trénink zahozen',
   'undo.day': 'Den odebrán',
+  'unsaved.title': 'Zahodit změny?',
+  'unsaved.discard': 'Zahodit',
+  'unsaved.keep': 'Pokračovat v úpravách',
 };
 
 export type TKey = keyof typeof cs;
@@ -2107,6 +2110,9 @@ const en: Dict = {
   'undo.routine': 'Deleted',
   'undo.workout': 'Workout discarded',
   'undo.day': 'Day removed',
+  'unsaved.title': 'Discard changes?',
+  'unsaved.discard': 'Discard',
+  'unsaved.keep': 'Keep editing',
 };
 
 const sk: Dict = {
@@ -3153,6 +3159,9 @@ const sk: Dict = {
   'undo.routine': 'Zmazané',
   'undo.workout': 'Tréning zahodený',
   'undo.day': 'Deň odobratý',
+  'unsaved.title': 'Zahodiť zmeny?',
+  'unsaved.discard': 'Zahodiť',
+  'unsaved.keep': 'Pokračovať v úpravách',
 };
 
 export const DICTS: Record<Lang, Dict> = { cs, en, sk };

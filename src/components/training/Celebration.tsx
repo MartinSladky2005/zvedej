@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBottomInset } from '../../lib/insets';
 import { plural, type TKey } from '../../lib/i18n';
 import { BLUE, FONTS, FLAG } from '../../lib/theme';
-import { spring } from '../../lib/motion';
+import { spring, useReducedMotion } from '../../lib/motion';
 import { useSettings } from '../../providers/SettingsProvider';
 import { Button } from '../ui';
 import type { ShareRecord } from '../share/ShareCard';
@@ -92,6 +92,7 @@ export function Celebration({
   const [pop] = useState(() => new Animated.Value(0));
   const [cheer] = useState(() => Math.floor(Math.random() * 4));
   const [sharing, setSharing] = useState(false);
+  const reduce = useReducedMotion();
   useEffect(() => {
     if (!data) return;
     pop.setValue(0);
@@ -103,6 +104,9 @@ export function Celebration({
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View style={[StyleSheet.absoluteFill, { backgroundColor: FLAG.blue }]} />
+      {/* konfety padají za obsahem – nepřekryjí text ani tlačítka; při omezeném pohybu nejsou */}
+      {!reduce &&
+        Array.from({ length: PIECES }, (_, i) => <Piece key={i} i={i} width={width} height={height} />)}
       <View style={[styles.wrap, { paddingTop: insets.top + 40, paddingBottom: bottomInset + 24 }]}>
         <Animated.View style={{ alignItems: 'center', gap: 10, opacity: pop, transform: [{ scale }] }}>
           <View style={styles.medal}>
@@ -188,9 +192,6 @@ export function Celebration({
           customExercises={data.customExercises}
         />
       ) : null}
-      {Array.from({ length: PIECES }, (_, i) => (
-        <Piece key={i} i={i} width={width} height={height} />
-      ))}
     </Modal>
   );
 }

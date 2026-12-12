@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useUnsavedGuard } from '../../hooks/useUnsavedGuard';
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { CalendarPicker } from '../../components/CalendarPicker';
@@ -36,6 +37,9 @@ export default function PlanEditor() {
   // nový plán se tvoří průvodcem po krocích, existující se upravuje na jedné stránce
   const wizard = !existing;
   const [step, setStep] = useState(1);
+  // snímek naposledy uloženého stavu — rozdíl = neuložené změny
+  const [savedSnap, setSavedSnap] = useState(() => JSON.stringify(plan));
+  const allowLeave = useUnsavedGuard(!existing?.fromCoach && JSON.stringify(plan) !== savedSnap);
   const today = todayISO();
   const isRunning = plan.status === 'active' && plan.startDate <= today && (!plan.endDate || plan.endDate >= today);
 
@@ -45,9 +49,13 @@ export default function PlanEditor() {
 
   const wdName = (w: number) => t(`tr.weekdayFull.${w}` as TKey);
 
-  const save = () => {
+  /** Uloží plán; `leave` = hned potom se z editoru odchází (vypne dotaz na neuložené změny). */
+  const save = (leave = true) => {
     const final = { ...plan, name: plan.name.trim() || t('tr.newPlan'), updatedAt: new Date().toISOString() };
     training.savePlan(final);
+    setPlan(final);
+    setSavedSnap(JSON.stringify(final));
+    if (leave) allowLeave();
     // už poslaný plán se svěřencům aktualizuje
     if (isCoach && !final.fromCoach) api.updateAssignedPlan(final).catch(() => {});
     return final;
@@ -209,7 +217,7 @@ export default function PlanEditor() {
                 icon="paper-plane-outline"
                 title={t('coach.sendToAthletes')}
                 onPress={() => {
-                  const p = save();
+                  const p = save(false);
                   router.push(`/team/assign/${p.id}`);
                 }}
               />
@@ -271,6 +279,7 @@ export default function PlanEditor() {
               title={t('common.delete')}
               onPress={() => {
                 const undo = training.removeWithUndo('plan', plan.id);
+                allowLeave();
                 router.back();
                 undoToast(t('undo.plan'), t('common.undo'), undo);
               }}

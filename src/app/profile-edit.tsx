@@ -1,5 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import React, { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, SectionList, View } from 'react-native';
 import { ClubBadge } from '../components/ClubBadge';
@@ -53,6 +54,8 @@ export default function ProfileEdit() {
   const [err, setErr] = useState<string | null>(null);
   const [newAvatar, setNewAvatar] = useState<{ uri: string; mime: string } | null>(null);
   const [year, setYear] = useState(profile?.birthYear ?? 2000);
+  const [initial] = useState(() => JSON.stringify({ p, snatch, cj }));
+  const allowLeave = useUnsavedGuard(!busy && (!!newAvatar || JSON.stringify({ p, snatch, cj }) !== initial));
 
   if (!p || !session) return null;
   const set = (patch: Partial<Profile>) => setP({ ...p, ...patch });
@@ -93,6 +96,7 @@ export default function ProfileEdit() {
         prSnatch: s ? toStoredKg(s, unit) : null,
         prCleanJerk: c ? toStoredKg(c, unit) : null,
       });
+      allowLeave();
       router.back();
     } catch (e: any) {
       setErr(e?.message ?? t('common.error'));
