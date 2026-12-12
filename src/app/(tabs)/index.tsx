@@ -7,12 +7,10 @@ import {
   Pressable,
   ScrollView,
   View,
-  useWindowDimensions,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
   type ScrollViewInstance,
 } from 'react-native';
-import { CalendarList, NewsList } from '../../components/csv/FeedLists';
+import { TrainingHero } from '../../components/home/TrainingHero';
+import { CompetitionsSection, FoldersSection } from '../../components/home/HomeSections';
 import { ClubBadge } from '../../components/ClubBadge';
 import { LionLogo } from '../../components/Logo';
 import { Avatar, IconButton, ListItem, Loading, Row, Screen, SearchBar, Segmented, T } from '../../components/ui';
@@ -21,113 +19,60 @@ import { api } from '../../lib/api';
 import { clubName, searchClubs } from '../../lib/clubs';
 import { formatCategory } from '../../lib/categories';
 import { emitTabEnter, useTabEnter } from '../../lib/tabReset';
-import { CONTENT_WIDE_MAX, SIDEBAR_WIDTH, useIsDesktop } from '../../lib/layout';
 import type { Profile } from '../../lib/types';
 import { useSettings } from '../../providers/SettingsProvider';
 
-type Tab = 'calendar' | 'news';
-
 export default function CsvScreen() {
-  const { t } = useSettings();
-  const { width: winW } = useWindowDimensions();
-  const desktop = useIsDesktop();
-  // na počítači: obsah vedle postranního panelu, nejvýš CONTENT_WIDE_MAX, dva sloupce vedle sebe
-  const width = desktop ? Math.min(winW - SIDEBAR_WIDTH, CONTENT_WIDE_MAX) : winW;
-  const colW = Math.floor(width / 2);
-  const [tab, setTab] = useState<Tab>('calendar');
+  const { t, colors } = useSettings();
   const [q, setQ] = useState('');
   const [searching, setSearching] = useState(false);
-  const pager = useRef<ScrollViewInstance>(null);
-  // po návratu do sekce Svaz vždy Kalendář závodů (nadcházející)
-  useTabEnter('index', () => {
-    setTab('calendar');
+  const scroller = useRef<ScrollViewInstance>(null);
+  const closeSearch = () => {
     setQ('');
     setSearching(false);
     Keyboard.dismiss();
-    pager.current?.scrollTo({ x: 0, animated: false });
+  };
+  // po návratu do sekce Svaz: bez hledání a nahoře
+  useTabEnter('index', () => {
+    closeSearch();
+    scroller.current?.scrollTo({ y: 0, animated: false });
   });
-
-  const goTo = (k: Tab) => {
-    setTab(k);
-    pager.current?.scrollTo({ x: k === 'calendar' ? 0 : width, animated: true });
-  };
-
-  const onPage = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const i = Math.round(e.nativeEvent.contentOffset.x / width);
-    setTab(i === 0 ? 'calendar' : 'news');
-  };
 
   return (
     <Screen wide>
-      {/* klepnutí na lva vrátí sekci na výchozí záložku */}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('tab.csv')}
-        onPress={() => emitTabEnter('index')}
-        style={{ alignItems: 'center', paddingTop: 6, paddingBottom: 4 }}
-      >
-        <LionLogo height={64} />
-      </Pressable>
-      <Row style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
+      {!searching && (
+        // klepnutí na lva vrátí sekci na začátek
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('tab.csv')}
+          onPress={() => emitTabEnter('index')}
+          style={{ alignSelf: 'center', paddingTop: 4, paddingBottom: 10 }}
+        >
+          <LionLogo height={56} />
+        </Pressable>
+      )}
+      <Row style={{ paddingHorizontal: 20, paddingTop: searching ? 8 : 0, paddingBottom: 16 }} gap={8}>
         <View style={{ flex: 1 }}>
           <SearchBar value={q} onChangeText={setQ} placeholder={t('csv.searchPlaceholder')} onFocus={() => setSearching(true)} />
         </View>
-        {searching && (
-          <IconButton
-            name="close"
-            label={t('common.close')}
-            onPress={() => {
-              setQ('');
-              setSearching(false);
-              Keyboard.dismiss();
-            }}
-          />
-        )}
+        {searching && <IconButton name="close" label={t('common.close')} onPress={closeSearch} />}
       </Row>
 
       {searching ? (
         <SearchResults q={q} />
-      ) : desktop ? (
-        // na počítači kalendář a novinky vedle sebe, bez přepínání
-        <View style={{ flex: 1, flexDirection: 'row' }}>
-          <View style={{ width: colW, flex: 1 }}>
-            <T v="h3" style={{ paddingHorizontal: 16, paddingTop: 4 }}>
-              {t('csv.calendar')}
-            </T>
-            <CalendarList width={colW} />
-          </View>
-          <View style={{ width: colW, flex: 1 }}>
-            <T v="h3" style={{ paddingHorizontal: 16, paddingTop: 4 }}>
-              {t('csv.news')}
-            </T>
-            <NewsList width={colW} />
-          </View>
-        </View>
       ) : (
-        <>
-          <View style={{ paddingHorizontal: 16 }}>
-            <Segmented
-              value={tab}
-              onChange={goTo}
-              options={[
-                { key: 'calendar', label: t('csv.calendar'), icon: 'calendar-outline' },
-                { key: 'news', label: t('csv.news'), icon: 'newspaper-outline' },
-              ]}
-            />
-          </View>
-          <ScrollView
-            ref={pager}
-            horizontal
-            pagingEnabled
-            scrollEnabled={false}
-            showsHorizontalScrollIndicator={false}
-            onMomentumScrollEnd={onPage}
-            style={{ flex: 1 }}
-          >
-            <CalendarList width={width} />
-            <NewsList width={width} />
-          </ScrollView>
-        </>
+        <ScrollView
+          ref={scroller}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
+        >
+          <TrainingHero />
+          <CompetitionsSection />
+          <FoldersSection />
+          <T v="caption" muted style={{ textAlign: 'center', marginTop: 28 }} color={colors.textMuted}>
+            {t('csv.source')}
+          </T>
+        </ScrollView>
       )}
     </Screen>
   );

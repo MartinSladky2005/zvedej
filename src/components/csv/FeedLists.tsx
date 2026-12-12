@@ -1,16 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import * as WebBrowser from 'expo-web-browser';
-import React, { useMemo, useState } from 'react';
-import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import React, { useMemo } from 'react';
+import { FlatList, RefreshControl, SectionList, StyleSheet, View } from 'react-native';
 import { SNAPSHOT_AT } from '../../data/feedSnapshot';
 import { useFeed, useResults } from '../../hooks/useFeed';
 import { formatDate, todayISO } from '../../lib/date';
 import type { EventCategory, FeedItem, ResultItem } from '../../lib/types';
 import { radius } from '../../lib/theme';
-import { useTabEnter } from '../../lib/tabReset';
 import { useSettings } from '../../providers/SettingsProvider';
-import { Banner, Card, Chip, Empty, Loading, Row, T } from '../ui';
+import { Banner, Card, Empty, Loading, Row, T } from '../ui';
 
 const open = (url: string) => WebBrowser.openBrowserAsync(url).catch(() => {});
 
@@ -27,86 +26,77 @@ function SnapshotBanner() {
   return <Banner icon="information-circle-outline" text={t('csv.snapshot', { date: formatDate(SNAPSHOT_AT, locale) })} />;
 }
 
-type View_ = 'upcoming' | 'past' | 'results';
-
-export function CalendarList({ width }: { width: number }) {
+/** Kalendář závodů: nadcházející (od nejbližšího) a pod nimi proběhlé (od nejnovějšího). */
+export function CalendarSections() {
   const { t, colors, locale } = useSettings();
   const feed = useFeed('calendar');
-  const results = useResults();
-  const [view, setView] = useState<View_>('upcoming');
-  useTabEnter('index', () => setView('upcoming'));
   const today = todayISO();
-
-  const events = useMemo(() => {
-    const past = view === 'past';
-    return feed.items
-      .filter((i) => {
-        const end = i.endDate ?? i.date ?? '';
-        return past ? end < today : end >= today;
-      })
-      .sort((a, b) => (past ? (b.date ?? '').localeCompare(a.date ?? '') : (a.date ?? '').localeCompare(b.date ?? '')));
-  }, [feed.items, view, today]);
-
-  const header = (
-    <View style={{ gap: 10, marginBottom: 4 }}>
-      <Row style={{ flexWrap: 'wrap' }}>
-        <Chip label={t('csv.upcoming')} on={view === 'upcoming'} onPress={() => setView('upcoming')} />
-        <Chip label={t('csv.past')} on={view === 'past'} onPress={() => setView('past')} />
-        <Chip icon="trophy-outline" label={t('csv.results')} on={view === 'results'} onPress={() => setView('results')} />
-      </Row>
-      {view === 'results' && (
-        <T v="small" muted>
-          {t('csv.resultsHint')}
-        </T>
-      )}
-      {(view === 'results' ? results.stale : feed.stale) && !(view === 'results' ? results.loading : feed.loading) && (
-        <SnapshotBanner />
-      )}
-    </View>
-  );
-
-  const footer = (
-    <T v="caption" muted style={{ textAlign: 'center', marginTop: 8 }}>
-      {t('csv.source')}
-    </T>
-  );
-
-  if (view === 'results') {
-    return (
-      <View style={{ width, flex: 1 }}>
-        <FlatList
-          data={results.items}
-          keyExtractor={(i) => i.id}
-          contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 32 }}
-          refreshControl={
-            <RefreshControl refreshing={results.refreshing} onRefresh={results.refresh} tintColor={colors.primary} />
-          }
-          ListHeaderComponent={header}
-          ListEmptyComponent={results.loading ? <Loading /> : <Empty icon="trophy-outline" text={t('csv.empty')} />}
-          ListFooterComponent={results.items.length ? footer : undefined}
-          renderItem={({ item }) => <ResultCard item={item} locale={locale} />}
-        />
-      </View>
-    );
-  }
+  const sections = useMemo(() => {
+    const end = (i: FeedItem) => i.endDate ?? i.date ?? '';
+    const upcoming = feed.items
+      .filter((i) => end(i) >= today)
+      .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
+    const past = feed.items
+      .filter((i) => end(i) < today)
+      .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
+    return [
+      { key: 'upcoming', title: t('csv.upcoming'), past: false, data: upcoming },
+      { key: 'past', title: t('csv.past'), past: true, data: past },
+    ].filter((s) => s.data.length > 0);
+  }, [feed.items, today, t]);
 
   return (
-    <View style={{ width, flex: 1 }}>
-      <FlatList
-        data={events}
-        keyExtractor={(i) => i.id}
-        contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 32 }}
-        refreshControl={<RefreshControl refreshing={feed.refreshing} onRefresh={feed.refresh} tintColor={colors.primary} />}
-        ListHeaderComponent={header}
-        ListEmptyComponent={feed.loading ? <Loading /> : <Empty icon="calendar-outline" text={t('csv.empty')} />}
-        ListFooterComponent={events.length ? footer : undefined}
-        renderItem={({ item }) => <EventCard item={item} locale={locale} past={view === 'past'} />}
-      />
-    </View>
+    <SectionList
+      sections={sections}
+      keyExtractor={(i) => i.id}
+      stickySectionHeadersEnabled={false}
+      contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
+      refreshControl={<RefreshControl refreshing={feed.refreshing} onRefresh={feed.refresh} tintColor={colors.primary} />}
+      ListHeaderComponent={feed.stale && !feed.loading ? <SnapshotBanner /> : undefined}
+      ListEmptyComponent={feed.loading ? <Loading /> : <Empty icon="calendar-outline" text={t('csv.empty')} />}
+      renderSectionHeader={({ section }) => (
+        <T v="label" muted style={{ marginTop: section.key === 'past' ? 24 : 4, marginBottom: 10 }}>
+          {section.title} · {section.data.length}
+        </T>
+      )}
+      ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+      renderItem={({ item, section }) => <EventCard item={item} locale={locale} past={section.past} />}
+      ListFooterComponent={
+        sections.length ? (
+          <T v="caption" muted style={{ textAlign: 'center', marginTop: 16 }}>
+            {t('csv.source')}
+          </T>
+        ) : undefined
+      }
+    />
   );
 }
 
-function EventCard({ item, locale, past }: { item: FeedItem; locale: string; past: boolean }) {
+/** Výsledkové listiny lig a mistrovství (odkazy na web svazu). */
+export function ResultsList() {
+  const { t, colors, locale } = useSettings();
+  const results = useResults();
+  return (
+    <FlatList
+      data={results.items}
+      keyExtractor={(i) => i.id}
+      contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 32 }}
+      refreshControl={<RefreshControl refreshing={results.refreshing} onRefresh={results.refresh} tintColor={colors.primary} />}
+      ListHeaderComponent={
+        <View style={{ gap: 10 }}>
+          <T v="small" muted>
+            {t('csv.resultsHint')}
+          </T>
+          {results.stale && !results.loading && <SnapshotBanner />}
+        </View>
+      }
+      ListEmptyComponent={results.loading ? <Loading /> : <Empty icon="trophy-outline" text={t('csv.empty')} />}
+      renderItem={({ item }) => <ResultCard item={item} locale={locale} />}
+    />
+  );
+}
+
+export function EventCard({ item, locale, past }: { item: FeedItem; locale: string; past: boolean }) {
   const { colors, t } = useSettings();
   const catStyle = useCategoryStyle()(item.category);
   const d = item.date ? new Date(`${item.date}T12:00:00`) : null;
@@ -169,7 +159,7 @@ function EventCard({ item, locale, past }: { item: FeedItem; locale: string; pas
   );
 }
 
-function ResultCard({ item, locale }: { item: ResultItem; locale: string }) {
+export function ResultCard({ item, locale }: { item: ResultItem; locale: string }) {
   const { colors, t } = useSettings();
   const lower = item.title.toLowerCase();
   const cat: EventCategory = lower.includes('mčr') ? 'mcr' : 'liga';
@@ -197,11 +187,11 @@ function ResultCard({ item, locale }: { item: ResultItem; locale: string }) {
   );
 }
 
-export function NewsList({ width }: { width: number }) {
+export function NewsList() {
   const { t, colors, locale } = useSettings();
   const feed = useFeed('news');
   return (
-    <View style={{ width, flex: 1 }}>
+    <View style={{ flex: 1 }}>
       <FlatList
         data={feed.items}
         keyExtractor={(i) => i.id}

@@ -93,6 +93,9 @@ function App() {
             <Stack.Screen name="moderation" />
             <Stack.Screen name="coaches" />
             <Stack.Screen name="progress" />
+            <Stack.Screen name="calendar" />
+            <Stack.Screen name="news" />
+            <Stack.Screen name="results" />
             <Stack.Screen name="wellness" />
             <Stack.Screen name="quick-log" options={{ presentation: 'modal' }} />
             <Stack.Screen name="account" options={{ presentation: 'modal' }} />
