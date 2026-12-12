@@ -67,7 +67,7 @@ export default function InviteScreen() {
           <T v="small" muted style={{ textAlign: 'center' }}>
             {t('coach.qrHint')}
           </T>
-          <View style={{ padding: 10, backgroundColor: '#FFF', borderRadius: 16 }}>
+          <View style={{ padding: 10, backgroundColor: '#FFF', borderRadius: 16, borderCurve: 'continuous' }}>
             <QrCode value={link} size={210} />
           </View>
           <Row style={{ alignSelf: 'stretch' }}>

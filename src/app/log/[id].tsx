@@ -8,7 +8,7 @@ import { api } from '../../lib/api';
 import { useAuth } from '../../providers/AuthProvider';
 import { Button, Card, Empty, Field, Header, IconButton, Row, Screen, Stat, T } from '../../components/ui';
 import { todayISO, formatDate, parseISODate } from '../../lib/date';
-import { confirm } from '../../lib/dialog';
+import { undoToast } from '../../lib/dialog';
 import { uid } from '../../lib/id';
 import { logRecords, logSetCount, logTonnage, weekStreak } from '../../lib/training';
 import { ShareSheet } from '../../components/share/ShareSheet';
@@ -103,17 +103,10 @@ export default function LogDetail() {
           kind="ghost"
           icon="trash-outline"
           title={t('common.delete')}
-          onPress={async () => {
-            if (
-              !(await confirm(t('common.confirmDelete'), {
-                ok: t('common.delete'),
-                cancel: t('common.cancel'),
-                destructive: true,
-              }))
-            )
-              return;
-            training.deleteLog(log.id);
+          onPress={() => {
+            const undo = training.removeWithUndo('log', log.id);
             router.back();
+            undoToast(t('undo.log'), t('common.undo'), undo);
           }}
         />
         <T v="caption" muted style={{ textAlign: 'center' }}>

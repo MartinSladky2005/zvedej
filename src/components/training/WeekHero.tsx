@@ -123,10 +123,10 @@ export function WeekHero({ data, plan }: { data: TrainingData; plan: TrainingPla
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 24, padding: 18, gap: 18, overflow: 'hidden' },
+  card: { borderRadius: 24, borderCurve: 'continuous', padding: 18, gap: 18, overflow: 'hidden' },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   flameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  big: { color: '#FFF', fontSize: 44, lineHeight: 48, fontFamily: FONTS.black },
+  big: { color: '#FFF', fontSize: 44, lineHeight: 48, fontFamily: FONTS.black, fontVariant: ['tabular-nums'] },
   sub: { color: 'rgba(255,255,255,0.85)', fontSize: 15, fontWeight: '500' },
   ton: { color: 'rgba(255,255,255,0.65)', fontSize: 13, marginTop: 4 },
   ringWrap: { alignItems: 'center', gap: 4 },

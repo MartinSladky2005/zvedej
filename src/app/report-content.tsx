@@ -122,7 +122,7 @@ export default function ReportContentScreen() {
                         gap: 10,
                         paddingVertical: 10,
                         paddingHorizontal: 14,
-                        borderRadius: radius.md,
+                        borderRadius: radius.md, borderCurve: 'continuous',
                         borderWidth: 1.5,
                         borderColor: on ? colors.primary : colors.border,
                         backgroundColor: on ? colors.primarySoft : colors.surface,

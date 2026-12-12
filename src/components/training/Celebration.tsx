@@ -160,7 +160,7 @@ export function Celebration({
             icon="person-add-outline"
             kind="secondary"
             onPress={onSaveAccount}
-            style={{ alignSelf: 'stretch', minHeight: 56, borderRadius: 16, backgroundColor: '#FFFFFF' }}
+            style={{ alignSelf: 'stretch', minHeight: 56, borderRadius: 16, borderCurve: 'continuous', backgroundColor: '#FFFFFF' }}
           />
         ) : null}
         {data.log ? (
@@ -169,14 +169,14 @@ export function Celebration({
             icon="share-outline"
             kind="secondary"
             onPress={() => setSharing(true)}
-            style={{ alignSelf: 'stretch', minHeight: 56, borderRadius: 16, backgroundColor: '#FFFFFF' }}
+            style={{ alignSelf: 'stretch', minHeight: 56, borderRadius: 16, borderCurve: 'continuous', backgroundColor: '#FFFFFF' }}
             textColor={BLUE[600]}
           />
         ) : null}
         <Button
           title={t('cel.continue')}
           onPress={onClose}
-          style={{ alignSelf: 'stretch', minHeight: 56, borderRadius: 16, backgroundColor: FLAG.red }}
+          style={{ alignSelf: 'stretch', minHeight: 56, borderRadius: 16, borderCurve: 'continuous', backgroundColor: FLAG.red }}
         />
       </View>
       {data.log ? (
@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignSelf: 'stretch',
     backgroundColor: 'rgba(255,255,255,0.1)',
-    borderRadius: 20,
+    borderRadius: 20, borderCurve: 'continuous',
     paddingVertical: 16,
   },
   statValue: { color: '#FFF', fontSize: 26, fontFamily: FONTS.black },
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     gap: 12,
     alignSelf: 'stretch',
     backgroundColor: 'rgba(255,255,255,0.12)',
-    borderRadius: 16,
+    borderRadius: 16, borderCurve: 'continuous',
     padding: 14,
   },
   record: {
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(241,177,0,0.16)',
     borderWidth: 1,
     borderColor: 'rgba(241,177,0,0.5)',
-    borderRadius: 16,
+    borderRadius: 16, borderCurve: 'continuous',
     padding: 14,
   },
   recordTitle: { color: '#F1B100', fontSize: 16, fontFamily: FONTS.black },

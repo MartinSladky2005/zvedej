@@ -81,7 +81,7 @@ export default function AthleteScreen() {
           {MAX_LIFTS.filter((l) => data.maxes[l]).map((l) => (
             <View
               key={l}
-              style={{ backgroundColor: colors.primarySoft, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6 }}
+              style={{ backgroundColor: colors.primarySoft, borderRadius: 12, borderCurve: 'continuous', paddingHorizontal: 12, paddingVertical: 6 }}
             >
               <T v="caption" color={colors.primary}>
                 {exerciseName(l, settings.lang)}

@@ -162,7 +162,7 @@ function ReelItem({
   return (
     <View style={{ height, backgroundColor: '#000' }}>
       {video.thumbnailUrl && !active && (
-        <Image source={{ uri: video.thumbnailUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
+        <Image source={{ uri: video.thumbnailUrl }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
       )}
       {near && <ReelVideo uri={video.videoUrl} playing={active && !paused} />}
       <Pressable style={StyleSheet.absoluteFill} onPress={onPress} accessibilityLabel={t('ch.reels')} />

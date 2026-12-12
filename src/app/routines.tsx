@@ -7,7 +7,7 @@ import { routineItemLabel } from '../components/training/RoutineSheet';
 import { Button, Empty, Field, Header, IconButton, PressScale, Row, Screen, SectionTitle, Sheet, T } from '../components/ui';
 import { exerciseName } from '../data/exercises';
 import { ROUTINE_PRESETS, routineFromPreset } from '../data/routines';
-import { confirm } from '../lib/dialog';
+import { undoToast } from '../lib/dialog';
 import { uid } from '../lib/id';
 import { FONTS } from '../lib/theme';
 import type { Routine, RoutineItem } from '../lib/types';
@@ -34,7 +34,7 @@ export default function RoutinesScreen() {
             scaleTo={0.98}
             style={{
               backgroundColor: colors.surface,
-              borderRadius: 16,
+              borderRadius: 16, borderCurve: 'continuous',
               borderWidth: 1,
               borderColor: colors.border,
               padding: 14,
@@ -122,7 +122,7 @@ function Editor({ initial, onClose }: { initial: Routine; onClose: () => void })
         />
         {r.items.length === 0 && <Empty icon="list-outline" text={t('rt.noItems')} />}
         {r.items.map((it, idx) => (
-          <View key={it.id} style={{ backgroundColor: colors.surface, borderRadius: 14, padding: 12, gap: 8 }}>
+          <View key={it.id} style={{ backgroundColor: colors.surface, borderRadius: 14, borderCurve: 'continuous', padding: 12, gap: 8 }}>
             <Row gap={8}>
               <T style={{ flex: 1, fontFamily: FONTS.semi }}>
                 {it.exerciseId ? exerciseName(it.exerciseId, settings.lang, training.data.customExercises) : it.text}
@@ -193,17 +193,10 @@ function Editor({ initial, onClose }: { initial: Routine; onClose: () => void })
             kind="ghost"
             icon="trash-outline"
             title={t('common.delete')}
-            onPress={async () => {
-              if (
-                !(await confirm(t('common.confirmDelete'), {
-                  ok: t('common.delete'),
-                  cancel: t('common.cancel'),
-                  destructive: true,
-                }))
-              )
-                return;
-              training.deleteRoutine(r.id);
+            onPress={() => {
+              const undo = training.removeWithUndo('routine', r.id);
               onClose();
+              undoToast(t('undo.routine'), t('common.undo'), undo);
             }}
           />
         )}

@@ -59,7 +59,7 @@ export default function SettingsScreen() {
       <View style={{ flex: 1 }}>
         <Screen scroll edges={[]}>
           {session?.isAnonymous && (
-            <View style={{ backgroundColor: colors.primary, borderRadius: 18, padding: 16, gap: 10 }}>
+            <View style={{ backgroundColor: colors.primary, borderRadius: 18, borderCurve: 'continuous', padding: 16, gap: 10 }}>
               <T v="h3" color="#FFF">
                 {t('guest.youAreGuest')}
               </T>

@@ -74,7 +74,7 @@ export default function CoachLogScreen() {
                     key={i}
                     style={{
                       backgroundColor: colors.bg,
-                      borderRadius: 10,
+                      borderRadius: 10, borderCurve: 'continuous',
                       paddingHorizontal: 10,
                       paddingVertical: 5,
                       borderWidth: 1,

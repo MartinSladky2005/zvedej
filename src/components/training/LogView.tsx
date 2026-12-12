@@ -71,7 +71,7 @@ function ProgressLink() {
           alignItems: 'center',
           gap: 12,
           padding: 14,
-          borderRadius: 18,
+          borderRadius: 18, borderCurve: 'continuous',
           backgroundColor: colors.primarySoft,
         }}
       >
@@ -203,7 +203,7 @@ function WeekHeader({ section, label }: { section: WeekSection; label: string | 
       <View
         style={{
           backgroundColor: colors.primarySoft,
-          borderRadius: 18,
+          borderRadius: 18, borderCurve: 'continuous',
           paddingVertical: 12,
           paddingHorizontal: 14,
           gap: 12,
@@ -293,7 +293,7 @@ function LogCard({
       scaleTo={0.98}
       style={{
         backgroundColor: colors.surface,
-        borderRadius: 20,
+        borderRadius: 20, borderCurve: 'continuous',
         borderWidth: 1,
         borderColor: colors.border,
         padding: 14,
@@ -306,7 +306,7 @@ function LogCard({
           style={{
             width: 54,
             paddingVertical: 7,
-            borderRadius: 14,
+            borderRadius: 14, borderCurve: 'continuous',
             backgroundColor: isToday ? colors.accent : colors.primary,
             alignItems: 'center',
           }}
@@ -383,7 +383,7 @@ function LogCard({
       </View>
 
       {/* ukazatele s popisky */}
-      <View style={{ flexDirection: 'row', backgroundColor: colors.bg, borderRadius: 14, paddingVertical: 10 }}>
+      <View style={{ flexDirection: 'row', backgroundColor: colors.bg, borderRadius: 14, borderCurve: 'continuous', paddingVertical: 10 }}>
         <LogStat label={t('tr.log.sets')} value={String(logSetCount(log))} />
         <Divider />
         <LogStat label={t('tr.log.tonnage')} value={formatTonnage(logTonnage(log), settings.unit)} />

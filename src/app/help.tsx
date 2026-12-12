@@ -28,7 +28,7 @@ export default function HelpScreen() {
         title={t('help.title')}
       />
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
-        <View style={{ backgroundColor: colors.primary, borderRadius: 20, padding: 16, gap: 10 }}>
+        <View style={{ backgroundColor: colors.primary, borderRadius: 20, borderCurve: 'continuous', padding: 16, gap: 10 }}>
           <Row gap={10}>
             <Ionicons name="compass" size={26} color="#FFF" />
             <T v="h3" color="#FFF" style={{ flex: 1 }}>
@@ -51,7 +51,7 @@ export default function HelpScreen() {
         </View>
         <Button
           kind="secondary"
-          icon="sparkles-outline"
+          icon="refresh"
           title={t('help.welcomeAgain')}
           onPress={() => router.push('/welcome')}
         />
@@ -61,7 +61,7 @@ export default function HelpScreen() {
           return (
             <View
               key={s.id}
-              style={{ backgroundColor: colors.surface, borderRadius: 18, borderWidth: 1, borderColor: colors.border }}
+              style={{ backgroundColor: colors.surface, borderRadius: 18, borderCurve: 'continuous', borderWidth: 1, borderColor: colors.border }}
             >
               <Pressable
                 accessibilityRole="button"
@@ -73,7 +73,7 @@ export default function HelpScreen() {
                   style={{
                     width: 36,
                     height: 36,
-                    borderRadius: 12,
+                    borderRadius: 12, borderCurve: 'continuous',
                     backgroundColor: colors.primarySoft,
                     alignItems: 'center',
                     justifyContent: 'center',

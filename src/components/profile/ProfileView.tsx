@@ -162,7 +162,7 @@ export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own
               onPress={() => router.push({ pathname: '/videos', params: { user: profile.id, index: String(i) } })}
             >
               {v.thumbnailUrl ? (
-                <Image source={{ uri: v.thumbnailUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
+                <Image source={{ uri: v.thumbnailUrl }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
               ) : (
                 <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
                   <Ionicons name="play" size={28} color="rgba(255,255,255,0.6)" />

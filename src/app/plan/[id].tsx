@@ -8,7 +8,7 @@ import { Banner, Button, Card, Chip, Field, Header, IconButton, ListItem, Row, S
 import { range, Wheel } from '../../components/WheelPicker';
 import { newPlan } from '../../data/templates';
 import { addDays, formatDate, nextMonday, parseISODate, startOfWeek, toISODate, todayISO } from '../../lib/date';
-import { confirm } from '../../lib/dialog';
+import { confirm, undoToast } from '../../lib/dialog';
 import type { TKey } from '../../lib/i18n';
 import { uid } from '../../lib/id';
 import { dayLabel, planWeek } from '../../lib/training';
@@ -61,12 +61,15 @@ export default function PlanEditor() {
     const toggleWeekday = async (w: number) => {
       const has = plan.days.find((d) => d.weekdays.includes(w));
       if (has) {
-        if (
-          has.exercises.length &&
-          !(await confirm(t('common.confirmDelete'), { ok: t('common.delete'), cancel: t('common.cancel'), destructive: true }))
-        )
-          return;
         setPlan((x) => ({ ...x, days: x.days.filter((d) => d !== has) }));
+        if (has.exercises.length)
+          undoToast(t('undo.day'), t('common.undo'), () =>
+            setPlan((x) =>
+              x.days.some((d) => d.id === has.id)
+                ? x
+                : { ...x, days: [...x.days, has].sort((a, b) => (a.weekdays[0] ?? 0) - (b.weekdays[0] ?? 0)) },
+            ),
+          );
       } else {
         setPlan((x) => ({
           ...x,
@@ -266,13 +269,10 @@ export default function PlanEditor() {
               kind="ghost"
               icon="trash-outline"
               title={t('common.delete')}
-              onPress={async () => {
-                if (
-                  !(await confirm(t('tr.deletePlanQ'), { ok: t('common.delete'), cancel: t('common.cancel'), destructive: true }))
-                )
-                  return;
-                training.deletePlan(plan.id);
+              onPress={() => {
+                const undo = training.removeWithUndo('plan', plan.id);
                 router.back();
+                undoToast(t('undo.plan'), t('common.undo'), undo);
               }}
             />
           </View>
@@ -418,17 +418,18 @@ function DaysSection({
                 name="trash-outline"
                 color={colors.danger}
                 label={t('common.delete')}
-                onPress={async () => {
-                  if (
-                    d.exercises.length &&
-                    !(await confirm(t('common.confirmDelete'), {
-                      ok: t('common.delete'),
-                      cancel: t('common.cancel'),
-                      destructive: true,
-                    }))
-                  )
-                    return;
+                onPress={() => {
+                  const at = plan.days.findIndex((y) => y.id === d.id);
                   setPlan((x) => ({ ...x, days: x.days.filter((y) => y.id !== d.id) }));
+                  if (d.exercises.length)
+                    undoToast(t('undo.day'), t('common.undo'), () =>
+                      setPlan((x) => {
+                        if (x.days.some((y) => y.id === d.id)) return x;
+                        const days = [...x.days];
+                        days.splice(Math.min(at, days.length), 0, d);
+                        return { ...x, days };
+                      }),
+                    );
                 }}
               />
             </Row>

@@ -17,7 +17,7 @@ export function LibraryLink() {
         alignItems: 'center',
         gap: 12,
         padding: 14,
-        borderRadius: 18,
+        borderRadius: 18, borderCurve: 'continuous',
         backgroundColor: colors.primarySoft,
       }}
     >

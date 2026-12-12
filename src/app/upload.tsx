@@ -193,7 +193,7 @@ function Preview({ uri }: { uri: string }) {
     p.play();
   });
   return (
-    <View style={{ height: 380, borderRadius: 18, overflow: 'hidden', backgroundColor: '#000' }}>
+    <View style={{ height: 380, borderRadius: 18, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: '#000' }}>
       <VideoView player={player} style={{ flex: 1 }} contentFit="contain" nativeControls />
     </View>
   );

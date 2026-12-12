@@ -153,7 +153,7 @@ export function LogFeedback({ athleteId, logId }: { athleteId: string; logId: st
                     </T>
                     {c.authorId !== athleteId && (
                       <View
-                        style={{ backgroundColor: colors.primarySoft, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 }}
+                        style={{ backgroundColor: colors.primarySoft, borderRadius: 6, borderCurve: 'continuous', paddingHorizontal: 6, paddingVertical: 1 }}
                       >
                         <T v="caption" color={colors.primary} style={{ fontFamily: FONTS.bold, fontSize: 10 }}>
                           {t('coach.coachBadge')}
@@ -204,7 +204,7 @@ export function LogFeedback({ athleteId, logId }: { athleteId: string; logId: st
               flex: 1,
               minHeight: 44,
               maxHeight: 120,
-              borderRadius: radius.md,
+              borderRadius: radius.md, borderCurve: 'continuous',
               borderWidth: 1,
               borderColor: colors.border,
               backgroundColor: colors.bg,
@@ -242,7 +242,7 @@ function VideoBox({ uri }: { uri: string }) {
     p.loop = false;
   });
   return (
-    <View style={{ height: 260, borderRadius: 14, overflow: 'hidden', backgroundColor: '#000' }}>
+    <View style={{ height: 260, borderRadius: 14, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: '#000' }}>
       <VideoView player={player} style={{ flex: 1 }} contentFit="contain" nativeControls />
     </View>
   );

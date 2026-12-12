@@ -108,7 +108,7 @@ function RoutineCard({
       scaleTo={0.98}
       style={{
         backgroundColor: colors.surface,
-        borderRadius: 16,
+        borderRadius: 16, borderCurve: 'continuous',
         padding: 14,
         gap: 4,
         borderWidth: current === r.name ? 2 : 1,

@@ -125,7 +125,7 @@ export default function AssignScreen() {
                   alignItems: 'center',
                   gap: 12,
                   padding: 12,
-                  borderRadius: 14,
+                  borderRadius: 14, borderCurve: 'continuous',
                   borderWidth: 1.5,
                   borderColor: on ? colors.primary : colors.border,
                   backgroundColor: on ? colors.primarySoft : colors.surface,

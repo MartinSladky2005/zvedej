@@ -14,7 +14,7 @@ import { logRecords, logSetCount, logTonnage, weekStreak } from '../lib/training
 import { Button, Chip, Empty, Field, Header, IconButton, Row, Screen, Sheet, T } from '../components/ui';
 import { ITEM_H, range, Wheel } from '../components/WheelPicker';
 import { exerciseName } from '../data/exercises';
-import { confirm, toast } from '../lib/dialog';
+import { toast, undoToast } from '../lib/dialog';
 import type { TKey } from '../lib/i18n';
 import { endRestActivity, markRestOver, onLiveActivityDone, startRestActivity } from '../lib/liveActivity';
 import {
@@ -356,18 +356,15 @@ export default function WorkoutScreen() {
           kind="ghost"
           icon="trash-outline"
           title={t('tr.discard')}
-          onPress={async () => {
-            if (
-              !(await confirm(t('common.confirmDelete'), {
-                ok: t('common.delete'),
-                cancel: t('common.cancel'),
-                destructive: true,
-              }))
-            )
-              return;
+          onPress={() => {
+            const prev = active;
             stopRest();
             training.discardWorkout();
             router.back();
+            undoToast(t('undo.workout'), t('common.undo'), () => {
+              training.restoreWorkout(prev);
+              router.push('/workout');
+            });
           }}
         />
       </ScrollView>
@@ -473,7 +470,7 @@ export default function WorkoutScreen() {
                 style={{
                   minWidth: 120,
                   height: 44,
-                  borderRadius: 12,
+                  borderRadius: 12, borderCurve: 'continuous',
                   borderWidth: 1,
                   borderColor: colors.border,
                   backgroundColor: colors.surface,
@@ -501,7 +498,7 @@ export default function WorkoutScreen() {
         {/* tlačítko je mimo posuvnou část, takže je vždy vidět */}
         <View style={{ paddingHorizontal: 16, paddingTop: 10 }}>
           <Button
-            style={{ minHeight: 54, borderRadius: 16 }}
+            style={{ minHeight: 54, borderRadius: 16, borderCurve: 'continuous' }}
             icon="checkmark-circle-outline"
             title={t('tr.finish')}
             onPress={() => {
@@ -545,7 +542,7 @@ export default function WorkoutScreen() {
 
 const styles = StyleSheet.create({
   restWrap: { position: 'absolute', left: 12, right: 12 },
-  rest: { borderRadius: 20, overflow: 'hidden' },
+  rest: { borderRadius: 20, borderCurve: 'continuous', overflow: 'hidden' },
   bigCheck: {
     width: 62,
     height: 62,

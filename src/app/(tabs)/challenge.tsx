@@ -176,7 +176,7 @@ export default function ChallengeScreen() {
                 onPress={() => router.push(`/user/${item.author.id}`)}
               >
                 {item.thumbnailUrl ? (
-                  <Image source={{ uri: item.thumbnailUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
+                  <Image source={{ uri: item.thumbnailUrl }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
                 ) : (
                   <View style={[StyleSheet.absoluteFill, { backgroundColor: BLUE[800] }]} />
                 )}
@@ -392,14 +392,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     padding: 10,
-    borderRadius: 14,
+    borderRadius: 14, borderCurve: 'continuous',
     backgroundColor: 'rgba(255,255,255,0.06)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
   },
   winner: {
     aspectRatio: 0.72,
-    borderRadius: 16,
+    borderRadius: 16, borderCurve: 'continuous',
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',

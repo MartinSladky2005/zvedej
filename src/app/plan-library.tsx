@@ -22,7 +22,7 @@ const LEVEL_COLOR: Record<TemplateLevel, string> = { beginner: '#1F7A3A', interm
 const GOAL_ICON: Record<TemplateGoal, React.ComponentProps<typeof Ionicons>['name']> = {
   technique: 'school',
   general: 'barbell',
-  strength: 'flash',
+  strength: 'trending-up',
   competition: 'trophy',
 };
 
@@ -68,7 +68,7 @@ export default function PlanLibrary() {
               scaleTo={0.98}
               style={{
                 backgroundColor: colors.surface,
-                borderRadius: 18,
+                borderRadius: 18, borderCurve: 'continuous',
                 borderWidth: 1,
                 borderColor: colors.border,
                 padding: 16,
@@ -80,7 +80,7 @@ export default function PlanLibrary() {
                   style={{
                     width: 44,
                     height: 44,
-                    borderRadius: 14,
+                    borderRadius: 14, borderCurve: 'continuous',
                     backgroundColor: colors.primary,
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -171,7 +171,7 @@ function Preview({
           </Row>
         ) : null}
         {built.days.map((d) => (
-          <View key={d.id} style={{ backgroundColor: colors.surface, borderRadius: 16, padding: 14, gap: 6 }}>
+          <View key={d.id} style={{ backgroundColor: colors.surface, borderRadius: 16, borderCurve: 'continuous', padding: 14, gap: 6 }}>
             <Row style={{ justifyContent: 'space-between' }}>
               <T v="h3">{dayLabel(d, wdName)}</T>
               <T v="caption" muted>

@@ -63,7 +63,17 @@ interface Ctx {
   /** rozcvičky a doplňky */
   saveRoutine: (r: Routine) => void;
   deleteRoutine: (id: string) => void;
+  /**
+   * Smazání s možností vrátit: záznam hned zmizí, opravdu se smaže až po pár sekundách.
+   * Vrací funkci, která smazání zruší.
+   */
+  removeWithUndo: (kind: 'log' | 'plan' | 'routine', id: string) => () => void;
+  /** vrátí zahozený rozpracovaný trénink */
+  restoreWorkout: (w: ActiveWorkout) => void;
 }
+
+/** jak dlouho jde smazání vrátit (o něco déle, než svítí zpráva „Vrátit“) */
+const UNDO_MS = 5600;
 
 const TrainingContext = createContext<Ctx | null>(null);
 
@@ -208,13 +218,40 @@ export function TrainingProvider({ children }: { children: React.ReactNode }) {
     [userId],
   );
 
+  // záznamy čekající na smazání (zatím jen skryté, aby šly vrátit)
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set());
+  const visible = useMemo<TrainingData>(() => {
+    if (!hidden.size) return data;
+    return {
+      ...data,
+      logs: data.logs.filter((l) => !hidden.has(l.id)),
+      plans: data.plans.filter((p) => !hidden.has(p.id)),
+      routines: (data.routines ?? []).filter((r) => !hidden.has(r.id)),
+    };
+  }, [data, hidden]);
+
   const value = useMemo<Ctx>(() => {
     const replacePlan = (d: TrainingData, p: TrainingPlan) => ({
       ...d,
       plans: d.plans.some((x) => x.id === p.id) ? d.plans.map((x) => (x.id === p.id ? p : x)) : [...d.plans, p],
     });
+    const remove = (kind: 'log' | 'plan' | 'routine', id: string) =>
+      mutate((d) =>
+        kind === 'log'
+          ? { ...d, logs: d.logs.filter((l) => l.id !== id), deleted: [...(d.deleted ?? []), id] }
+          : kind === 'plan'
+            ? { ...d, plans: d.plans.filter((p) => p.id !== id), deleted: [...(d.deleted ?? []), id] }
+            : { ...d, routines: (d.routines ?? []).filter((x) => x.id !== id), deleted: [...(d.deleted ?? []), id] },
+      );
+    const unhide = (id: string) =>
+      setHidden((h) => {
+        if (!h.has(id)) return h;
+        const n = new Set(h);
+        n.delete(id);
+        return n;
+      });
     return {
-      data,
+      data: visible,
       syncState,
       ready,
       active,
@@ -349,6 +386,18 @@ export function TrainingProvider({ children }: { children: React.ReactNode }) {
             : { ...d, wellnessConsentAt: null, wellness: [], wellnessShareCoach: false },
         ),
       setWellnessShareCoach: (on) => mutate((d) => ({ ...d, wellnessShareCoach: on })),
+      removeWithUndo: (kind, id) => {
+        setHidden((h) => new Set(h).add(id));
+        const timer = setTimeout(() => {
+          remove(kind, id);
+          unhide(id);
+        }, UNDO_MS);
+        return () => {
+          clearTimeout(timer);
+          unhide(id);
+        };
+      },
+      restoreWorkout: (w) => setActivePersist(w),
       syncCoachPlans: async () => {
         if (userId === 'anon') return;
         try {
@@ -363,7 +412,7 @@ export function TrainingProvider({ children }: { children: React.ReactNode }) {
         } catch {}
       },
     };
-  }, [data, syncState, ready, active, mutate, setActivePersist, userId, persist]);
+  }, [data, visible, syncState, ready, active, mutate, setActivePersist, userId, persist]);
 
   useEffect(() => {
     syncRef.current = value.syncCoachPlans;

@@ -112,7 +112,7 @@ export default function QuickLogScreen() {
             placeholderTextColor={colors.textMuted}
             style={{
               minHeight: 150,
-              borderRadius: radius.md,
+              borderRadius: radius.md, borderCurve: 'continuous',
               borderWidth: 1,
               borderColor: colors.border,
               backgroundColor: colors.surface,

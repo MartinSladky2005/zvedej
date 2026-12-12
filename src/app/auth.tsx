@@ -88,13 +88,22 @@ export default function AuthScreen() {
     }
   };
 
-  const numField = (value: string, set: (v: string) => void, label: string, placeholder: string, max: number, flex: number) => (
+  const numField = (
+    value: string,
+    set: (v: string) => void,
+    label: string,
+    placeholder: string,
+    max: number,
+    flex: number,
+    autoComplete: 'birthdate-day' | 'birthdate-month' | 'birthdate-year',
+  ) => (
     <Field
       label={label}
       value={value}
       onChangeText={(v) => set(v.replace(/\D/g, '').slice(0, max))}
       placeholder={placeholder}
       keyboardType="number-pad"
+      autoComplete={autoComplete}
       maxLength={max}
       style={{ flex }}
       inputStyle={{ textAlign: 'center' }}
@@ -128,7 +137,6 @@ export default function AuthScreen() {
           {mode === 'login' && (
             <View style={{ gap: 8, marginBottom: 6 }}>
               <Button
-                icon="flash"
                 title={t('guest.start')}
                 loading={guestBusy}
                 onPress={async () => {
@@ -143,7 +151,7 @@ export default function AuthScreen() {
                     if (useCaptcha) renewCaptcha();
                   }
                 }}
-                style={{ minHeight: 54, borderRadius: 16, backgroundColor: colors.accent }}
+                style={{ minHeight: 54, borderRadius: 16, borderCurve: 'continuous', backgroundColor: colors.accent }}
               />
               <T v="caption" muted style={{ textAlign: 'center' }}>
                 {t('guest.startHint')}
@@ -182,9 +190,9 @@ export default function AuthScreen() {
                 {t('auth.birthDate')}
               </T>
               <Row gap={10}>
-                {numField(bDay, setBDay, '', t('auth.dd'), 2, 1)}
-                {numField(bMonth, setBMonth, '', t('auth.mm'), 2, 1)}
-                {numField(bYear, setBYear, '', t('auth.yyyy'), 4, 1.6)}
+                {numField(bDay, setBDay, '', t('auth.dd'), 2, 1, 'birthdate-day')}
+                {numField(bMonth, setBMonth, '', t('auth.mm'), 2, 1, 'birthdate-month')}
+                {numField(bYear, setBYear, '', t('auth.yyyy'), 4, 1.6, 'birthdate-year')}
               </Row>
               <ParentNote day={bDay} month={bMonth} year={bYear} country={country} />
             </View>

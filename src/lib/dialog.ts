@@ -12,7 +12,7 @@ export interface ConfirmOptions {
 export type DialogRequest =
   | { kind: 'confirm'; message: string; options: ConfirmOptions; resolve: (v: boolean) => void }
   | { kind: 'notify'; message: string; title?: string; resolve: () => void }
-  | { kind: 'toast'; message: string; id: number };
+  | { kind: 'toast'; message: string; id: number; action?: { label: string; onPress: () => void } };
 
 type Listener = (r: DialogRequest) => void;
 let listener: Listener | null = null;
@@ -45,4 +45,12 @@ export function notify(message: string, title?: string): Promise<void> {
 /** Krátká nenápadná zpráva dole (např. „Trénink uložen“). */
 export function toast(message: string) {
   listener?.({ kind: 'toast', message, id: ++toastId });
+}
+
+/**
+ * Místo otázky „Opravdu smazat?“ se smaže hned a dole se na pár sekund ukáže „Vrátit“.
+ * Pro nevratné akce (smazání účtu, zablokování) zůstává potvrzovací dialog.
+ */
+export function undoToast(message: string, undoLabel: string, onUndo: () => void) {
+  listener?.({ kind: 'toast', message, id: ++toastId, action: { label: undoLabel, onPress: onUndo } });
 }

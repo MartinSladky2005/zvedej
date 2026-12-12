@@ -21,6 +21,9 @@ export default function ChatScreen() {
   return <ChatScreenInner />;
 }
 
+/** dočasné id zprávy, která ještě nedorazila na server */
+const PENDING = 'pending-';
+
 function ChatScreenInner() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, colors, locale } = useSettings();
@@ -61,7 +64,8 @@ function ChatScreenInner() {
       try {
         const list = await api.listMessages(id);
         if (!alive) return;
-        setMessages(list);
+        // rozeslané zprávy, které ještě čekají na server, se při obnovení neztratí
+        setMessages((prev) => [...list, ...prev.filter((m) => m.id.startsWith(PENDING) && !list.some((x) => x.body === m.body && x.senderId === m.senderId && x.createdAt >= m.createdAt))]);
         if (list.some((m) => m.recipientId === me && !m.readAt)) api.markRead(id).catch(() => {});
       } catch {}
     };
@@ -75,14 +79,29 @@ function ChatScreenInner() {
 
   const send = async () => {
     const body = text.trim();
-    if (!body || sending) return;
+    if (!body || sending || !me) return;
     setSending(true);
+    // zpráva se ukáže hned (průhledněji), server ji potvrdí na pozadí
+    const temp: Message = {
+      id: `${PENDING}${Date.now()}`,
+      senderId: me,
+      recipientId: id,
+      body,
+      createdAt: new Date().toISOString(),
+      readAt: null,
+    };
+    setMessages((l) => [...l, temp]);
+    setText('');
+    setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 50);
     try {
       const m = await api.sendMessage(id, body);
-      setMessages((l) => [...l, m]);
-      setText('');
-      setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 50);
+      setMessages((l) => {
+        const rest = l.filter((x) => x.id !== temp.id);
+        return rest.some((x) => x.id === m.id) ? rest : [...rest, m];
+      });
     } catch (e) {
+      setMessages((l) => l.filter((x) => x.id !== temp.id));
+      setText((cur) => cur || body);
       const msg = String((e as Error)?.message);
       notify(
         msg.includes('MESSAGE_REQUEST_LIMIT')
@@ -147,12 +166,13 @@ function ChatScreenInner() {
                     maxWidth: '82%',
                     paddingHorizontal: 14,
                     paddingVertical: 9,
-                    borderRadius: 18,
+                    borderRadius: 18, borderCurve: 'continuous',
                     borderBottomRightRadius: mine ? 4 : 18,
                     borderBottomLeftRadius: mine ? 18 : 4,
                     backgroundColor: mine ? colors.primary : colors.surface,
                     borderWidth: mine ? 0 : 1,
                     borderColor: colors.border,
+                    opacity: item.id.startsWith(PENDING) ? 0.55 : 1,
                   }}
                 >
                   <T color={mine ? '#FFF' : undefined} style={{ fontSize: 15.5, lineHeight: 21 }} selectable>

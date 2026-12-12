@@ -94,7 +94,7 @@ function BigLink({
           alignItems: 'center',
           gap: compact ? 10 : 12,
           padding: 12,
-          borderRadius: radius.lg,
+          borderRadius: radius.lg, borderCurve: 'continuous',
           backgroundColor: color,
           opacity: pressed ? 0.85 : 1,
         },

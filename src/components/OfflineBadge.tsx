@@ -28,7 +28,7 @@ export function OfflineBadge({ compact }: { compact?: boolean }) {
         backgroundColor: colors.surfaceAlt,
         borderColor: colors.border,
         borderWidth: 1,
-        borderRadius: 12,
+        borderRadius: 12, borderCurve: 'continuous',
         paddingHorizontal: 12,
         paddingVertical: compact ? 6 : 9,
       }}

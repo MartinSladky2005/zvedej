@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
-import { Animated, Modal, StyleSheet, View } from 'react-native';
+import { Animated, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useBottomInset } from '../lib/insets';
 import { subscribeDialogs, type DialogRequest } from '../lib/dialog';
+import { spring, useReducedMotion } from '../lib/motion';
 import { radius } from '../lib/theme';
 import { useSettings } from '../providers/SettingsProvider';
 import { Button, Row, T } from './ui';
@@ -12,27 +13,37 @@ export function DialogHost() {
   const { colors } = useSettings();
   const bottom = useBottomInset();
   const [queue, setQueue] = useState<Exclude<DialogRequest, { kind: 'toast' }>[]>([]);
-  const [toastMsg, setToastMsg] = useState<{ id: number; message: string } | null>(null);
+  const [toastMsg, setToastMsg] = useState<Extract<DialogRequest, { kind: 'toast' }> | null>(null);
   const [fade] = useState(() => new Animated.Value(0));
+  const reduce = useReducedMotion();
 
   useEffect(
     () =>
       subscribeDialogs((r) => {
-        if (r.kind === 'toast') setToastMsg({ id: r.id, message: r.message });
+        if (r.kind === 'toast') setToastMsg(r);
         else setQueue((q) => [...q, r]);
       }),
     [],
   );
 
+  // nová zpráva naváže z místa, kde je ta předchozí (animace jde kdykoli přerušit)
   useEffect(() => {
     if (!toastMsg) return;
-    fade.setValue(0);
-    Animated.sequence([
-      Animated.timing(fade, { toValue: 1, duration: 180, useNativeDriver: true }),
-      Animated.delay(2200),
-      Animated.timing(fade, { toValue: 0, duration: 260, useNativeDriver: true }),
-    ]).start(({ finished }) => finished && setToastMsg((m) => (m?.id === toastMsg.id ? null : m)));
-  }, [toastMsg, fade]);
+    const show = reduce
+      ? Animated.timing(fade, { toValue: 1, duration: 150, useNativeDriver: Platform.OS !== 'web' })
+      : spring(fade, 1, { response: 0.35 });
+    show.start();
+    const timer = setTimeout(hide, toastMsg.action ? 5000 : 2400);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [toastMsg]);
+
+  function hide() {
+    const id = toastMsg?.id;
+    Animated.timing(fade, { toValue: 0, duration: 200, useNativeDriver: Platform.OS !== 'web' }).start(
+      ({ finished }) => finished && setToastMsg((m) => (m?.id === id ? null : m)),
+    );
+  }
 
   const cur = queue[0];
   const close = (value: boolean) => {
@@ -69,21 +80,39 @@ export function DialogHost() {
 
       {toastMsg && (
         <Animated.View
-          pointerEvents="none"
+          pointerEvents="box-none"
           style={[
             styles.toastWrap,
             {
               bottom: bottom + 92,
               opacity: fade,
-              transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }],
+              transform: reduce ? [] : [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }],
             },
           ]}
         >
-          <View style={[styles.toast, { backgroundColor: colors.primary }]}>
-            <Ionicons name="checkmark-circle" size={20} color="#FFF" />
+          <View
+            accessibilityLiveRegion="polite"
+            style={[styles.toast, { backgroundColor: colors.primary }, toastMsg.action && { paddingRight: 6 }]}
+          >
+            {!toastMsg.action && <Ionicons name="checkmark-circle" size={20} color="#FFF" />}
             <T color="#FFF" style={{ fontWeight: '700', flexShrink: 1 }}>
               {toastMsg.message}
             </T>
+            {toastMsg.action && (
+              <Pressable
+                accessibilityRole="button"
+                hitSlop={8}
+                onPress={() => {
+                  toastMsg.action?.onPress();
+                  hide();
+                }}
+                style={({ pressed }) => [styles.toastAction, { opacity: pressed ? 0.6 : 1 }]}
+              >
+                <T color="#FFF" style={{ fontWeight: '800' }}>
+                  {toastMsg.action.label}
+                </T>
+              </Pressable>
+            )}
           </View>
         </Animated.View>
       )}
@@ -96,7 +125,7 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 420,
-    borderRadius: radius.lg + 4,
+    borderRadius: radius.lg + 4, borderCurve: 'continuous',
     borderWidth: StyleSheet.hairlineWidth,
     padding: 20,
     gap: 12,
@@ -111,5 +140,12 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: radius.pill,
     maxWidth: 420,
+    borderCurve: 'continuous',
+  },
+  toastAction: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(255,255,255,0.18)',
   },
 });

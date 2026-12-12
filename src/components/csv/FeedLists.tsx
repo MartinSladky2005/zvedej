@@ -218,7 +218,12 @@ export function NewsList({ width }: { width: number }) {
         }
         renderItem={({ item }) => (
           <Card onPress={() => open(item.link)} style={{ padding: 0, overflow: 'hidden', gap: 0 }}>
-            {item.image && <Image source={{ uri: item.image }} style={{ width: '100%', height: 170 }} contentFit="cover" />}
+            {item.image && <Image
+                source={{ uri: item.image }}
+                style={{ width: '100%', height: 170, backgroundColor: colors.surfaceAlt }}
+                contentFit="cover"
+                transition={200}
+              />}
             <View style={{ padding: 14, gap: 6 }}>
               <T v="caption" color={colors.primary} style={{ fontWeight: '700' }}>
                 {formatDate(item.date, locale, { day: 'numeric', month: 'long', year: 'numeric' })}
@@ -244,6 +249,6 @@ export function NewsList({ width }: { width: number }) {
 }
 
 const styles = StyleSheet.create({
-  dateBox: { width: 56, height: 60, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  dateBox: { width: 56, height: 60, borderRadius: radius.md, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
   tag: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill },
 });

@@ -223,7 +223,7 @@ export default function ProfileEdit() {
               <Button
                 small
                 kind="ghost"
-                icon="sparkles-outline"
+                icon="scale-outline"
                 title={t('pr.categoryAuto')}
                 onPress={() => set({ weightCategory: categoryForBodyweight(p.gender!, p.ageGroup, p.bodyweight!) })}
               />

@@ -19,7 +19,7 @@ interface Step {
 }
 
 export const TOUR_STEPS: Step[] = [
-  { icon: 'sparkles', title: 'tour.0.t', text: 'tour.0.x' },
+  { icon: 'hand-left', title: 'tour.0.t', text: 'tour.0.x' },
   { target: 'tab-index', route: '/', icon: 'newspaper', title: 'tour.1.t', text: 'tour.1.x' },
   { target: 'tab-training', route: '/training', icon: 'barbell', title: 'tour.2.t', text: 'tour.2.x' },
   { target: 'tr-plans', route: '/training', icon: 'calendar', title: 'tour.3.t', text: 'tour.3.x' },
@@ -106,7 +106,7 @@ export function TourOverlay() {
                 top: hole.y,
                 width: hole.w,
                 height: hole.h,
-                borderRadius: 14,
+                borderRadius: 14, borderCurve: 'continuous',
                 borderWidth: 3,
                 borderColor: '#F1B100',
               }}
@@ -123,7 +123,7 @@ export function TourOverlay() {
             width: cardW,
             ...cardPos,
             backgroundColor: colors.bg,
-            borderRadius: 20,
+            borderRadius: 20, borderCurve: 'continuous',
             padding: 18,
             gap: 10,
             shadowColor: '#000',

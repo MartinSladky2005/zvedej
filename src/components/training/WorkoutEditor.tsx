@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import { exerciseName } from '../../data/exercises';
 import { uid } from '../../lib/id';
 import { lastWeightFor } from '../../lib/training';
@@ -8,6 +8,7 @@ import type { LoggedExercise } from '../../lib/types';
 import { formatNumber, formatWeight } from '../../lib/units';
 import { adjustUndone, exerciseSuggestion, heavier, lowReadiness } from '../../lib/suggest';
 import { radius } from '../../lib/theme';
+import { spring, useReducedMotion } from '../../lib/motion';
 import { plural } from '../../lib/i18n';
 import { useSettings } from '../../providers/SettingsProvider';
 import { useTraining } from '../../providers/TrainingProvider';
@@ -86,7 +87,7 @@ export function WorkoutEditor({
                       gap={8}
                       style={{
                         backgroundColor: sug.kind === 'up' ? colors.primarySoft : colors.surface,
-                        borderRadius: 12,
+                        borderRadius: 12, borderCurve: 'continuous',
                         paddingVertical: 8,
                         paddingHorizontal: 10,
                       }}
@@ -136,22 +137,15 @@ export function WorkoutEditor({
                     <Ionicons name="create-outline" size={14} color={colors.textMuted} />
                   </Row>
                 </Pressable>
-                <Pressable
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: s.done }}
-                  hitSlop={8}
-                  onPress={() => {
+                <SetCheck
+                  done={s.done}
+                  color={colors.primary}
+                  onToggle={() => {
                     tap(s.done ? 'light' : 'success');
                     patchEx(e.id, (x) => ({ ...x, sets: x.sets.map((y, j) => (j === i ? { ...y, done: !y.done } : y)) }));
                     if (!s.done) onSetDone?.(e.id, i);
                   }}
-                  style={[
-                    styles.check,
-                    { borderColor: colors.primary, backgroundColor: s.done ? colors.primary : 'transparent' },
-                  ]}
-                >
-                  {s.done && <Ionicons name="checkmark" size={20} color="#FFF" />}
-                </Pressable>
+                />
               </Row>
             ))}
             <Button
@@ -215,9 +209,52 @@ const styles = StyleSheet.create({
   setRow: {
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: radius.md,
+    borderRadius: radius.md, borderCurve: 'continuous',
     borderWidth: StyleSheet.hairlineWidth,
     minHeight: 52,
   },
   check: { width: 36, height: 36, borderRadius: 18, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  checkFill: { position: 'absolute', top: -2, left: -2, right: -2, bottom: -2, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
 });
+
+/**
+ * Odškrtnutí série: kroužek se při dotyku hned zmáčkne a fajfka „naskočí“ s malým pružným překmitem.
+ * Animace jde přerušit (rychlé dvojí klepnutí plynule otočí směr). Bez vibrace navíc.
+ */
+function SetCheck({ done, color, onToggle }: { done: boolean; color: string; onToggle: () => void }) {
+  const reduce = useReducedMotion();
+  const [press] = useState(() => new Animated.Value(1));
+  const [mark] = useState(() => new Animated.Value(done ? 1 : 0));
+  useEffect(() => {
+    if (reduce) {
+      Animated.timing(mark, { toValue: done ? 1 : 0, duration: 120, useNativeDriver: true }).start();
+      return;
+    }
+    spring(mark, done ? 1 : 0, done ? { response: 0.32, damping: 0.6 } : { response: 0.2 }).start();
+  }, [done, mark, reduce]);
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: done }}
+      hitSlop={10}
+      onPressIn={() => !reduce && spring(press, 0.86, { response: 0.15 }).start()}
+      onPressOut={() => !reduce && spring(press, 1, { response: 0.3 }).start()}
+      onPress={onToggle}
+    >
+      <Animated.View style={[styles.check, { borderColor: color, transform: [{ scale: press }] }]}>
+        <Animated.View
+          style={[
+            styles.checkFill,
+            {
+              backgroundColor: color,
+              opacity: mark.interpolate({ inputRange: [0, 0.4], outputRange: [0, 1], extrapolate: 'clamp' }),
+              transform: [{ scale: reduce ? 1 : mark.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }],
+            },
+          ]}
+        >
+          <Ionicons name="checkmark" size={20} color="#FFF" />
+        </Animated.View>
+      </Animated.View>
+    </Pressable>
+  );
+}

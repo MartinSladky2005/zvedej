@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -113,6 +114,15 @@ export default function TabsLayout() {
   // na počítači (široké okno v prohlížeči) je navigace vlevo, na telefonu dole
   const desktop = useIsDesktop();
   const { colors } = useSettings();
+  // nejčastěji otevíranou záložku Tréninky připravíme dopředu, aby se po klepnutí ukázala hned
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      try {
+        router.prefetch('/training');
+      } catch {}
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, []);
   return (
     <Tabs
       tabBar={(p) => <InstaTabBar {...p} />}
@@ -139,7 +149,7 @@ const styles = StyleSheet.create({
     paddingTop: 8,
   },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 44 },
-  avatarWrap: { borderWidth: 2, borderRadius: 20, padding: 1 },
+  avatarWrap: { borderWidth: 2, borderRadius: 20, borderCurve: 'continuous', padding: 1 },
   dot: { width: 4, height: 4, borderRadius: 2 },
   side: {
     width: SIDEBAR_WIDTH,
@@ -149,7 +159,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   brand: { fontSize: 30, fontWeight: '900', letterSpacing: -0.5, paddingHorizontal: 12, marginBottom: 24 },
-  sideItem: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, paddingHorizontal: 12, borderRadius: 12 },
+  sideItem: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, paddingHorizontal: 12, borderRadius: 12, borderCurve: 'continuous' },
   sideIcon: { width: 40, alignItems: 'center' },
   sideLabel: { fontSize: 17 },
 });

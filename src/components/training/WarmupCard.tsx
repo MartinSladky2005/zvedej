@@ -28,7 +28,7 @@ export function WarmupCard({ part = 'warmup' }: { part?: 'warmup' | 'accessory' 
         <View
           style={{
             backgroundColor: all ? colors.primarySoft : colors.surface,
-            borderRadius: 18,
+            borderRadius: 18, borderCurve: 'continuous',
             borderWidth: 1,
             borderColor: colors.border,
             padding: 14,

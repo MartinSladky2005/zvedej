@@ -201,7 +201,7 @@ export default function ModerationScreen() {
                     <View
                       style={{
                         backgroundColor: colors.bg,
-                        borderRadius: 10,
+                        borderRadius: 10, borderCurve: 'continuous',
                         padding: 10,
                         borderWidth: 1,
                         borderColor: colors.border,
@@ -356,7 +356,7 @@ function AppealsList() {
               {t('mod.resolution')}: {a.noticeReason}
             </T>
           ) : null}
-          <View style={{ backgroundColor: colors.bg, borderRadius: 10, padding: 10, borderWidth: 1, borderColor: colors.border }}>
+          <View style={{ backgroundColor: colors.bg, borderRadius: 10, borderCurve: 'continuous', padding: 10, borderWidth: 1, borderColor: colors.border }}>
             <T v="small" selectable>
               {a.body}
             </T>

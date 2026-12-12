@@ -139,7 +139,7 @@ function Athletes({ team, unread, onChange }: { team: TeamMember[]; unread: Reco
             scaleTo={0.98}
             style={{
               backgroundColor: colors.surface,
-              borderRadius: 18,
+              borderRadius: 18, borderCurve: 'continuous',
               borderWidth: 1,
               borderColor: stale ? colors.accent : colors.border,
               padding: 14,
@@ -174,7 +174,7 @@ function Athletes({ team, unread, onChange }: { team: TeamMember[]; unread: Reco
               )}
               <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
             </Row>
-            <Row style={{ backgroundColor: colors.bg, borderRadius: 12, paddingVertical: 8 }} gap={0}>
+            <Row style={{ backgroundColor: colors.bg, borderRadius: 12, borderCurve: 'continuous', paddingVertical: 8 }} gap={0}>
               <Mini
                 label={t('coach.lastWorkout')}
                 value={s.days === null ? '—' : s.days === 0 ? t('common.today') : t('coach.daysAgo', { n: s.days })}

@@ -23,7 +23,7 @@ export function FormBanner() {
   return (
     <View
       style={{
-        borderRadius: 18,
+        borderRadius: 18, borderCurve: 'continuous',
         borderWidth: 1.5,
         borderColor: ORANGE,
         padding: 14,

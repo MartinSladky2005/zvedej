@@ -1052,6 +1052,12 @@ const cs = {
   'notice.report_dismissed': 'Obsah, který jsi nahlásil(a), jsme posoudili. Podle nás neporušuje zákon ani pravidla, proto zůstává.',
   'safety.reason.illegal': 'Nezákonný obsah',
   'auth.captcha': 'Nejdřív potvrď, že nejsi robot (políčko nahoře).',
+  'common.undo': 'Vrátit',
+  'undo.log': 'Trénink smazán',
+  'undo.plan': 'Plán smazán',
+  'undo.routine': 'Smazáno',
+  'undo.workout': 'Trénink zahozen',
+  'undo.day': 'Den odebrán',
 };
 
 export type TKey = keyof typeof cs;
@@ -2095,6 +2101,12 @@ const en: Dict = {
   'notice.report_dismissed': 'We reviewed the content you reported. We found no breach of the law or our rules, so it stays.',
   'safety.reason.illegal': 'Illegal content',
   'auth.captcha': 'First confirm you are not a robot (the box at the top).',
+  'common.undo': 'Undo',
+  'undo.log': 'Workout deleted',
+  'undo.plan': 'Plan deleted',
+  'undo.routine': 'Deleted',
+  'undo.workout': 'Workout discarded',
+  'undo.day': 'Day removed',
 };
 
 const sk: Dict = {
@@ -3135,6 +3147,12 @@ const sk: Dict = {
   'notice.report_dismissed': 'Obsah, ktorý si nahlásil(a), sme posúdili. Podľa nás neporušuje zákon ani pravidlá, preto zostáva.',
   'safety.reason.illegal': 'Nezákonný obsah',
   'auth.captcha': 'Najprv potvrď, že nie si robot (políčko hore).',
+  'common.undo': 'Vrátiť',
+  'undo.log': 'Tréning zmazaný',
+  'undo.plan': 'Plán zmazaný',
+  'undo.routine': 'Zmazané',
+  'undo.workout': 'Tréning zahodený',
+  'undo.day': 'Deň odobratý',
 };
 
 export const DICTS: Record<Lang, Dict> = { cs, en, sk };

@@ -4,6 +4,8 @@ import React from 'react';
 import {
   ActivityIndicator,
   Animated,
+  Dimensions,
+  PanResponder,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -20,6 +22,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { useBottomInset, useTopInset } from '../lib/insets';
+import { project, rubberband, spring, useReducedMotion } from '../lib/motion';
 import { CONTENT_MAX, CONTENT_WIDE_MAX, useIsDesktop } from '../lib/layout';
 import { FONTS, radius } from '../lib/theme';
 import { useSettings } from '../providers/SettingsProvider';
@@ -31,19 +34,27 @@ export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 type Variant = 'h1' | 'h2' | 'h3' | 'body' | 'small' | 'caption' | 'label';
 
 const VARIANTS: Record<Variant, TextStyle> = {
-  h1: { fontSize: 28, fontFamily: FONTS.black, letterSpacing: -0.6 },
-  h2: { fontSize: 22, fontFamily: FONTS.black, letterSpacing: -0.4 },
-  h3: { fontSize: 17, fontFamily: FONTS.bold, letterSpacing: -0.1 },
+  h1: { fontSize: 28, lineHeight: 33, fontFamily: FONTS.black, letterSpacing: -0.6 },
+  h2: { fontSize: 22, lineHeight: 27, fontFamily: FONTS.black, letterSpacing: -0.4 },
+  h3: { fontSize: 17, lineHeight: 22, fontFamily: FONTS.bold, letterSpacing: -0.1 },
   body: { fontSize: 15, lineHeight: 21 },
   small: { fontSize: 13, lineHeight: 18 },
   caption: { fontSize: 12, lineHeight: 16 },
   label: { fontSize: 12, fontFamily: FONTS.bold, letterSpacing: 0.6, textTransform: 'uppercase' },
 };
 
+/** Čísla se stejnou šířkou číslic, aby počítadla, váhy a časy při změně neposkakovala. */
+export const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
+
+/** Nadpisy se zalamují vyváženě, aby na posledním řádku nezůstalo jedno slovo. */
+const BALANCED: TextStyle = (Platform.OS === 'web' ? { textWrap: 'balance' } : {}) as TextStyle;
+const HEADING = new Set<Variant>(['h1', 'h2', 'h3']);
+
 export function T({
   v = 'body',
   muted,
   color,
+  tabular,
   style,
   children,
   ...rest
@@ -51,6 +62,8 @@ export function T({
   v?: Variant;
   muted?: boolean;
   color?: string;
+  /** číslice stejné šířky (u nadpisů zapnuto vždy) */
+  tabular?: boolean;
   style?: StyleProp<TextStyle>;
   children?: React.ReactNode;
   numberOfLines?: number;
@@ -59,8 +72,20 @@ export function T({
   onPress?: () => void;
 }) {
   const { colors } = useSettings();
+  const heading = HEADING.has(v);
   return (
-    <RNText style={[VARIANTS[v], { color: color ?? (muted ? colors.textMuted : colors.text) }, style]} {...rest}>
+    <RNText
+      lineBreakStrategyIOS={heading ? 'push-out' : undefined}
+      textBreakStrategy={heading ? 'balanced' : undefined}
+      style={[
+        VARIANTS[v],
+        heading && BALANCED,
+        (heading || tabular) && TABULAR,
+        { color: color ?? (muted ? colors.textMuted : colors.text) },
+        style,
+      ]}
+      {...rest}
+    >
       {children}
     </RNText>
   );
@@ -188,13 +213,8 @@ export function PressScale({
   accessibilityRole?: 'button' | 'tab' | 'link';
 }) {
   const [scale] = React.useState(() => new Animated.Value(1));
-  const to = (v: number) =>
-    Animated.spring(scale, {
-      toValue: v,
-      useNativeDriver: Platform.OS !== 'web',
-      speed: 40,
-      bounciness: v === 1 ? 8 : 0,
-    }).start();
+  // odezva hned při dotyku; pružina bez překmitu, kterou jde kdykoli otočit
+  const to = (v: number) => spring(scale, v, { response: v === 1 ? 0.3 : 0.15 }).start();
   return (
     <AnimatedPressable
       accessibilityRole={accessibilityRole}
@@ -234,7 +254,8 @@ export function Button({
   textColor,
 }: {
   title: string;
-  onPress?: () => void;
+  /** když vrátí Promise, tlačítko je do jejího dokončení zamčené (dvojí klepnutí nic neodešle dvakrát) */
+  onPress?: () => void | Promise<unknown>;
   kind?: 'primary' | 'secondary' | 'ghost' | 'danger';
   /** barva textu a ikony (např. na tmavém pozadí) */
   textColor?: string;
@@ -245,6 +266,22 @@ export function Button({
   style?: StyleProp<ViewStyle>;
 }) {
   const { colors, tap } = useSettings();
+  const busyRef = React.useRef(false);
+  const [busy, setBusy] = React.useState(false);
+  const press = () => {
+    if (busyRef.current) return;
+    tap();
+    const r = onPress?.();
+    if (r && typeof (r as Promise<unknown>).then === 'function') {
+      busyRef.current = true;
+      setBusy(true);
+      (r as Promise<unknown>).finally(() => {
+        busyRef.current = false;
+        setBusy(false);
+      });
+    }
+  };
+  const showSpinner = loading || busy;
   const bg =
     kind === 'primary'
       ? colors.primary
@@ -256,14 +293,11 @@ export function Button({
   const fg = textColor ?? (kind === 'primary' || kind === 'danger' ? colors.onPrimary : colors.primary);
   return (
     <PressScale
-      disabled={disabled || loading}
-      onPress={() => {
-        tap();
-        onPress?.();
-      }}
+      disabled={disabled || showSpinner}
+      onPress={press}
       style={[styles.btn, small && styles.btnSmall, { backgroundColor: bg, opacity: disabled ? 0.45 : 1 }, style]}
     >
-      {loading ? (
+      {showSpinner ? (
         <ActivityIndicator color={fg} />
       ) : (
         <>
@@ -295,12 +329,13 @@ export function IconButton({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      hitSlop={10}
+      // dotyková plocha aspoň 44 × 44 bodů, i když je ikona menší
+      hitSlop={Math.max(6, Math.ceil((44 - size - 8) / 2))}
       onPress={() => {
         tap();
         onPress?.();
       }}
-      style={({ pressed }) => [{ padding: 4, opacity: pressed ? 0.6 : 1 }, style]}
+      style={({ pressed }) => [{ padding: 4, opacity: pressed ? 0.5 : 1 }, style]}
     >
       <Ionicons name={name} size={size} color={color ?? colors.text} />
     </Pressable>
@@ -389,10 +424,37 @@ export function Segmented<K extends string>({
   style?: StyleProp<ViewStyle>;
 }) {
   const { colors, tap } = useSettings();
+  const reduce = useReducedMotion();
+  const index = Math.max(0, options.findIndex((o) => o.key === value));
+  const [w, setW] = React.useState(0);
+  const [x] = React.useState(() => new Animated.Value(0));
+  const itemW = w > 0 ? (w - 6) / options.length : 0;
+  const placed = React.useRef(false);
+  // výběr doklouže na nové místo; rychlé přepínání plynule navazuje z aktuální polohy
+  React.useEffect(() => {
+    if (!itemW) return;
+    if (!placed.current || reduce) {
+      x.setValue(index * itemW);
+      placed.current = true;
+      return;
+    }
+    spring(x, index * itemW, { response: 0.3 }).start();
+  }, [index, itemW, reduce, x]);
   return (
-    <View style={[styles.segment, { backgroundColor: colors.surface, borderColor: colors.border }, style]}>
-      {options.map((o) => {
-        const on = o.key === value;
+    <View
+      onLayout={(e) => setW(e.nativeEvent.layout.width)}
+      style={[styles.segment, { backgroundColor: colors.surface, borderColor: colors.border }, style]}
+    >
+      {itemW > 0 && (
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.segmentThumb, { width: itemW, backgroundColor: colors.accent, transform: [{ translateX: x }] }]}
+        />
+      )}
+      {options.map((o, i) => {
+        const on = i === index;
+        // bez změřené šířky (první snímek) se výběr vykreslí přímo pod položkou
+        const fallback = on && !itemW ? { backgroundColor: colors.accent } : null;
         return (
           <Pressable
             key={o.key}
@@ -402,7 +464,7 @@ export function Segmented<K extends string>({
               tap();
               onChange(o.key);
             }}
-            style={[styles.segmentItem, on && { backgroundColor: colors.accent }]}
+            style={[styles.segmentItem, fallback]}
           >
             {o.icon && <Ionicons name={o.icon} size={15} color={on ? colors.onPrimary : colors.textMuted} />}
             <RNText
@@ -478,6 +540,7 @@ export function Stat({ value, label }: { value: string | number; label: string }
   );
 }
 
+
 export function SectionTitle({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
   return (
     <Row style={{ justifyContent: 'space-between', marginTop: 6 }}>
@@ -489,7 +552,7 @@ export function SectionTitle({ children, right }: { children: React.ReactNode; r
   );
 }
 
-export function Empty({ icon = 'sparkles-outline', text, action }: { icon?: IconName; text: string; action?: React.ReactNode }) {
+export function Empty({ icon = 'albums-outline', text, action }: { icon?: IconName; text: string; action?: React.ReactNode }) {
   const { colors } = useSettings();
   return (
     <View style={{ alignItems: 'center', padding: 28, gap: 12 }}>
@@ -653,52 +716,216 @@ export function Sheet({
   const { colors } = useSettings();
   // na počítači se panel zobrazí jako dialog uprostřed obrazovky
   const desktop = useIsDesktop();
+  const reduce = useReducedMotion();
+  const fadeOnly = desktop || reduce;
+  const screenH = Dimensions.get('window').height;
+  const [mounted, setMounted] = React.useState(visible);
+  // otevření: panel se připojí hned při vykreslení, animace se spustí v efektu
+  if (visible && !mounted) setMounted(true);
+  const [y] = React.useState(() => new Animated.Value(fadeOnly ? 0 : screenH));
+  const [fade] = React.useState(() => new Animated.Value(0));
+  const sheetH = React.useRef(screenH * 0.6);
+  const yNow = React.useRef(fadeOnly ? 0 : screenH);
+  const closingByDrag = React.useRef(false);
+
+  React.useEffect(() => {
+    const id = y.addListener(({ value }) => {
+      yNow.current = value;
+    });
+    return () => y.removeListener(id);
+  }, [y]);
+
+  const animateOut = React.useCallback(
+    (velocity: number, done: () => void) => {
+      if (fadeOnly) {
+        Animated.timing(fade, { toValue: 0, duration: 160, useNativeDriver: Platform.OS !== 'web' }).start(done);
+        return;
+      }
+      // odjede stejnou cestou, kudy přijel, a převezme rychlost prstu
+      spring(y, sheetH.current + 40, { response: 0.3, velocity }).start(({ finished }) => finished && done());
+    },
+    [fade, fadeOnly, y],
+  );
+
+  React.useEffect(() => {
+    if (visible) {
+      closingByDrag.current = false;
+      if (fadeOnly) {
+        y.setValue(0);
+        Animated.timing(fade, { toValue: 1, duration: 180, useNativeDriver: Platform.OS !== 'web' }).start();
+      } else {
+        fade.setValue(1);
+        spring(y, 0, { response: 0.35 }).start();
+      }
+    } else if (!closingByDrag.current) {
+      animateOut(0, () => setMounted(false));
+    }
+  }, [visible, fadeOnly, fade, y, animateOut]);
+
+  // obsluha tažení čte vždy aktuální hodnoty přes ref (PanResponder se vytváří jen jednou)
+  const latest = React.useRef({ fadeOnly, animateOut, onClose });
+  React.useEffect(() => {
+    latest.current = { fadeOnly, animateOut, onClose };
+  });
+  // eslint-disable-next-line react-hooks/refs -- ref se čte jen v obsluze tažení, ne při vykreslení
+  const [pan] = React.useState(() =>
+    PanResponder.create({
+      // úchyt a záhlaví patří jen panelu: dotyk se převezme hned (tlačítko zavřít uvnitř má přednost)
+      onStartShouldSetPanResponder: () => !latest.current.fadeOnly,
+      onMoveShouldSetPanResponder: (_, g) =>
+        !latest.current.fadeOnly && Math.abs(g.dy) > 6 && Math.abs(g.dy) > Math.abs(g.dx),
+      // chycení uprostřed pohybu: pokračuje se z místa, kde panel právě je
+      onPanResponderGrant: () => y.stopAnimation(),
+      onPanResponderMove: (_, g) => {
+        // dolů jde panel s prstem 1 : 1, nahoru jen pruží
+        y.setValue(g.dy < 0 ? rubberband(g.dy, sheetH.current) : g.dy);
+      },
+      onPanResponderRelease: (_, g) => {
+        const v = g.vy * 1000;
+        // rozhoduje, kam by panel setrvačností dojel, ne jen kde je pustí prst
+        const landing = yNow.current + project(v);
+        if (landing > sheetH.current * 0.5) {
+          closingByDrag.current = true;
+          latest.current.animateOut(v, () => {
+            setMounted(false);
+            latest.current.onClose();
+          });
+        } else {
+          spring(y, 0, { response: 0.3, damping: 0.85, velocity: v }).start();
+        }
+      },
+      onPanResponderTerminate: () => spring(y, 0, { response: 0.3 }).start(),
+    }),
+  );
+
+  const dim = Animated.multiply(
+    fade,
+    y.interpolate({ inputRange: [0, screenH * 0.8], outputRange: [1, 0], extrapolate: 'clamp' }),
+  );
+
   return (
-    <Modal visible={visible} transparent animationType={desktop ? 'fade' : 'slide'} onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={mounted} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]} onPress={onClose} />
+        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay, opacity: dim }]}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" />
+        </Animated.View>
         <View
           style={{ flex: 1, justifyContent: desktop ? 'center' : 'flex-end', alignItems: desktop ? 'center' : undefined }}
           pointerEvents="box-none"
         >
-          <View
+          <Animated.View
+            onLayout={(e) => {
+              sheetH.current = e.nativeEvent.layout.height;
+            }}
             style={[
               styles.sheet,
               {
                 backgroundColor: colors.bg,
                 paddingBottom: Math.max(bottomInset, 16),
                 maxHeight: '92%',
+                opacity: fadeOnly ? fade : 1,
+                transform: [{ translateY: y }],
               },
               full && { height: '92%' },
-              desktop && { width: 520, maxHeight: '86%', borderRadius: 20, paddingTop: 16 },
+              desktop && { width: 520, maxHeight: '86%', borderRadius: 20, borderCurve: 'continuous', paddingTop: 16 },
               desktop && full && { height: '86%' },
             ]}
           >
-            {!desktop && <View style={[styles.grabber, { backgroundColor: colors.border }]} />}
-            {(title || right) && (
-              <Row style={{ justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 8 }}>
-                <T v="h3" style={{ flex: 1 }}>
-                  {title}
-                </T>
-                {right ?? <IconButton name="close" onPress={onClose} />}
-              </Row>
-            )}
+            {/* panel jde stáhnout dolů za úchyt i za záhlaví */}
+            <View {...pan.panHandlers} style={NO_SELECT}>
+              {!desktop && (
+                <View style={styles.grabberArea}>
+                  <View style={[styles.grabber, { backgroundColor: colors.border }]} />
+                </View>
+              )}
+              {(title || right) && (
+                <Row style={{ justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 8 }}>
+                  <T v="h3" style={{ flex: 1 }}>
+                    {title}
+                  </T>
+                  {right ?? <IconButton name="close" onPress={onClose} />}
+                </Row>
+              )}
+            </View>
             {children}
-          </View>
+          </Animated.View>
         </View>
       </KeyboardAvoidingView>
     </Modal>
   );
 }
 
-export function Loading() {
+/** Kostra obsahu místo točícího se kolečka: ukazuje, jak bude stránka vypadat, než se načte. */
+export function Skeleton({
+  width = '100%',
+  height = 14,
+  r = 6,
+  style,
+}: {
+  width?: number | `${number}%`;
+  height?: number;
+  r?: number;
+  style?: StyleProp<ViewStyle>;
+}) {
   const { colors } = useSettings();
+  const pulse = React.useContext(PulseContext);
   return (
-    <View style={{ padding: 32, alignItems: 'center' }}>
-      <ActivityIndicator color={colors.primary} />
-    </View>
+    <Animated.View
+      style={[{ width, height, borderRadius: r, borderCurve: 'continuous', backgroundColor: colors.surfaceAlt, opacity: pulse ?? 1 }, style]}
+    />
   );
 }
+
+const PulseContext = React.createContext<Animated.Value | Animated.AnimatedInterpolation<number> | null>(null);
+
+/** Jemné pulzování kostry (při omezení pohybu stojí). */
+export function SkeletonGroup({ children }: { children: React.ReactNode }) {
+  const reduce = useReducedMotion();
+  const { t } = useSettings();
+  const [v] = React.useState(() => new Animated.Value(0));
+  React.useEffect(() => {
+    if (reduce) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(v, { toValue: 1, duration: 800, useNativeDriver: Platform.OS !== 'web' }),
+        Animated.timing(v, { toValue: 0, duration: 800, useNativeDriver: Platform.OS !== 'web' }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [reduce, v]);
+  const opacity = React.useMemo(() => v.interpolate({ inputRange: [0, 1], outputRange: [1, 0.55] }), [v]);
+  return (
+    <PulseContext.Provider value={reduce ? null : opacity}>
+      <View accessibilityRole="progressbar" accessibilityLabel={t('common.loading')} accessibilityState={{ busy: true }}>
+        {children}
+      </View>
+    </PulseContext.Provider>
+  );
+}
+
+/** Načítání seznamu: několik řádků ve tvaru karet. */
+export function Loading({ rows = 3 }: { rows?: number }) {
+  const { colors } = useSettings();
+  return (
+    <SkeletonGroup>
+      <View style={{ padding: 16, gap: 10 }}>
+        {Array.from({ length: rows }, (_, i) => (
+          <View key={i} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
+            <Skeleton width={44} height={44} r={22} />
+            <View style={{ flex: 1, gap: 8 }}>
+              <Skeleton width={i % 2 ? '55%' : '70%'} height={14} />
+              <Skeleton width={i % 2 ? '80%' : '45%'} height={11} />
+            </View>
+          </View>
+        ))}
+      </View>
+    </SkeletonGroup>
+  );
+}
+
+/** na webu se při tažení úchytu neoznačuje text */
+const NO_SELECT = (Platform.OS === 'web' ? { userSelect: 'none', cursor: 'grab' } : {}) as ViewStyle;
 
 /** na webu skryje výchozí rámeček prohlížeče u vstupních polí */
 const webNoOutline = (Platform.OS === 'web' ? { outlineStyle: 'none' } : {}) as TextStyle;
@@ -713,7 +940,7 @@ const styles = StyleSheet.create({
   },
   headerSide: { width: 72, flexDirection: 'row', alignItems: 'center', gap: 6 },
   headerCenter: { flex: 1, alignItems: 'center' },
-  card: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: 14, gap: 8 },
+  card: { borderRadius: radius.lg, borderCurve: 'continuous', borderWidth: StyleSheet.hairlineWidth, padding: 14, gap: 8 },
   btn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -721,12 +948,12 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 18,
     minHeight: 48,
-    borderRadius: radius.md,
+    borderRadius: radius.md, borderCurve: 'continuous',
   },
   btnSmall: { minHeight: 36, paddingHorizontal: 12, borderRadius: radius.sm },
   input: {
     borderWidth: 1,
-    borderRadius: radius.md,
+    borderRadius: radius.md, borderCurve: 'continuous',
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
@@ -736,11 +963,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.md,
+    borderRadius: radius.md, borderCurve: 'continuous',
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
-  segment: { flexDirection: 'row', padding: 3, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth },
+  segment: { flexDirection: 'row', padding: 3, borderRadius: radius.md, borderCurve: 'continuous', borderWidth: StyleSheet.hairlineWidth },
+  segmentThumb: { position: 'absolute', top: 3, bottom: 3, left: 3, borderRadius: radius.sm + 2, borderCurve: 'continuous' },
   segmentItem: {
     flex: 1,
     flexDirection: 'row',
@@ -748,7 +976,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 8,
-    borderRadius: radius.sm + 2,
+    borderRadius: radius.sm + 2, borderCurve: 'continuous',
   },
   chip: {
     minHeight: 36,
@@ -757,11 +985,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: radius.pill,
+    borderRadius: radius.pill, borderCurve: 'continuous',
     borderWidth: 1,
   },
-  group: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
-  listIcon: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  sheet: { borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingTop: 8 },
-  grabber: { width: 40, height: 5, borderRadius: 3, alignSelf: 'center', marginBottom: 10 },
+  group: { borderRadius: radius.lg, borderCurve: 'continuous', borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  listIcon: { width: 30, height: 30, borderRadius: 8, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
+  sheet: { borderTopLeftRadius: 22, borderTopRightRadius: 22, borderCurve: 'continuous', paddingTop: 8 },
+  grabberArea: { paddingTop: 2, paddingBottom: 12, alignItems: 'center' },
+  grabber: { width: 40, height: 5, borderRadius: 3 },
 });

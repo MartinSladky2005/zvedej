@@ -64,7 +64,7 @@ export function CheckIn({
                   style={{
                     flex: 1,
                     height: 44,
-                    borderRadius: radius.md,
+                    borderRadius: radius.md, borderCurve: 'continuous',
                     alignItems: 'center',
                     justifyContent: 'center',
                     borderWidth: 1.5,
@@ -117,7 +117,7 @@ export function CheckIn({
                 style={{
                   flex: 1,
                   height: 30,
-                  borderRadius: 8,
+                  borderRadius: 8, borderCurve: 'continuous',
                   alignItems: 'center',
                   justifyContent: 'center',
                   backgroundColor: n <= level ? colors.accent : colors.surface,

@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
     left: 4,
     right: 4,
     height: ITEM_H,
-    borderRadius: 10,
+    borderRadius: 10, borderCurve: 'continuous',
     borderWidth: 1,
     opacity: 0.9,
   },

@@ -72,7 +72,7 @@ export function ShareSheet({
             ))}
           </Row>
         )}
-        <View style={{ borderRadius: 18, overflow: 'hidden' }}>
+        <View style={{ borderRadius: 18, borderCurve: 'continuous', overflow: 'hidden' }}>
           <ShareCard
             ref={card}
             width={width}

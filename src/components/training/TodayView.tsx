@@ -97,7 +97,7 @@ export function TodayView() {
 
       {/* 2) hlavní akce: bez plánu → vytvořit plán, s plánem → dnešní trénink */}
       {!plan ? (
-        <Card style={{ borderRadius: 22, padding: 18, gap: 12, borderWidth: 1.5, borderColor: colors.primary }}>
+        <Card style={{ borderRadius: 22, borderCurve: 'continuous', padding: 18, gap: 12, borderWidth: 1.5, borderColor: colors.primary }}>
           <Row gap={12}>
             <View
               style={{
@@ -124,7 +124,7 @@ export function TodayView() {
             icon="add"
             title={t('tr.createPlan')}
             onPress={() => router.push('/plan/new')}
-            style={{ minHeight: 54, borderRadius: 16 }}
+            style={{ minHeight: 54, borderRadius: 16, borderCurve: 'continuous' }}
           />
           <Button
             kind="secondary"
@@ -163,7 +163,7 @@ export function TodayView() {
         </Card>
       ) : (
         <Card
-          style={{ borderRadius: 22, padding: 18, gap: 10, borderWidth: 1.5, borderColor: day ? colors.accent : colors.primary }}
+          style={{ borderRadius: 22, borderCurve: 'continuous', padding: 18, gap: 10, borderWidth: 1.5, borderColor: day ? colors.accent : colors.primary }}
         >
           <Row style={{ justifyContent: 'space-between' }}>
             <View style={{ flex: 1 }}>
@@ -235,7 +235,7 @@ export function TodayView() {
                 icon="play"
                 title={active ? t('tr.continue') : t('tr.start')}
                 onPress={() => start(plan, day)}
-                style={{ minHeight: 56, borderRadius: 16, backgroundColor: colors.accent }}
+                style={{ minHeight: 56, borderRadius: 16, borderCurve: 'continuous', backgroundColor: colors.accent }}
               />
             </>
           ) : (
@@ -376,7 +376,7 @@ export function TodayView() {
       {/* 6) jiné možnosti (s plánem; bez plánu jsou v hlavní kartě) */}
       {plan && (
         <>
-          <SectionHead icon="flash" color={colors.primary} title={t('tr.otherOptions')} />
+          <SectionHead icon="ellipsis-horizontal-circle" color={colors.primary} title={t('tr.otherOptions')} />
           <Row gap={8}>
             <Button
               kind="secondary"

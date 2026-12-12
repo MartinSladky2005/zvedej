@@ -25,7 +25,7 @@ export function DayRoutines({ day, onChange }: { day: PlanDay; onChange: (fn: (d
           alignItems: 'center',
           gap: 8,
           padding: 10,
-          borderRadius: 12,
+          borderRadius: 12, borderCurve: 'continuous',
           borderWidth: 1,
           borderStyle: r ? 'solid' : 'dashed',
           borderColor: r ? colors.primary : colors.border,
