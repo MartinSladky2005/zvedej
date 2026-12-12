@@ -73,17 +73,17 @@ export const lightPalette: Palette = {
 };
 
 export const darkPalette: Palette = {
-  // neutrální grafit: plochy se od sebe liší světlostí, modrá zůstává jen pro akce a zvýraznění
-  bg: '#0F1115',
-  surface: '#191C22',
-  surfaceAlt: '#22262E',
-  border: '#2D323B',
+  // grafit s jemným modrým nádechem: plochy se od sebe liší světlostí, modrá zůstává jen pro akce a zvýraznění
+  bg: '#0D1117',
+  surface: '#171C25',
+  surfaceAlt: '#1F2531',
+  border: '#2A3240',
   text: '#F3F5F8',
-  textMuted: '#A3ABB8',
+  textMuted: '#A0AABB',
   // plochy s bílým textem (kontrast 5,1 : 1); text a ikony mají světlejší primaryText (8,3 : 1)
   primary: '#2F6EC0',
   primaryStrong: '#8CB8EE',
-  primarySoft: '#1E2C42',
+  primarySoft: '#1C2B43',
   primaryText: '#8CB8EE',
   onPrimary: '#FFFFFF',
   accent: '#D7141A',
@@ -93,7 +93,7 @@ export const darkPalette: Palette = {
   success: '#3FB561',
   successText: '#4CC46E',
   like: '#FF5A5F',
-  tabBar: '#14171C',
+  tabBar: '#121720',
   overlay: 'rgba(0,0,0,0.65)',
   mcr: '#D7141A',
   liga: '#8CB8EE',
