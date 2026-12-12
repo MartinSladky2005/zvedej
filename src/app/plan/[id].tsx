@@ -21,6 +21,7 @@ import { useAuth } from '../../providers/AuthProvider';
 import { api } from '../../lib/api';
 import { exerciseName } from '../../data/exercises';
 import { schemeLabel } from '../../components/training/format';
+import { radius } from '../../lib/theme';
 
 const WEEKS: number[] = [0, ...range(1, 24)];
 const INCREMENTS = [0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5];
@@ -109,7 +110,7 @@ export default function PlanEditor() {
             {[1, 2, 3].map((n) => (
               <View
                 key={n}
-                style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: n <= step ? colors.primary : colors.border }}
+                style={{ flex: 1, height: 6, borderRadius: radius.pill, backgroundColor: n <= step ? colors.primary : colors.border }}
               />
             ))}
           </Row>

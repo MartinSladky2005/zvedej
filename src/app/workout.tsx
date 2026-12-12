@@ -26,7 +26,7 @@ import {
   showRestOngoing,
 } from '../lib/restNotifications';
 import { playRestSound, primeRestSound } from '../lib/restSound';
-import { radius } from '../lib/theme';
+import { radius, rounded } from '../lib/theme';
 import type { LoggedExercise, WorkoutLog } from '../lib/types';
 import { formatBodyweight, formatWeight } from '../lib/units';
 import { useAuth } from '../providers/AuthProvider';
@@ -462,7 +462,7 @@ export default function WorkoutScreen() {
                 style={{
                   minWidth: 120,
                   height: 44,
-                  borderRadius: 12, borderCurve: 'continuous',
+                  ...rounded(radius.md),
                   borderWidth: 1,
                   borderColor: colors.border,
                   backgroundColor: colors.surface,
@@ -490,7 +490,7 @@ export default function WorkoutScreen() {
         {/* tlačítko je mimo posuvnou část, takže je vždy vidět */}
         <View style={{ paddingHorizontal: 16, paddingTop: 10 }}>
           <Button
-            style={{ minHeight: 54, borderRadius: 16, borderCurve: 'continuous' }}
+            style={{ minHeight: 54, ...rounded(radius.md) }}
             icon="checkmark-circle-outline"
             title={t('tr.finish')}
             onPress={() => {
@@ -534,7 +534,7 @@ export default function WorkoutScreen() {
 
 const styles = StyleSheet.create({
   restWrap: { position: 'absolute', left: 12, right: 12 },
-  rest: { borderRadius: 20, borderCurve: 'continuous', overflow: 'hidden' },
+  rest: { ...rounded(radius.lg), overflow: 'hidden' },
   bigCheck: {
     width: 62,
     height: 62,

@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import type { TKey } from '../../lib/i18n';
-import { FONTS, radius } from '../../lib/theme';
+import { FONTS, radius, rounded } from '../../lib/theme';
 import type { WellnessEntry } from '../../lib/types';
 import { formatNumber } from '../../lib/units';
 import { PAIN_AREAS } from '../../lib/wellness';
@@ -64,7 +64,7 @@ export function CheckIn({
                   style={{
                     flex: 1,
                     height: 44,
-                    borderRadius: radius.md, borderCurve: 'continuous',
+                    ...rounded(radius.md),
                     alignItems: 'center',
                     justifyContent: 'center',
                     borderWidth: 1.5,
@@ -117,7 +117,7 @@ export function CheckIn({
                 style={{
                   flex: 1,
                   height: 30,
-                  borderRadius: 8, borderCurve: 'continuous',
+                  ...rounded(radius.sm),
                   alignItems: 'center',
                   justifyContent: 'center',
                   backgroundColor: n <= level ? colors.primary : colors.surface,

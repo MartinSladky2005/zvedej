@@ -11,7 +11,7 @@ import { notify, toast } from '../lib/dialog';
 import type { TKey } from '../lib/i18n';
 import { uid } from '../lib/id';
 import { parseQuickLog } from '../lib/quickLog';
-import { radius } from '../lib/theme';
+import { radius, rounded } from '../lib/theme';
 import type { LoggedExercise, WorkoutLog } from '../lib/types';
 import { formatNumber, formatWeight } from '../lib/units';
 import { useSettings } from '../providers/SettingsProvider';
@@ -115,7 +115,7 @@ export default function QuickLogScreen() {
             placeholderTextColor={colors.textMuted}
             style={{
               minHeight: 150,
-              borderRadius: radius.md, borderCurve: 'continuous',
+              ...rounded(radius.md),
               borderWidth: 1,
               borderColor: colors.border,
               backgroundColor: colors.surface,

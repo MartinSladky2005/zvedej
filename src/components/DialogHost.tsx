@@ -4,7 +4,7 @@ import { Animated, Modal, Platform, Pressable, StyleSheet, View } from 'react-na
 import { useBottomInset } from '../lib/insets';
 import { subscribeDialogs, type DialogRequest } from '../lib/dialog';
 import { spring, useReducedMotion } from '../lib/motion';
-import { radius } from '../lib/theme';
+import { radius, rounded } from '../lib/theme';
 import { useSettings } from '../providers/SettingsProvider';
 import { Button, Row, T } from './ui';
 
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 420,
-    borderRadius: radius.lg + 4, borderCurve: 'continuous',
+    ...rounded(radius.sheet),
     borderWidth: StyleSheet.hairlineWidth,
     padding: 20,
     gap: 12,

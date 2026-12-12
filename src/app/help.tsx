@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Button, Header, IconButton, Row, Screen, SearchBar, T } from '../components/ui';
 import { HELP } from '../data/help';
-import { FONTS } from '../lib/theme';
+import { FONTS, radius, rounded } from '../lib/theme';
 import { startTour } from '../lib/tour';
 import { useSettings } from '../providers/SettingsProvider';
 
@@ -28,7 +28,7 @@ export default function HelpScreen() {
         title={t('help.title')}
       />
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
-        <View style={{ backgroundColor: colors.primary, borderRadius: 20, borderCurve: 'continuous', padding: 16, gap: 10 }}>
+        <View style={{ backgroundColor: colors.primary, ...rounded(radius.lg), padding: 16, gap: 10 }}>
           <Row gap={10}>
             <Ionicons name="compass" size={26} color="#FFF" />
             <T v="h3" color="#FFF" style={{ flex: 1 }}>
@@ -61,7 +61,7 @@ export default function HelpScreen() {
           return (
             <View
               key={s.id}
-              style={{ backgroundColor: colors.surface, borderRadius: 18, borderCurve: 'continuous', borderWidth: 1, borderColor: colors.border }}
+              style={{ backgroundColor: colors.surface, ...rounded(radius.lg), borderWidth: 1, borderColor: colors.border }}
             >
               <Pressable
                 accessibilityRole="button"
@@ -73,7 +73,7 @@ export default function HelpScreen() {
                   style={{
                     width: 36,
                     height: 36,
-                    borderRadius: 12, borderCurve: 'continuous',
+                    ...rounded(radius.sm),
                     backgroundColor: colors.primarySoft,
                     alignItems: 'center',
                     justifyContent: 'center',

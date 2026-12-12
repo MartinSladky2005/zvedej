@@ -10,6 +10,7 @@ import { notify, toast } from '../../lib/dialog';
 import type { Profile } from '../../lib/types';
 import { useAuth } from '../../providers/AuthProvider';
 import { useSettings } from '../../providers/SettingsProvider';
+import { radius, rounded } from '../../lib/theme';
 
 /** Pozvání svěřenců: odkaz, QR kód do posilovny a vyhledání podle jména. */
 export default function InviteScreen() {
@@ -67,7 +68,7 @@ export default function InviteScreen() {
           <T v="small" muted style={{ textAlign: 'center' }}>
             {t('coach.qrHint')}
           </T>
-          <View style={{ padding: 10, backgroundColor: '#FFF', borderRadius: 16, borderCurve: 'continuous' }}>
+          <View style={{ padding: 10, backgroundColor: '#FFF', ...rounded(radius.lg) }}>
             <QrCode value={link} size={210} />
           </View>
           <Row style={{ alignSelf: 'stretch' }}>

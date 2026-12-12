@@ -4,6 +4,7 @@ import * as Linking from 'expo-linking';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FEEDBACK_EMAIL } from '../lib/config';
+import { radius, rounded } from '../lib/theme';
 
 /**
  * Obrazovka při neočekávané chybě (místo prázdné stránky). Nesmí záviset na providerech
@@ -42,7 +43,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 24, fontWeight: '800', color: '#0B1B33', textAlign: 'center' },
   text: { fontSize: 16, color: '#0B1B33', textAlign: 'center', lineHeight: 22 },
   sub: { fontSize: 13, color: '#5B6B84', textAlign: 'center' },
-  btn: { marginTop: 10, backgroundColor: '#11457E', borderRadius: 14, borderCurve: 'continuous', paddingHorizontal: 28, paddingVertical: 14 },
+  btn: { marginTop: 10, backgroundColor: '#11457E', ...rounded(radius.md), paddingHorizontal: 28, paddingVertical: 14 },
   btnText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
   link: { padding: 10 },
   linkText: { color: '#11457E', fontWeight: '700' },

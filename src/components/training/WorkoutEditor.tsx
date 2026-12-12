@@ -7,7 +7,7 @@ import { lastWeightFor } from '../../lib/training';
 import type { LoggedExercise } from '../../lib/types';
 import { formatNumber, formatWeight } from '../../lib/units';
 import { adjustUndone, exerciseSuggestion, heavier, lowReadiness } from '../../lib/suggest';
-import { radius } from '../../lib/theme';
+import { radius, rounded } from '../../lib/theme';
 import { spring, useReducedMotion } from '../../lib/motion';
 import { plural } from '../../lib/i18n';
 import { useSettings } from '../../providers/SettingsProvider';
@@ -87,7 +87,7 @@ export function WorkoutEditor({
                       gap={8}
                       style={{
                         backgroundColor: sug.kind === 'up' ? colors.primarySoft : colors.surface,
-                        borderRadius: 12, borderCurve: 'continuous',
+                        ...rounded(radius.md),
                         paddingVertical: 8,
                         paddingHorizontal: 10,
                       }}
@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
   setRow: {
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: radius.md, borderCurve: 'continuous',
+    ...rounded(radius.md),
     borderWidth: StyleSheet.hairlineWidth,
     minHeight: 52,
   },

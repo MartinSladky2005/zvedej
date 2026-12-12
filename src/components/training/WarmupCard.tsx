@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { copyRoutine, routineExercises } from '../../lib/training';
-import { FONTS } from '../../lib/theme';
+import { FONTS, radius, rounded } from '../../lib/theme';
 import { useSettings } from '../../providers/SettingsProvider';
 import { useTraining } from '../../providers/TrainingProvider';
 import { Button, IconButton, Row, T } from '../ui';
@@ -28,7 +28,7 @@ export function WarmupCard({ part = 'warmup' }: { part?: 'warmup' | 'accessory' 
         <View
           style={{
             backgroundColor: all ? colors.primarySoft : colors.surface,
-            borderRadius: 18, borderCurve: 'continuous',
+            ...rounded(radius.lg),
             borderWidth: 1,
             borderColor: colors.border,
             padding: 14,

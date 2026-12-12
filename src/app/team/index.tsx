@@ -26,7 +26,7 @@ import { addDays, toISODate } from '../../lib/date';
 import { readiness } from '../../lib/wellness';
 import { confirm } from '../../lib/dialog';
 import { plural, type TKey } from '../../lib/i18n';
-import { FONTS } from '../../lib/theme';
+import { FONTS, radius, rounded } from '../../lib/theme';
 import type { CoachGroup, TeamMember } from '../../lib/types';
 import { formatNumber } from '../../lib/units';
 import { useAuth } from '../../providers/AuthProvider';
@@ -139,7 +139,7 @@ function Athletes({ team, unread, onChange }: { team: TeamMember[]; unread: Reco
             scaleTo={0.98}
             style={{
               backgroundColor: colors.surface,
-              borderRadius: 18, borderCurve: 'continuous',
+              ...rounded(radius.lg),
               borderWidth: 1,
               borderColor: stale ? colors.accent : colors.border,
               padding: 14,
@@ -164,7 +164,7 @@ function Athletes({ team, unread, onChange }: { team: TeamMember[]; unread: Reco
               {unreadCount > 0 && (
                 <Row
                   gap={4}
-                  style={{ backgroundColor: colors.accent, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 }}
+                  style={{ backgroundColor: colors.accent, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 3 }}
                 >
                   <Ionicons name="chatbubble" size={12} color="#FFF" />
                   <T v="caption" color="#FFF" style={{ fontFamily: FONTS.bold }}>
@@ -174,7 +174,7 @@ function Athletes({ team, unread, onChange }: { team: TeamMember[]; unread: Reco
               )}
               <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
             </Row>
-            <Row style={{ backgroundColor: colors.bg, borderRadius: 12, borderCurve: 'continuous', paddingVertical: 8 }} gap={0}>
+            <Row style={{ backgroundColor: colors.bg, ...rounded(radius.md), paddingVertical: 8 }} gap={0}>
               <Mini
                 label={t('coach.lastWorkout')}
                 value={s.days === null ? '—' : s.days === 0 ? t('common.today') : t('coach.daysAgo', { n: s.days })}
@@ -358,7 +358,7 @@ function Ranking({ team, groups }: { team: TeamMember[]; groups: CoachGroup[] })
               style={{
                 width: 32,
                 height: 32,
-                borderRadius: 16,
+                ...rounded(radius.sm),
                 alignItems: 'center',
                 justifyContent: 'center',
                 backgroundColor: i < 3 && value > 0 ? medal[i] : colors.primarySoft,

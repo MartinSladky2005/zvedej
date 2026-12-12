@@ -9,7 +9,7 @@ import { exerciseName } from '../data/exercises';
 import { TEMPLATES, type PlanTemplate, type TemplateGoal, type TemplateLevel } from '../data/templates';
 import { confirm, toast } from '../lib/dialog';
 import type { TKey } from '../lib/i18n';
-import { FONTS } from '../lib/theme';
+import { FONTS, radius, rounded } from '../lib/theme';
 import { activePlan, dayLabel } from '../lib/training';
 import { formatNumber } from '../lib/units';
 import { useSettings } from '../providers/SettingsProvider';
@@ -68,7 +68,7 @@ export default function PlanLibrary() {
               scaleTo={0.98}
               style={{
                 backgroundColor: colors.surface,
-                borderRadius: 18, borderCurve: 'continuous',
+                ...rounded(radius.lg),
                 borderWidth: 1,
                 borderColor: colors.border,
                 padding: 16,
@@ -80,7 +80,7 @@ export default function PlanLibrary() {
                   style={{
                     width: 44,
                     height: 44,
-                    borderRadius: 14, borderCurve: 'continuous',
+                    ...rounded(radius.md),
                     backgroundColor: colors.primary,
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -114,7 +114,7 @@ export default function PlanLibrary() {
 
 function Tag({ color, text }: { color: string; text: string }) {
   return (
-    <View style={{ borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3, backgroundColor: color }}>
+    <View style={{ borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3, backgroundColor: color }}>
       <T v="caption" color="#FFF" style={{ fontFamily: FONTS.bold }}>
         {text}
       </T>
@@ -171,7 +171,7 @@ function Preview({
           </Row>
         ) : null}
         {built.days.map((d) => (
-          <View key={d.id} style={{ backgroundColor: colors.surface, borderRadius: 16, borderCurve: 'continuous', padding: 14, gap: 6 }}>
+          <View key={d.id} style={{ backgroundColor: colors.surface, ...rounded(radius.lg), padding: 14, gap: 6 }}>
             <Row style={{ justifyContent: 'space-between' }}>
               <T v="h3">{dayLabel(d, wdName)}</T>
               <T v="caption" muted>

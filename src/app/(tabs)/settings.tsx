@@ -23,6 +23,7 @@ import { useAuth } from '../../providers/AuthProvider';
 import { useSettings, type ThemeMode } from '../../providers/SettingsProvider';
 import { useTraining } from '../../providers/TrainingProvider';
 import { useRequireAccount } from '../../hooks/useRequireAccount';
+import { radius, rounded } from '../../lib/theme';
 
 const REST = [0, ...range(30, 600, 15)];
 const mmss = (s: number) => (s === 0 ? '—' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
@@ -59,7 +60,7 @@ export default function SettingsScreen() {
       <View style={{ flex: 1 }}>
         <Screen scroll edges={[]}>
           {session?.isAnonymous && (
-            <View style={{ backgroundColor: colors.primary, borderRadius: 18, borderCurve: 'continuous', padding: 16, gap: 10 }}>
+            <View style={{ backgroundColor: colors.primary, ...rounded(radius.lg), padding: 16, gap: 10 }}>
               <T v="h3" color="#FFF">
                 {t('guest.youAreGuest')}
               </T>

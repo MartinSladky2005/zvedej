@@ -1,15 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import * as WebBrowser from 'expo-web-browser';
-import React, { useMemo } from 'react';
-import { FlatList, RefreshControl, SectionList, StyleSheet, View } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { SNAPSHOT_AT } from '../../data/feedSnapshot';
 import { useFeed, useResults } from '../../hooks/useFeed';
 import { formatDate, todayISO } from '../../lib/date';
 import type { EventCategory, FeedItem, ResultItem } from '../../lib/types';
-import { radius } from '../../lib/theme';
+import { radius, rounded } from '../../lib/theme';
 import { useSettings } from '../../providers/SettingsProvider';
-import { Banner, Card, Empty, Loading, Row, T } from '../ui';
+import { Banner, Card, Empty, Loading, Row, Segmented, T } from '../ui';
 
 const open = (url: string) => WebBrowser.openBrowserAsync(url).catch(() => {});
 
@@ -31,44 +31,46 @@ export function CalendarSections() {
   const { t, colors, locale } = useSettings();
   const feed = useFeed('calendar');
   const today = todayISO();
-  const sections = useMemo(() => {
+  const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
+  const { upcoming, past } = useMemo(() => {
     const end = (i: FeedItem) => i.endDate ?? i.date ?? '';
-    const upcoming = feed.items
-      .filter((i) => end(i) >= today)
-      .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
-    const past = feed.items
-      .filter((i) => end(i) < today)
-      .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
-    return [
-      { key: 'upcoming', title: t('csv.upcoming'), past: false, data: upcoming },
-      { key: 'past', title: t('csv.past'), past: true, data: past },
-    ].filter((s) => s.data.length > 0);
-  }, [feed.items, today, t]);
+    return {
+      upcoming: feed.items.filter((i) => end(i) >= today).sort((a, b) => (a.date ?? '').localeCompare(b.date ?? '')),
+      past: feed.items.filter((i) => end(i) < today).sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')),
+    };
+  }, [feed.items, today]);
+  const data = tab === 'upcoming' ? upcoming : past;
 
   return (
-    <SectionList
-      sections={sections}
-      keyExtractor={(i) => i.id}
-      stickySectionHeadersEnabled={false}
-      contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
-      refreshControl={<RefreshControl refreshing={feed.refreshing} onRefresh={feed.refresh} tintColor={colors.primary} />}
-      ListHeaderComponent={feed.stale && !feed.loading ? <SnapshotBanner /> : undefined}
-      ListEmptyComponent={feed.loading ? <Loading /> : <Empty icon="calendar-outline" text={t('csv.empty')} />}
-      renderSectionHeader={({ section }) => (
-        <T v="label" muted style={{ marginTop: section.key === 'past' ? 24 : 4, marginBottom: 10 }}>
-          {section.title} · {section.data.length}
-        </T>
-      )}
-      ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
-      renderItem={({ item, section }) => <EventCard item={item} locale={locale} past={section.past} />}
-      ListFooterComponent={
-        sections.length ? (
-          <T v="caption" muted style={{ textAlign: 'center', marginTop: 16 }}>
-            {t('csv.source')}
-          </T>
-        ) : undefined
-      }
-    />
+    <View style={{ flex: 1 }}>
+      <Segmented
+        style={{ marginHorizontal: 16, marginTop: 4, marginBottom: 4 }}
+        value={tab}
+        onChange={setTab}
+        options={[
+          { key: 'upcoming', label: `${t('csv.upcoming')} · ${upcoming.length}` },
+          { key: 'past', label: `${t('csv.past')} · ${past.length}` },
+        ]}
+      />
+      <FlatList
+        key={tab}
+        data={data}
+        keyExtractor={(i) => i.id}
+        contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
+        refreshControl={<RefreshControl refreshing={feed.refreshing} onRefresh={feed.refresh} tintColor={colors.primary} />}
+        ListHeaderComponent={feed.stale && !feed.loading ? <View style={{ marginBottom: 12 }}><SnapshotBanner /></View> : undefined}
+        ListEmptyComponent={feed.loading ? <Loading /> : <Empty icon="calendar-outline" text={t('csv.empty')} />}
+        ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+        renderItem={({ item }) => <EventCard item={item} locale={locale} past={tab === 'past'} />}
+        ListFooterComponent={
+          data.length ? (
+            <T v="caption" muted style={{ textAlign: 'center', marginTop: 16 }}>
+              {t('csv.source')}
+            </T>
+          ) : undefined
+        }
+      />
+    </View>
   );
 }
 
@@ -239,6 +241,6 @@ export function NewsList() {
 }
 
 const styles = StyleSheet.create({
-  dateBox: { width: 56, height: 60, borderRadius: radius.md, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
+  dateBox: { width: 56, height: 60, ...rounded(radius.md), alignItems: 'center', justifyContent: 'center' },
   tag: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill },
 });

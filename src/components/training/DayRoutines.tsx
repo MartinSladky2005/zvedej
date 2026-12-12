@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { copyRoutine } from '../../lib/training';
-import { FONTS } from '../../lib/theme';
+import { FONTS, radius, rounded } from '../../lib/theme';
 import type { PlanDay } from '../../lib/types';
 import { useSettings } from '../../providers/SettingsProvider';
 import { T } from '../ui';
@@ -25,7 +25,7 @@ export function DayRoutines({ day, onChange }: { day: PlanDay; onChange: (fn: (d
           alignItems: 'center',
           gap: 8,
           padding: 10,
-          borderRadius: 12, borderCurve: 'continuous',
+          ...rounded(radius.md),
           borderWidth: 1,
           borderStyle: r ? 'solid' : 'dashed',
           borderColor: r ? colors.primary : colors.border,

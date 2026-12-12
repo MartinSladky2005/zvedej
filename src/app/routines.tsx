@@ -9,7 +9,7 @@ import { exerciseName } from '../data/exercises';
 import { ROUTINE_PRESETS, routineFromPreset } from '../data/routines';
 import { undoToast } from '../lib/dialog';
 import { uid } from '../lib/id';
-import { FONTS } from '../lib/theme';
+import { FONTS, radius, rounded } from '../lib/theme';
 import type { Routine, RoutineItem } from '../lib/types';
 import { useSettings } from '../providers/SettingsProvider';
 import { useTraining } from '../providers/TrainingProvider';
@@ -34,7 +34,7 @@ export default function RoutinesScreen() {
             scaleTo={0.98}
             style={{
               backgroundColor: colors.surface,
-              borderRadius: 16, borderCurve: 'continuous',
+              ...rounded(radius.lg),
               borderWidth: 1,
               borderColor: colors.border,
               padding: 14,
@@ -122,7 +122,7 @@ function Editor({ initial, onClose }: { initial: Routine; onClose: () => void })
         />
         {r.items.length === 0 && <Empty icon="list-outline" text={t('rt.noItems')} />}
         {r.items.map((it, idx) => (
-          <View key={it.id} style={{ backgroundColor: colors.surface, borderRadius: 14, borderCurve: 'continuous', padding: 12, gap: 8 }}>
+          <View key={it.id} style={{ backgroundColor: colors.surface, ...rounded(radius.lg), padding: 12, gap: 8 }}>
             <Row gap={8}>
               <T style={{ flex: 1, fontFamily: FONTS.semi }}>
                 {it.exerciseId ? exerciseName(it.exerciseId, settings.lang, training.data.customExercises) : it.text}

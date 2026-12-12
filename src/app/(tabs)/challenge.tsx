@@ -10,7 +10,7 @@ import { api, type VideoSort } from '../../lib/api';
 import { clubName } from '../../lib/clubs';
 import { currentMonthKey, formatMonth, timeLeftInMonth } from '../../lib/date';
 import { confirm, notify } from '../../lib/dialog';
-import { BLUE } from '../../lib/theme';
+import { BLUE, radius, rounded } from '../../lib/theme';
 import { useTabEnter } from '../../lib/tabReset';
 import { SIDEBAR_WIDTH, useIsDesktop } from '../../lib/layout';
 import type { ChallengeTheme, ChallengeVideo, MonthlyWinner } from '../../lib/types';
@@ -371,7 +371,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 999,
+    borderRadius: radius.pill,
     backgroundColor: 'rgba(255,255,255,0.15)',
   },
   themePill: {
@@ -383,7 +383,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(33,96,240,0.55)',
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 999,
+    borderRadius: radius.pill,
     maxWidth: '92%',
   },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 },
@@ -392,14 +392,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     padding: 10,
-    borderRadius: 14, borderCurve: 'continuous',
+    ...rounded(radius.md),
     backgroundColor: 'rgba(255,255,255,0.06)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
   },
   winner: {
     aspectRatio: 0.72,
-    borderRadius: 16, borderCurve: 'continuous',
+    ...rounded(radius.lg),
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',

@@ -5,7 +5,7 @@ import { ScrollView, View } from 'react-native';
 import { exerciseName } from '../../data/exercises';
 import { ROUTINE_PRESETS, routineFromPreset } from '../../data/routines';
 import type { Lang } from '../../lib/i18n';
-import { FONTS } from '../../lib/theme';
+import { FONTS, radius, rounded } from '../../lib/theme';
 import type { Routine, RoutineItem } from '../../lib/types';
 import { formatNumber } from '../../lib/units';
 import { useSettings } from '../../providers/SettingsProvider';
@@ -108,7 +108,7 @@ function RoutineCard({
       scaleTo={0.98}
       style={{
         backgroundColor: colors.surface,
-        borderRadius: 16, borderCurve: 'continuous',
+        ...rounded(radius.lg),
         padding: 14,
         gap: 4,
         borderWidth: current === r.name ? 2 : 1,

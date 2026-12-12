@@ -7,7 +7,7 @@ import { Banner, Button, Field, Header, IconButton, ListGroup, ListItem, Screen,
 import { OPERATOR } from '../data/legal';
 import { api } from '../lib/api';
 import type { TKey } from '../lib/i18n';
-import { radius } from '../lib/theme';
+import { radius, rounded } from '../lib/theme';
 import type { IllegalCategory } from '../lib/types';
 import { useSettings } from '../providers/SettingsProvider';
 
@@ -122,7 +122,7 @@ export default function ReportContentScreen() {
                         gap: 10,
                         paddingVertical: 10,
                         paddingHorizontal: 14,
-                        borderRadius: radius.md, borderCurve: 'continuous',
+                        ...rounded(radius.md),
                         borderWidth: 1.5,
                         borderColor: on ? colors.primary : colors.border,
                         backgroundColor: on ? colors.primarySoft : colors.surface,

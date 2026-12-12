@@ -7,6 +7,7 @@ import { api } from '../../../lib/api';
 import { confirm, notify } from '../../../lib/dialog';
 import type { CoachGroup, TeamMember } from '../../../lib/types';
 import { useSettings } from '../../../providers/SettingsProvider';
+import { radius, rounded } from '../../../lib/theme';
 
 /** Trenér: vytvoření nebo úprava skupiny svěřenců. */
 export default function GroupScreen() {
@@ -88,7 +89,7 @@ export default function GroupScreen() {
                   alignItems: 'center',
                   gap: 12,
                   padding: 12,
-                  borderRadius: 14, borderCurve: 'continuous',
+                  ...rounded(radius.md),
                   borderWidth: 1.5,
                   borderColor: on ? colors.primary : colors.border,
                   backgroundColor: on ? colors.primarySoft : colors.surface,

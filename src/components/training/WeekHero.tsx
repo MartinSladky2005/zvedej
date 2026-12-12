@@ -4,7 +4,7 @@ import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { addDays, parseISODate, startOfWeek, toISODate, weekdayMon0 } from '../../lib/date';
 import { plural, type TKey } from '../../lib/i18n';
-import { FONTS, FLAG } from '../../lib/theme';
+import { FONTS, FLAG, radius, rounded } from '../../lib/theme';
 import { weekStats, weekStreak } from '../../lib/training';
 import type { TrainingData, TrainingPlan } from '../../lib/types';
 import { useSettings } from '../../providers/SettingsProvider';
@@ -119,7 +119,7 @@ export function WeekHero({ data, plan }: { data: TrainingData; plan: TrainingPla
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: FLAG.blue, borderRadius: 24, borderCurve: 'continuous', padding: 20, gap: 20, overflow: 'hidden' },
+  card: { backgroundColor: FLAG.blue, ...rounded(radius.xl), padding: 20, gap: 20, overflow: 'hidden' },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   big: { color: '#FFF', fontSize: 52, lineHeight: 56, fontFamily: FONTS.black, fontVariant: ['tabular-nums'] },
   sub: { color: 'rgba(255,255,255,0.85)', fontSize: 15, fontWeight: '500' },

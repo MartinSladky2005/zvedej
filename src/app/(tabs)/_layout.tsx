@@ -13,6 +13,7 @@ import { useSettings } from '../../providers/SettingsProvider';
 import type { TKey } from '../../lib/i18n';
 import { emitTabEnter } from '../../lib/tabReset';
 import { SIDEBAR_WIDTH, useIsDesktop } from '../../lib/layout';
+import { radius, rounded } from '../../lib/theme';
 
 const ICONS: Record<string, { on: IconName; off: IconName; label: TKey }> = {
   training: { on: 'barbell', off: 'barbell-outline', label: 'tab.training' },
@@ -288,11 +289,11 @@ const styles = StyleSheet.create({
   pill: {
     flexDirection: 'row',
     height: 62,
-    borderRadius: 31,
+    borderRadius: radius.pill,
     borderCurve: 'continuous',
     borderWidth: StyleSheet.hairlineWidth,
   },
-  blob: { position: 'absolute', top: PAD, bottom: PAD, borderRadius: 27, borderCurve: 'continuous' },
+  blob: { position: 'absolute', top: PAD, bottom: PAD, borderRadius: radius.pill },
   pillItem: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44 },
   pillLabel: { fontSize: 11, letterSpacing: 0 },
   side: {
@@ -303,7 +304,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   brand: { fontSize: 30, fontWeight: '900', letterSpacing: -0.5, paddingHorizontal: 12, marginBottom: 24 },
-  sideItem: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, paddingHorizontal: 12, borderRadius: 12, borderCurve: 'continuous' },
+  sideItem: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, paddingHorizontal: 12, ...rounded(radius.md) },
   sideIcon: { width: 40, alignItems: 'center' },
   sideLabel: { fontSize: 17 },
 });

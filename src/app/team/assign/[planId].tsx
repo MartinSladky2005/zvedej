@@ -9,6 +9,7 @@ import { plural } from '../../../lib/i18n';
 import type { CoachGroup, TeamMember } from '../../../lib/types';
 import { useSettings } from '../../../providers/SettingsProvider';
 import { useTraining } from '../../../providers/TrainingProvider';
+import { radius, rounded } from '../../../lib/theme';
 
 /** Trenér: poslání plánu vybraným svěřencům nebo celé skupině. */
 export default function AssignScreen() {
@@ -125,7 +126,7 @@ export default function AssignScreen() {
                   alignItems: 'center',
                   gap: 12,
                   padding: 12,
-                  borderRadius: 14, borderCurve: 'continuous',
+                  ...rounded(radius.md),
                   borderWidth: 1.5,
                   borderColor: on ? colors.primary : colors.border,
                   backgroundColor: on ? colors.primarySoft : colors.surface,

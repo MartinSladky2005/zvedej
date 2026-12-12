@@ -9,7 +9,7 @@ import { useSession } from '../../hooks/useSession';
 import { api } from '../../lib/api';
 import { confirm, notify } from '../../lib/dialog';
 import { useBottomInset } from '../../lib/insets';
-import { radius } from '../../lib/theme';
+import { radius, rounded } from '../../lib/theme';
 import type { FriendStatus, Message, Profile } from '../../lib/types';
 import { useSettings } from '../../providers/SettingsProvider';
 import { GuestGate } from '../../components/GuestGate';
@@ -166,7 +166,7 @@ function ChatScreenInner() {
                     maxWidth: '82%',
                     paddingHorizontal: 14,
                     paddingVertical: 9,
-                    borderRadius: 18, borderCurve: 'continuous',
+                    ...rounded(radius.lg),
                     borderBottomRightRadius: mine ? 4 : 18,
                     borderBottomLeftRadius: mine ? 18 : 4,
                     backgroundColor: mine ? colors.primary : colors.surface,

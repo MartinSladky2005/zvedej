@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { View } from 'react-native';
 import { adjustUndone, DOWN_PCT, lighter, lowReadiness } from '../../lib/suggest';
-import { FONTS } from '../../lib/theme';
+import { FONTS, radius, rounded } from '../../lib/theme';
 import { useSettings } from '../../providers/SettingsProvider';
 import { useTraining } from '../../providers/TrainingProvider';
 import { Button, IconButton, Row, T } from '../ui';
@@ -23,7 +23,7 @@ export function FormBanner() {
   return (
     <View
       style={{
-        borderRadius: 18, borderCurve: 'continuous',
+        ...rounded(radius.lg),
         borderWidth: 1.5,
         borderColor: ORANGE,
         padding: 14,

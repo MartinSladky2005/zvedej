@@ -4,6 +4,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { useSettings } from '../../providers/SettingsProvider';
 import { PressScale, T } from '../ui';
+import { radius, rounded } from '../../lib/theme';
 
 /** Odkaz na knihovnu hotových plánů. */
 export function LibraryLink() {
@@ -17,7 +18,7 @@ export function LibraryLink() {
         alignItems: 'center',
         gap: 12,
         padding: 14,
-        borderRadius: 18, borderCurve: 'continuous',
+        ...rounded(radius.lg),
         backgroundColor: colors.primarySoft,
       }}
     >

@@ -6,6 +6,7 @@ import { api } from '../lib/api';
 import { useSettings } from '../providers/SettingsProvider';
 import { useTraining } from '../providers/TrainingProvider';
 import { T } from './ui';
+import { radius } from '../lib/theme';
 
 /**
  * Bez signálu (typicky v posilovně): ukáže, že se trénink ukládá do telefonu
@@ -28,7 +29,7 @@ export function OfflineBadge({ compact }: { compact?: boolean }) {
         backgroundColor: colors.surfaceAlt,
         borderColor: colors.border,
         borderWidth: 1,
-        borderRadius: 12, borderCurve: 'continuous',
+        borderRadius: radius.pill,
         paddingHorizontal: 12,
         paddingVertical: compact ? 6 : 9,
       }}

@@ -12,6 +12,7 @@ import { easedGradient } from '../../lib/gradient';
 import type { ChallengeVideo } from '../../lib/types';
 import { useSettings } from '../../providers/SettingsProvider';
 import { Avatar, T } from '../ui';
+import { radius } from '../../lib/theme';
 
 export interface ReelsPagerProps {
   videos: ChallengeVideo[];
@@ -294,6 +295,6 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 999,
+    borderRadius: radius.pill,
   },
 });

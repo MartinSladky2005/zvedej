@@ -11,6 +11,7 @@ import type { ChallengeTheme } from '../lib/types';
 import { useAuth } from '../providers/AuthProvider';
 import { useSettings } from '../providers/SettingsProvider';
 import { GuestGate } from '../components/GuestGate';
+import { radius, rounded } from '../lib/theme';
 
 interface Picked {
   uri: string;
@@ -193,7 +194,7 @@ function Preview({ uri }: { uri: string }) {
     p.play();
   });
   return (
-    <View style={{ height: 380, borderRadius: 18, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: '#000' }}>
+    <View style={{ height: 380, ...rounded(radius.lg), overflow: 'hidden', backgroundColor: '#000' }}>
       <VideoView player={player} style={{ flex: 1 }} contentFit="contain" nativeControls />
     </View>
   );
@@ -202,7 +203,7 @@ function Preview({ uri }: { uri: string }) {
 function ProgressBar({ value }: { value: number }) {
   const { colors } = useSettings();
   return (
-    <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.primarySoft, overflow: 'hidden' }}>
+    <View style={{ height: 8, borderRadius: radius.pill, backgroundColor: colors.primarySoft, overflow: 'hidden' }}>
       <View style={{ width: `${Math.round(value * 100)}%`, height: 8, backgroundColor: colors.primary }} />
     </View>
   );

@@ -5,7 +5,7 @@ import { SectionList, View } from 'react-native';
 import { exerciseName } from '../../data/exercises';
 import { addDays, formatDate, parseISODate, startOfWeek, toISODate, todayISO } from '../../lib/date';
 import { plural, type TKey } from '../../lib/i18n';
-import { FONTS } from '../../lib/theme';
+import { FONTS, radius, rounded } from '../../lib/theme';
 import { logSetCount, logTonnage } from '../../lib/training';
 import { api } from '../../lib/api';
 import type { TrainingData, WorkoutLog } from '../../lib/types';
@@ -71,7 +71,7 @@ function ProgressLink() {
           alignItems: 'center',
           gap: 12,
           padding: 14,
-          borderRadius: 18, borderCurve: 'continuous',
+          ...rounded(radius.lg),
           backgroundColor: colors.primarySoft,
         }}
       >
@@ -203,7 +203,7 @@ function WeekHeader({ section, label }: { section: WeekSection; label: string | 
       <View
         style={{
           backgroundColor: colors.primarySoft,
-          borderRadius: 18, borderCurve: 'continuous',
+          ...rounded(radius.lg),
           paddingVertical: 12,
           paddingHorizontal: 14,
           gap: 12,
@@ -293,7 +293,7 @@ function LogCard({
       scaleTo={0.98}
       style={{
         backgroundColor: colors.surface,
-        borderRadius: 20, borderCurve: 'continuous',
+        ...rounded(radius.lg),
         borderWidth: 1,
         borderColor: colors.border,
         padding: 14,
@@ -306,7 +306,7 @@ function LogCard({
           style={{
             width: 54,
             paddingVertical: 7,
-            borderRadius: 14, borderCurve: 'continuous',
+            ...rounded(radius.md),
             backgroundColor: colors.primary,
             alignItems: 'center',
           }}
@@ -346,7 +346,7 @@ function LogCard({
               alignItems: 'center',
               gap: 4,
               backgroundColor: colors.accent,
-              borderRadius: 999,
+              borderRadius: radius.pill,
               paddingHorizontal: 8,
               paddingVertical: 3,
             }}
@@ -370,7 +370,7 @@ function LogCard({
               backgroundColor: colors.bg,
               borderWidth: 1,
               borderColor: colors.border,
-              borderRadius: 999,
+              borderRadius: radius.pill,
               paddingHorizontal: 10,
               paddingVertical: 4,
             }}
@@ -383,7 +383,7 @@ function LogCard({
       </View>
 
       {/* ukazatele s popisky */}
-      <View style={{ flexDirection: 'row', backgroundColor: colors.bg, borderRadius: 14, borderCurve: 'continuous', paddingVertical: 10 }}>
+      <View style={{ flexDirection: 'row', backgroundColor: colors.bg, ...rounded(radius.md), paddingVertical: 10 }}>
         <LogStat label={t('tr.log.sets')} value={String(logSetCount(log))} />
         <Divider />
         <LogStat label={t('tr.log.tonnage')} value={formatTonnage(logTonnage(log), settings.unit)} />

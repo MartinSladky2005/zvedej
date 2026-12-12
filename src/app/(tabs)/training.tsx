@@ -8,7 +8,7 @@ import { ToolsView } from '../../components/training/ToolsView';
 import { OfflineBadge } from '../../components/OfflineBadge';
 import { Header, Screen, Segmented, T } from '../../components/ui';
 import { TourTarget } from '../../components/tour/TourTarget';
-import { radius } from '../../lib/theme';
+import { radius, rounded } from '../../lib/theme';
 import { useTabEnter } from '../../lib/tabReset';
 import { useAuth } from '../../providers/AuthProvider';
 import { useSettings } from '../../providers/SettingsProvider';
@@ -94,7 +94,7 @@ function BigLink({
           alignItems: 'center',
           gap: compact ? 10 : 12,
           padding: 12,
-          borderRadius: radius.lg, borderCurve: 'continuous',
+          ...rounded(radius.lg),
           backgroundColor: color,
           opacity: pressed ? 0.85 : 1,
         },

@@ -9,6 +9,7 @@ import { useAuth } from '../../providers/AuthProvider';
 import { useSettings } from '../../providers/SettingsProvider';
 import { Button, Chip, Row, Sheet, T } from '../ui';
 import { CARD_RATIO, ShareCard, type CardRef, type ShareRecord } from './ShareCard';
+import { radius, rounded } from '../../lib/theme';
 
 /** Panel se sdílecí kartou: náhled, volba Trénink / Rekord a tlačítko Sdílet. */
 export function ShareSheet({
@@ -72,7 +73,7 @@ export function ShareSheet({
             ))}
           </Row>
         )}
-        <View style={{ borderRadius: 18, borderCurve: 'continuous', overflow: 'hidden' }}>
+        <View style={{ ...rounded(radius.lg), overflow: 'hidden' }}>
           <ShareCard
             ref={card}
             width={width}

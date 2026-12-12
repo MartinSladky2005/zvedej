@@ -5,7 +5,7 @@ import React, { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFeed } from '../../hooks/useFeed';
 import { formatDate, todayISO } from '../../lib/date';
-import { FONTS, type Palette } from '../../lib/theme';
+import { FONTS, type Palette, radius, rounded } from '../../lib/theme';
 import type { FeedItem } from '../../lib/types';
 import { useSettings } from '../../providers/SettingsProvider';
 import { PressScale, Skeleton, SkeletonGroup, T, type IconName } from '../ui';
@@ -56,9 +56,9 @@ export function CompetitionsSection() {
       {feed.loading ? (
         <SkeletonGroup>
           <View style={{ flexDirection: 'row', gap: 14, paddingBottom: 16 }}>
-            <Skeleton width={160} height={122} r={18} />
-            <Skeleton width={160} height={122} r={18} />
-            <Skeleton width={60} height={122} r={18} />
+            <Skeleton width={160} height={122} r={radius.lg} />
+            <Skeleton width={160} height={122} r={radius.lg} />
+            <Skeleton width={60} height={122} r={radius.lg} />
           </View>
         </SkeletonGroup>
       ) : upcoming.length === 0 ? (
@@ -161,11 +161,11 @@ export function FoldersSection() {
   const { t, colors } = useSettings();
   const light = colors.bg === '#FFFFFF';
   const items: { icon: IconName; title: string; sub: string; bg: string; fg: string; go: () => void }[] = [
-    { icon: 'calendar-outline', title: t('csv.calendar'), sub: t('home.calSub'), bg: light ? '#EEF3F9' : colors.surface, fg: colors.primaryText, go: () => router.push('/calendar') },
-    { icon: 'newspaper-outline', title: t('csv.news'), sub: t('home.newsSub'), bg: light ? '#F1F4F6' : colors.surface, fg: light ? '#3C4A5C' : colors.textMuted, go: () => router.push('/news') },
+    { icon: 'newspaper-outline', title: t('csv.news'), sub: t('home.newsSub'), bg: light ? '#EEF3F9' : colors.surface, fg: colors.primaryText, go: () => router.push('/news') },
     { icon: 'podium-outline', title: t('csv.results'), sub: t('home.resultsSub'), bg: light ? '#EDF7F0' : colors.surface, fg: colors.successText, go: () => router.push('/results') },
-    { icon: 'play-circle-outline', title: t('tab.challenge'), sub: t('home.voteSub'), bg: light ? '#FDF0F0' : colors.surface, fg: colors.accentText, go: () => router.navigate('/challenge') },
   ];
+  const vote = { icon: 'play-circle-outline' as IconName, title: t('tab.challenge'), sub: t('home.voteSub'), bg: light ? '#FDF0F0' : colors.surface, fg: colors.accentText };
+  const tileBg = light ? 'rgba(255,255,255,0.75)' : colors.surfaceAlt;
   return (
     <View>
       <SectionTitle title={t('home.more')} />
@@ -173,7 +173,7 @@ export function FoldersSection() {
         {items.map((f) => (
           <PressScale key={f.title} onPress={f.go} accessibilityLabel={f.title} scaleTo={0.97} style={[styles.folder, { backgroundColor: f.bg }]}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-              <View style={[styles.folderIcon, { backgroundColor: light ? 'rgba(255,255,255,0.75)' : colors.surfaceAlt }]}>
+              <View style={[styles.folderIcon, { backgroundColor: tileBg }]}>
                 <Ionicons name={f.icon} size={21} color={f.fg} />
               </View>
               <Ionicons name="arrow-forward" size={17} color={f.fg} style={{ opacity: 0.6 }} />
@@ -189,20 +189,40 @@ export function FoldersSection() {
           </PressScale>
         ))}
       </View>
+      <PressScale
+        onPress={() => router.navigate('/challenge')}
+        accessibilityLabel={vote.title}
+        scaleTo={0.98}
+        style={[styles.wide, { backgroundColor: vote.bg }]}
+      >
+        <View style={[styles.folderIcon, { backgroundColor: tileBg }]}>
+          <Ionicons name={vote.icon} size={21} color={vote.fg} />
+        </View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <T v="h3" numberOfLines={1}>
+            {vote.title}
+          </T>
+          <T v="caption" muted numberOfLines={2} style={{ marginTop: 2 }}>
+            {vote.sub}
+          </T>
+        </View>
+        <Ionicons name="arrow-forward" size={17} color={vote.fg} style={{ opacity: 0.6 }} />
+      </PressScale>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   secTitle: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 36, marginBottom: 14 },
-  comp: { width: 160, borderRadius: 18, borderCurve: 'continuous', padding: 14, borderWidth: StyleSheet.hairlineWidth },
+  comp: { width: 160, ...rounded(radius.lg), padding: 14, borderWidth: StyleSheet.hairlineWidth },
   day: { fontFamily: FONTS.black, fontSize: 26, lineHeight: 28, letterSpacing: -0.5, fontVariant: ['tabular-nums'] },
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 99, paddingHorizontal: 7, paddingVertical: 2 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#FFF' },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: radius.pill, paddingHorizontal: 7, paddingVertical: 2 },
+  dot: { width: 6, height: 6, borderRadius: radius.pill, backgroundColor: '#FFF' },
   badgeText: { color: '#FFF', fontFamily: FONTS.bold, fontSize: 11 },
-  mcr: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 20, borderCurve: 'continuous', padding: 16 },
-  mcrIcon: { width: 42, height: 42, borderRadius: 14, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
+  mcr: { flexDirection: 'row', alignItems: 'center', gap: 12, ...rounded(radius.lg), padding: 16 },
+  mcrIcon: { width: 42, height: 42, ...rounded(radius.md), alignItems: 'center', justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  folder: { flexBasis: '47%', flexGrow: 1, borderRadius: 22, borderCurve: 'continuous', padding: 18, minHeight: 132 },
-  folderIcon: { width: 42, height: 42, borderRadius: 14, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
+  folder: { flexBasis: '47%', flexGrow: 1, ...rounded(radius.lg), padding: 18, minHeight: 132 },
+  wide: { flexDirection: 'row', alignItems: 'center', gap: 14, ...rounded(radius.lg), padding: 18, marginTop: 12 },
+  folderIcon: { width: 42, height: 42, ...rounded(radius.md), alignItems: 'center', justifyContent: 'center' },
 });

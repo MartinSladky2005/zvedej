@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { Modal, Pressable, View, useWindowDimensions } from 'react-native';
 import type { TKey } from '../../lib/i18n';
-import { FONTS } from '../../lib/theme';
+import { FONTS, radius, rounded } from '../../lib/theme';
 import { getTourState, measureTarget, setTourStep, subscribeTour, type Rect } from '../../lib/tour';
 import { useSettings } from '../../providers/SettingsProvider';
 import { Button, Row, T, type IconName } from '../ui';
@@ -106,7 +106,7 @@ export function TourOverlay() {
                 top: hole.y,
                 width: hole.w,
                 height: hole.h,
-                borderRadius: 14, borderCurve: 'continuous',
+                ...rounded(radius.md),
                 borderWidth: 3,
                 borderColor: '#F1B100',
               }}
@@ -123,7 +123,7 @@ export function TourOverlay() {
             width: cardW,
             ...cardPos,
             backgroundColor: colors.bg,
-            borderRadius: 20, borderCurve: 'continuous',
+            ...rounded(radius.lg),
             padding: 18,
             gap: 10,
             shadowColor: '#0B1B33',
@@ -163,7 +163,7 @@ export function TourOverlay() {
                   style={{
                     width: i + 1 === step ? 16 : 6,
                     height: 6,
-                    borderRadius: 3,
+                    borderRadius: radius.pill,
                     backgroundColor: i + 1 === step ? colors.primary : colors.border,
                   }}
                 />

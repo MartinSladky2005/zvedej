@@ -25,6 +25,7 @@ import type { TKey } from '../lib/i18n';
 import type { ContentReport, ModerationAction, ModerationAppeal } from '../lib/types';
 import { useAuth } from '../providers/AuthProvider';
 import { useSettings } from '../providers/SettingsProvider';
+import { radius, rounded } from '../lib/theme';
 
 const KIND_ICON = {
   user: 'person-outline',
@@ -201,7 +202,7 @@ export default function ModerationScreen() {
                     <View
                       style={{
                         backgroundColor: colors.bg,
-                        borderRadius: 10, borderCurve: 'continuous',
+                        ...rounded(radius.sm),
                         padding: 10,
                         borderWidth: 1,
                         borderColor: colors.border,
@@ -356,7 +357,7 @@ function AppealsList() {
               {t('mod.resolution')}: {a.noticeReason}
             </T>
           ) : null}
-          <View style={{ backgroundColor: colors.bg, borderRadius: 10, borderCurve: 'continuous', padding: 10, borderWidth: 1, borderColor: colors.border }}>
+          <View style={{ backgroundColor: colors.bg, ...rounded(radius.sm), padding: 10, borderWidth: 1, borderColor: colors.border }}>
             <T v="small" selectable>
               {a.body}
             </T>

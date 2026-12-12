@@ -5,7 +5,7 @@ import { ScrollView, View } from 'react-native';
 import { teamToday, type TeamTodayRow } from '../../lib/coach';
 import { formatDate, parseISODate, todayISO, weekdayMon0 } from '../../lib/date';
 import type { TKey } from '../../lib/i18n';
-import { FONTS } from '../../lib/theme';
+import { FONTS, radius, rounded } from '../../lib/theme';
 import { logSetCount, logTonnage } from '../../lib/training';
 import type { TeamMember } from '../../lib/types';
 import { formatNumber } from '../../lib/units';
@@ -31,7 +31,7 @@ export function TeamOverview({ team }: { team: TeamMember[] }) {
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 18, paddingBottom: 48 }}>
       {/* souhrn dne */}
-      <View style={{ backgroundColor: colors.primary, borderRadius: 20, borderCurve: 'continuous', padding: 16, gap: 12 }}>
+      <View style={{ backgroundColor: colors.primary, ...rounded(radius.lg), padding: 16, gap: 12 }}>
         <T v="caption" color="rgba(255,255,255,0.75)" style={{ fontFamily: FONTS.bold, letterSpacing: 0.6 }}>
           {formatDate(todayISO(), locale, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
         </T>
@@ -187,7 +187,7 @@ function Item({
         alignItems: 'center',
         gap: 12,
         backgroundColor: colors.surface,
-        borderRadius: 16, borderCurve: 'continuous',
+        ...rounded(radius.lg),
         borderLeftWidth: 4,
         borderLeftColor: color,
         padding: 12,
@@ -203,7 +203,7 @@ function Item({
         </T>
       </View>
       {badge ? (
-        <View style={{ minWidth: 36, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999, backgroundColor: color }}>
+        <View style={{ minWidth: 36, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: color }}>
           <T v="small" color="#FFF" style={{ fontFamily: FONTS.black, textAlign: 'center' }}>
             {badge}
           </T>

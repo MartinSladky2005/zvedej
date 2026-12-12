@@ -18,6 +18,7 @@ import { WellnessCard } from '../wellness/WellnessCard';
 import { Banner, Button, Card, Chip, Row, T } from '../ui';
 import { DayExercises } from './DayExercises';
 import { schemeLabel } from './format';
+import { radius, rounded } from '../../lib/theme';
 
 export function TodayView() {
   const { t, colors, settings, locale } = useSettings();
@@ -97,7 +98,7 @@ export function TodayView() {
 
       {/* 2) hlavní akce: bez plánu → vytvořit plán, s plánem → dnešní trénink */}
       {!plan ? (
-        <Card style={{ borderRadius: 22, borderCurve: 'continuous', padding: 18, gap: 12, borderWidth: 1.5, borderColor: colors.primary }}>
+        <Card style={{ ...rounded(radius.lg), padding: 18, gap: 12, borderWidth: 1.5, borderColor: colors.primary }}>
           <Row gap={12}>
             <View
               style={{
@@ -124,7 +125,7 @@ export function TodayView() {
             icon="add"
             title={t('tr.createPlan')}
             onPress={() => router.push('/plan/new')}
-            style={{ minHeight: 54, borderRadius: 16, borderCurve: 'continuous' }}
+            style={{ minHeight: 54, ...rounded(radius.md) }}
           />
           <Button
             kind="secondary"
@@ -163,7 +164,7 @@ export function TodayView() {
         </Card>
       ) : (
         <Card
-          style={{ borderRadius: 22, borderCurve: 'continuous', padding: 18, gap: 10, borderWidth: 1.5, borderColor: day ? colors.accent : colors.primary }}
+          style={{ ...rounded(radius.lg), padding: 18, gap: 10, borderWidth: 1.5, borderColor: day ? colors.accent : colors.primary }}
         >
           <Row style={{ justifyContent: 'space-between' }}>
             <View style={{ flex: 1 }}>
@@ -235,7 +236,7 @@ export function TodayView() {
                 icon="play"
                 title={active ? t('tr.continue') : t('tr.start')}
                 onPress={() => start(plan, day)}
-                style={{ minHeight: 56, borderRadius: 16, borderCurve: 'continuous', backgroundColor: colors.accent }}
+                style={{ minHeight: 56, ...rounded(radius.md), backgroundColor: colors.accent }}
               />
             </>
           ) : (
@@ -354,7 +355,7 @@ export function TodayView() {
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </Row>
           {plan.weeks ? (
-            <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.primarySoft, overflow: 'hidden' }}>
+            <View style={{ height: 6, borderRadius: radius.pill, backgroundColor: colors.primarySoft, overflow: 'hidden' }}>
               <View
                 style={{ width: `${Math.min(100, (week / plan.weeks) * 100)}%`, height: 6, backgroundColor: colors.success }}
               />

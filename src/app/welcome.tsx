@@ -11,7 +11,7 @@ import { TEMPLATES } from '../data/templates';
 import type { TKey } from '../lib/i18n';
 import { useBottomInset, useTopInset } from '../lib/insets';
 import { recommendTemplate, type Experience, type Goal, type PerWeek } from '../lib/recommend';
-import { BLUE, FLAG, FONTS } from '../lib/theme';
+import { BLUE, FLAG, FONTS, radius, rounded } from '../lib/theme';
 import { startTour } from '../lib/tour';
 import { confirm } from '../lib/dialog';
 import { activePlan } from '../lib/training';
@@ -87,7 +87,7 @@ export default function Welcome() {
             ) : (
               <View style={{ width: 26 }} />
             )}
-            <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.18)', overflow: 'hidden' }}>
+            <View style={{ flex: 1, height: 6, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.18)', overflow: 'hidden' }}>
               <View style={{ width: `${(idx / (ORDER.length - 1)) * 100}%`, height: 6, backgroundColor: FLAG.red }} />
             </View>
             {step !== 'done' ? (
@@ -171,7 +171,7 @@ export default function Welcome() {
                 <Q title={t('wel.maxQ')} sub={t('wel.maxSub')} />
                 {!noMaxes &&
                   MAX_IDS.map((id) => (
-                    <Row key={id} gap={12} style={{ backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 16, borderCurve: 'continuous', padding: 12 }}>
+                    <Row key={id} gap={12} style={{ backgroundColor: 'rgba(255,255,255,0.1)', ...rounded(radius.lg), padding: 12 }}>
                       <T color="#FFF" style={{ flex: 1, fontFamily: FONTS.bold, fontSize: 17 }}>
                         {t(`wel.max.${id}` as TKey)}
                       </T>
@@ -192,7 +192,7 @@ export default function Welcome() {
             {step === 'plan' && (
               <>
                 <Q title={coach ? t('wel.planCoachQ') : t('wel.planQ')} sub={coach ? t('wel.planCoachSub') : undefined} />
-                <View style={{ backgroundColor: '#FFF', borderRadius: 20, borderCurve: 'continuous', padding: 18, gap: 8 }}>
+                <View style={{ backgroundColor: '#FFF', ...rounded(radius.lg), padding: 18, gap: 8 }}>
                   <Row gap={8}>
                     <Ionicons name="checkmark-circle" size={18} color={FLAG.red} />
                     <T v="caption" color={FLAG.red} style={{ fontFamily: FONTS.black, letterSpacing: 0.6 }}>
@@ -307,7 +307,7 @@ function Q({ title, sub }: { title: string; sub?: string }) {
 
 function Feature({ icon, text }: { icon: React.ComponentProps<typeof Ionicons>['name']; text: string }) {
   return (
-    <Row gap={12} style={{ backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 16, borderCurve: 'continuous', padding: 14 }}>
+    <Row gap={12} style={{ backgroundColor: 'rgba(255,255,255,0.1)', ...rounded(radius.lg), padding: 14 }}>
       <Ionicons name={icon} size={22} color="#FFF" />
       <T color="#FFF" style={{ flex: 1 }}>
         {text}
@@ -326,7 +326,7 @@ function Choice({ on, title, sub, onPress }: { on: boolean; title: string; sub?:
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
-        borderRadius: 18, borderCurve: 'continuous',
+        ...rounded(radius.lg),
         padding: 16,
         backgroundColor: on ? '#FFF' : 'rgba(255,255,255,0.1)',
         borderWidth: 2,
@@ -365,7 +365,7 @@ function Big({
       icon={icon}
       onPress={onPress}
       disabled={disabled}
-      style={{ minHeight: 56, borderRadius: 16, borderCurve: 'continuous', backgroundColor: FLAG.red }}
+      style={{ minHeight: 56, ...rounded(radius.md), backgroundColor: FLAG.red }}
     />
   );
 }

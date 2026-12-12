@@ -24,7 +24,7 @@ import {
 import { useBottomInset, useTopInset } from '../lib/insets';
 import { project, rubberband, spring, useReducedMotion } from '../lib/motion';
 import { CONTENT_MAX, CONTENT_WIDE_MAX, useIsDesktop } from '../lib/layout';
-import { FONTS, radius } from '../lib/theme';
+import { FONTS, radius, rounded, concentric } from '../lib/theme';
 import { useSettings } from '../providers/SettingsProvider';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -592,7 +592,7 @@ export function Empty({ icon = 'albums-outline', text, action }: { icon?: IconNa
 export function Banner({ text, icon = 'information-circle-outline' }: { text: string; icon?: IconName }) {
   const { colors } = useSettings();
   return (
-    <Row style={{ backgroundColor: colors.primarySoft, padding: 10, borderRadius: radius.md }}>
+    <Row style={{ backgroundColor: colors.primarySoft, padding: 10, ...rounded(radius.md) }}>
       <Ionicons name={icon} size={18} color={colors.primaryText} />
       <T v="small" style={{ flex: 1 }} color={colors.primaryStrong}>
         {text}
@@ -845,7 +845,7 @@ export function Sheet({
                 transform: [{ translateY: y }],
               },
               full && { height: '92%' },
-              desktop && { width: 520, maxHeight: '86%', borderRadius: 20, borderCurve: 'continuous', paddingTop: 16 },
+              desktop && { width: 520, maxHeight: '86%', ...rounded(radius.sheet), paddingTop: 16 },
               desktop && full && { height: '86%' },
             ]}
           >
@@ -877,7 +877,7 @@ export function Sheet({
 export function Skeleton({
   width = '100%',
   height = 14,
-  r = 6,
+  r = radius.xs,
   style,
 }: {
   width?: number | `${number}%`;
@@ -889,7 +889,7 @@ export function Skeleton({
   const pulse = React.useContext(PulseContext);
   return (
     <Animated.View
-      style={[{ width, height, borderRadius: r, borderCurve: 'continuous', backgroundColor: colors.surfaceAlt, opacity: pulse ?? 1 }, style]}
+      style={[{ width, height, ...rounded(r), backgroundColor: colors.surfaceAlt, opacity: pulse ?? 1 }, style]}
     />
   );
 }
@@ -958,7 +958,7 @@ const styles = StyleSheet.create({
   },
   headerSide: { width: 72, flexDirection: 'row', alignItems: 'center', gap: 6 },
   headerCenter: { flex: 1, alignItems: 'center' },
-  card: { borderRadius: radius.lg, borderCurve: 'continuous', borderWidth: StyleSheet.hairlineWidth, padding: 14, gap: 8 },
+  card: { ...rounded(radius.lg), borderWidth: StyleSheet.hairlineWidth, padding: 14, gap: 8 },
   btn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -966,12 +966,12 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 18,
     minHeight: 48,
-    borderRadius: radius.md, borderCurve: 'continuous',
+    ...rounded(radius.md),
   },
-  btnSmall: { minHeight: 36, paddingHorizontal: 12, borderRadius: radius.sm },
+  btnSmall: { minHeight: 36, paddingHorizontal: 12, ...rounded(radius.md) },
   input: {
     borderWidth: 1,
-    borderRadius: radius.md, borderCurve: 'continuous',
+    ...rounded(radius.md),
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
@@ -981,12 +981,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.md, borderCurve: 'continuous',
+    ...rounded(radius.md),
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
-  segment: { flexDirection: 'row', padding: 3, borderRadius: radius.md, borderCurve: 'continuous', borderWidth: StyleSheet.hairlineWidth },
-  segmentThumb: { position: 'absolute', top: 3, bottom: 3, left: 3, borderRadius: radius.sm + 2, borderCurve: 'continuous' },
+  segment: { flexDirection: 'row', padding: 3, ...rounded(radius.md), borderWidth: StyleSheet.hairlineWidth },
+  segmentThumb: { position: 'absolute', top: 3, bottom: 3, left: 3, ...rounded(concentric(radius.md, 3)) },
   segmentItem: {
     flex: 1,
     flexDirection: 'row',
@@ -994,7 +994,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 8,
-    borderRadius: radius.sm + 2, borderCurve: 'continuous',
+    ...rounded(concentric(radius.md, 3)),
   },
   chip: {
     minHeight: 36,
@@ -1006,9 +1006,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill, borderCurve: 'continuous',
     borderWidth: 1,
   },
-  group: { borderRadius: radius.lg, borderCurve: 'continuous', borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  group: { ...rounded(radius.lg), borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   listIcon: { width: 24, alignItems: 'center', justifyContent: 'center' },
-  sheet: { borderTopLeftRadius: 22, borderTopRightRadius: 22, borderCurve: 'continuous', paddingTop: 8 },
+  sheet: { borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, ...(Platform.OS === 'web' ? null : { borderCurve: 'continuous' as const }), paddingTop: 8 },
   grabberArea: { paddingTop: 2, paddingBottom: 12, alignItems: 'center' },
-  grabber: { width: 40, height: 5, borderRadius: 3 },
+  grabber: { width: 40, height: 5, borderRadius: radius.pill },
 });

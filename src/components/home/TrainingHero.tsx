@@ -5,7 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { exerciseName } from '../../data/exercises';
 import { formatDate, todayISO, weekdayMon0 } from '../../lib/date';
 import { plural, type TKey } from '../../lib/i18n';
-import { FLAG, FONTS } from '../../lib/theme';
+import { FLAG, FONTS, radius, rounded } from '../../lib/theme';
 import { activePlan, copyRoutine, dayForDate, dayLabel, planWeek, weekStreak, workoutFromDay } from '../../lib/training';
 import type { PlanDay, TrainingPlan } from '../../lib/types';
 import { formatWeight, ROUND_KG } from '../../lib/units';
@@ -123,16 +123,16 @@ export function TrainingHero() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: FLAG.blue, borderRadius: 28, borderCurve: 'continuous', padding: 22, paddingTop: 20 },
+  card: { backgroundColor: FLAG.blue, ...rounded(radius.xl), padding: 22, paddingTop: 20 },
   eyebrow: { color: 'rgba(255,255,255,0.72)', fontSize: 14, fontWeight: '500' },
   title: { color: '#FFF', fontFamily: FONTS.black, fontSize: 30, lineHeight: 36, letterSpacing: -0.5, marginTop: 4 },
   sub: { color: 'rgba(255,255,255,0.8)', fontSize: 15, lineHeight: 21, marginTop: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
-  chip: { backgroundColor: 'rgba(255,255,255,0.13)', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 7, maxWidth: '100%' },
+  chip: { backgroundColor: 'rgba(255,255,255,0.13)', borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7, maxWidth: '100%' },
   chipText: { color: '#FFF', fontSize: 13.5, fontWeight: '600' },
   chipMuted: { color: 'rgba(255,255,255,0.62)', fontWeight: '500' },
-  start: { minHeight: 52, borderRadius: 16, borderCurve: 'continuous', backgroundColor: FLAG.red },
-  light: { minHeight: 52, borderRadius: 16, borderCurve: 'continuous', backgroundColor: '#FFFFFF' },
+  start: { minHeight: 52, ...rounded(radius.md), backgroundColor: FLAG.red },
+  light: { minHeight: 52, ...rounded(radius.md), backgroundColor: '#FFFFFF' },
   footer: { color: 'rgba(255,255,255,0.62)', fontSize: 12.5, textAlign: 'center', marginTop: 12 },
   link: { color: 'rgba(255,255,255,0.85)', fontSize: 14, fontWeight: '600', textAlign: 'center', marginTop: 14 },
 });

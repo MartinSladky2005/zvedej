@@ -1,3 +1,5 @@
+import { Platform, type ViewStyle } from 'react-native';
+
 export interface Palette {
   bg: string;
   surface: string;
@@ -108,5 +110,31 @@ export const FONTS = {
   medium: 'PlusJakartaSans_500Medium',
 };
 
-export const radius = { sm: 8, md: 12, lg: 18, xl: 26, pill: 999 };
+/**
+ * Systém zaoblení (Apple-like, „continuous corners“). Jediné místo, kde se mění poloměry v celé aplikaci.
+ * xs – drobné štítky a odznaky · sm – čipy, malé ikony · md – tlačítka, pole, řádky
+ * lg – karty a panely · xl – velké hero karty · sheet – modální okna, dialogy, spodní listy
+ */
+export const radius = { xs: 8, sm: 10, md: 14, lg: 20, xl: 24, sheet: 28, pill: 999 };
+
+/** Hladký „squircle“ přechod rohu: iOS přes borderCurve, web přes CSS corner-shape (kde ho prohlížeč umí). */
+const CORNER: ViewStyle =
+  Platform.OS === 'web'
+    ? ({ cornerShape: 'superellipse(1.5)' } as unknown as ViewStyle)
+    : { borderCurve: 'continuous' };
+
+/** Zaoblení s plynulým rohem: `...rounded(radius.lg)` */
+export function rounded(r: number): ViewStyle {
+  return { borderRadius: r, ...CORNER };
+}
+
+/** Vnořený prvek uvnitř zaobleného rodiče s odsazením `inset` – roh je soustředný s rodičem. */
+export function concentric(outer: number, inset: number): number {
+  return Math.max(outer - inset, radius.xs);
+}
+
+/** Obrázky a náhledy: poloměr úměrný velikosti (jako ikony iOS), v mezích xs–xl. */
+export function radiusFor(size: number): number {
+  return Math.round(Math.min(Math.max(size * 0.22, radius.xs), radius.xl));
+}
 export const space = (n: number) => n * 4;

@@ -8,7 +8,7 @@ import { BarbellLogo } from '../components/Logo';
 import { Banner, Button, Field, Row, Segmented, T } from '../components/ui';
 import { api } from '../lib/api';
 import { LANG_LABELS, type Lang } from '../lib/i18n';
-import { BLUE } from '../lib/theme';
+import { BLUE, radius, rounded } from '../lib/theme';
 import { useIsDesktop } from '../lib/layout';
 import { ageOn, consentAge, MIN_AGE, parseBirthDate } from '../lib/age';
 import { LEGAL_UPDATED } from '../data/legal';
@@ -150,7 +150,7 @@ export default function AuthScreen() {
                     if (useCaptcha) renewCaptcha();
                   }
                 }}
-                style={{ minHeight: 54, borderRadius: 16, borderCurve: 'continuous', backgroundColor: colors.accent }}
+                style={{ minHeight: 54, ...rounded(radius.md), backgroundColor: colors.accent }}
               />
               <T v="caption" muted style={{ textAlign: 'center' }}>
                 {t('guest.startHint')}

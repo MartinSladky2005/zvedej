@@ -13,6 +13,7 @@ import {
 import { webTick } from '../lib/tick';
 import { useSettings } from '../providers/SettingsProvider';
 import { T } from './ui';
+import { radius, rounded } from '../lib/theme';
 
 export const ITEM_H = 44;
 const VISIBLE = 5;
@@ -159,7 +160,7 @@ const styles = StyleSheet.create({
     left: 4,
     right: 4,
     height: ITEM_H,
-    borderRadius: 10, borderCurve: 'continuous',
+    ...rounded(radius.sm),
     borderWidth: 1,
     opacity: 0.9,
   },

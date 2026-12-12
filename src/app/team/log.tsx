@@ -12,6 +12,7 @@ import { logSetCount, logTonnage } from '../../lib/training';
 import type { TrainingData } from '../../lib/types';
 import { formatBodyweight, formatWeight } from '../../lib/units';
 import { useSettings } from '../../providers/SettingsProvider';
+import { radius, rounded } from '../../lib/theme';
 
 /** Trenér: trénink svěřence (jen ke čtení) s komentáři a videi. */
 export default function CoachLogScreen() {
@@ -74,7 +75,7 @@ export default function CoachLogScreen() {
                     key={i}
                     style={{
                       backgroundColor: colors.bg,
-                      borderRadius: 10, borderCurve: 'continuous',
+                      ...rounded(radius.sm),
                       paddingHorizontal: 10,
                       paddingVertical: 5,
                       borderWidth: 1,

@@ -4,7 +4,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { api } from '../../lib/api';
 import { notify } from '../../lib/dialog';
 import type { TKey } from '../../lib/i18n';
-import { radius } from '../../lib/theme';
+import { radius, rounded } from '../../lib/theme';
 import { useSettings } from '../../providers/SettingsProvider';
 import { Button, Field, ListGroup, ListItem, Sheet, T } from '../ui';
 
@@ -89,7 +89,7 @@ export function ReportSheet({
                   gap: 10,
                   paddingVertical: 9,
                   paddingHorizontal: 14,
-                  borderRadius: radius.md, borderCurve: 'continuous',
+                  ...rounded(radius.md),
                   borderWidth: 1.5,
                   borderColor: on ? colors.primary : colors.border,
                   backgroundColor: on ? colors.primarySoft : colors.surface,

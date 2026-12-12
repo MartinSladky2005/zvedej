@@ -28,6 +28,7 @@ import { formatBodyweight, formatWeight } from '../../lib/units';
 import { useAuth } from '../../providers/AuthProvider';
 import { useSettings } from '../../providers/SettingsProvider';
 import { useTraining } from '../../providers/TrainingProvider';
+import { radius, rounded } from '../../lib/theme';
 
 type Tab = 'log' | 'charts' | 'plans';
 
@@ -81,7 +82,7 @@ export default function AthleteScreen() {
           {MAX_LIFTS.filter((l) => data.maxes[l]).map((l) => (
             <View
               key={l}
-              style={{ backgroundColor: colors.primarySoft, borderRadius: 12, borderCurve: 'continuous', paddingHorizontal: 12, paddingVertical: 6 }}
+              style={{ backgroundColor: colors.primarySoft, ...rounded(radius.sm), paddingHorizontal: 12, paddingVertical: 6 }}
             >
               <T v="caption" color={colors.primaryText}>
                 {exerciseName(l, settings.lang)}
