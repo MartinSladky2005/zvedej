@@ -165,8 +165,9 @@ function FloatingTabBar({ state, emitter, navigateToTab }: Pick<BottomTabBarProp
         backgroundColor: video ? '#000000' : colors.bg,
         paddingHorizontal: 14,
         paddingTop: 6,
-        // iPhony s tlačítkem nemají spodní odsazení – lišta by byla nalepená u okraje displeje
-        paddingBottom: Math.max(bottomInset, 12),
+        // lišta se nesmí dotýkat spodního okraje displeje: nad domovskou čárou malá mezera,
+        // na iPhonech s tlačítkem (bez spodního odsazení) větší
+        paddingBottom: bottomInset > 0 ? bottomInset + 8 : 26,
       }}
     >
       <View
