@@ -199,7 +199,7 @@ function PR({ label, value, strong }: { label: string; value: string; strong?: b
   const { colors } = useSettings();
   return (
     <View style={{ alignItems: 'center', flex: 1 }}>
-      <T v="h2" color={strong ? colors.primary : undefined}>
+      <T v="h2" color={strong ? colors.primaryText : undefined}>
         {value}
       </T>
       <T v="caption" muted>

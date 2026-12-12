@@ -131,7 +131,7 @@ export default function ModerationScreen() {
                 <Card key={r.id} style={{ gap: 10 }}>
                   <Row style={{ justifyContent: 'space-between' }}>
                     <Row gap={8}>
-                      <Ionicons name={KIND_ICON[r.kind]} size={18} color={colors.primary} />
+                      <Ionicons name={KIND_ICON[r.kind]} size={18} color={colors.primaryText} />
                       <T style={{ fontWeight: '800' }}>{t(`mod.kind.${r.kind}` as TKey)}</T>
                       {r.status !== 'open' && (
                         <T v="caption" muted>
@@ -175,7 +175,7 @@ export default function ModerationScreen() {
                       </T>
                       <T
                         v="small"
-                        color={colors.primary}
+                        color={colors.primaryText}
                         style={{ fontWeight: '700' }}
                         onPress={r.targetUserId ? () => router.push(`/user/${r.targetUserId}`) : undefined}
                       >

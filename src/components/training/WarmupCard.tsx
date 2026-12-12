@@ -36,7 +36,7 @@ export function WarmupCard({ part = 'warmup' }: { part?: 'warmup' | 'accessory' 
           }}
         >
           <Row gap={8}>
-            <Ionicons name={all ? 'checkmark-circle' : 'body-outline'} size={20} color={all ? colors.success : colors.primary} />
+            <Ionicons name={all ? 'checkmark-circle' : 'body-outline'} size={20} color={all ? colors.success : colors.primaryText} />
             <Pressable style={{ flex: 1 }} onPress={() => setOpen((o) => !o)}>
               <T style={{ fontFamily: FONTS.bold, fontSize: 16 }}>{t('rt.warmup')}</T>
               <T v="caption" muted>

@@ -11,7 +11,7 @@ import { T } from '../ui';
 export function ReadinessRing({ score, size = 64 }: { score: number; size?: number }) {
   const { colors } = useSettings();
   const lvl = readinessLevel(score);
-  const color = lvl === 'good' ? colors.success : lvl === 'ok' ? '#F59E0B' : colors.accent;
+  const color = lvl === 'good' ? colors.success : lvl === 'ok' ? '#F59E0B' : colors.accentText;
   const stroke = Math.max(5, size / 10);
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;

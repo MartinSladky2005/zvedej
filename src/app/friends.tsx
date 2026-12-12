@@ -46,7 +46,7 @@ export default function FriendsScreen() {
               </Row>
             )}
             {sub ? (
-              <T v="caption" color={colors.accent} style={{ fontWeight: '700' }}>
+              <T v="caption" color={colors.accentText} style={{ fontWeight: '700' }}>
                 {sub}
               </T>
             ) : null}

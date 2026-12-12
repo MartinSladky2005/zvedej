@@ -98,7 +98,7 @@ export function ReportSheet({
                 <Ionicons
                   name={on ? 'radio-button-on' : 'radio-button-off'}
                   size={20}
-                  color={on ? colors.primary : colors.textMuted}
+                  color={on ? colors.primaryText : colors.textMuted}
                 />
                 <T style={{ fontWeight: on ? '700' : '500', flex: 1 }}>{t(`safety.reason.${r}` as TKey)}</T>
               </Pressable>

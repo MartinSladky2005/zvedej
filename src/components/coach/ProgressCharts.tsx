@@ -206,17 +206,17 @@ function TimeChart({ maxes, best }: { maxes: Pt[]; best: Pt[] }) {
               <Polyline
                 points={best.map((p) => `${x(p.date)},${y(p.kg)}`).join(' ')}
                 fill="none"
-                stroke={colors.primary}
+                stroke={colors.primaryText}
                 strokeOpacity={0.45}
                 strokeWidth={1.5}
                 strokeLinejoin="round"
               />
             )}
             {best.map((p, i) => (
-              <Circle key={i} cx={x(p.date)} cy={y(p.kg)} r={3} fill={colors.primary} />
+              <Circle key={i} cx={x(p.date)} cy={y(p.kg)} r={3} fill={colors.primaryText} />
             ))}
             {step ? (
-              <Path d={step} fill="none" stroke={colors.accent} strokeWidth={3} strokeDasharray="7 4" strokeLinecap="round" />
+              <Path d={step} fill="none" stroke={colors.accentText} strokeWidth={3} strokeDasharray="7 4" strokeLinecap="round" />
             ) : null}
             {maxes.map((p, i) => (
               <Circle
@@ -224,7 +224,7 @@ function TimeChart({ maxes, best }: { maxes: Pt[]; best: Pt[] }) {
                 cx={x(p.date)}
                 cy={y(p.kg)}
                 r={4.5}
-                fill={colors.accent}
+                fill={colors.accentText}
                 stroke={colors.surface}
                 strokeWidth={1.5}
               />

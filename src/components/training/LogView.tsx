@@ -88,14 +88,14 @@ function ProgressLink() {
           <Ionicons name="trending-up" size={22} color="#FFF" />
         </View>
         <View style={{ flex: 1 }}>
-          <T v="h3" color={colors.primary}>
+          <T v="h3" color={colors.primaryText}>
             {t('prog.title')}
           </T>
           <T v="caption" muted>
             {t('prog.linkSub')}
           </T>
         </View>
-        <Ionicons name="chevron-forward" size={18} color={colors.primary} />
+        <Ionicons name="chevron-forward" size={18} color={colors.primaryText} />
       </PressScale>
       <Button kind="secondary" icon="create-outline" title={t('ql.addPast')} onPress={() => router.push('/quick-log')} />
     </View>
@@ -261,7 +261,7 @@ function WeekNum({ value, label }: { value: string; label: string }) {
   const { colors } = useSettings();
   return (
     <View style={{ flex: 1, alignItems: 'center' }}>
-      <T style={{ fontFamily: FONTS.black, fontSize: 18 }} color={colors.primary}>
+      <T style={{ fontFamily: FONTS.black, fontSize: 18 }} color={colors.primaryText}>
         {value}
       </T>
       <T v="caption" muted>
@@ -331,7 +331,7 @@ function LogCard({
           </T>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 2 }}>
             {isToday ? (
-              <T v="caption" color={colors.primary} style={{ fontFamily: FONTS.bold }}>
+              <T v="caption" color={colors.primaryText} style={{ fontFamily: FONTS.bold }}>
                 {t('log.today')}
               </T>
             ) : null}

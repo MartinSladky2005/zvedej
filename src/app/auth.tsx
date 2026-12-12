@@ -238,15 +238,15 @@ export default function AuthScreen() {
               <Ionicons
                 name={consent ? 'checkbox' : 'square-outline'}
                 size={24}
-                color={consent ? colors.primary : colors.textMuted}
+                color={consent ? colors.primaryText : colors.textMuted}
               />
               <T v="small" style={{ flex: 1, lineHeight: 20 }}>
                 {t('auth.consentPre')}
-                <T v="small" color={colors.primary} style={{ fontWeight: '700' }} onPress={() => router.push('/legal/terms')}>
+                <T v="small" color={colors.primaryText} style={{ fontWeight: '700' }} onPress={() => router.push('/legal/terms')}>
                   {t('auth.consentTerms')}
                 </T>
                 {t('auth.consentMid')}
-                <T v="small" color={colors.primary} style={{ fontWeight: '700' }} onPress={() => router.push('/legal/privacy')}>
+                <T v="small" color={colors.primaryText} style={{ fontWeight: '700' }} onPress={() => router.push('/legal/privacy')}>
                   {t('auth.consentPrivacy')}
                 </T>
                 {t('auth.consentAge')}

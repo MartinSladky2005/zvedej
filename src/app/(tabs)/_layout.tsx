@@ -71,7 +71,7 @@ function InstaTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
         } else {
           const i = ICONS[route.name];
           label = t(i.label);
-          icon = <Ionicons name={focused ? i.on : i.off} size={27} color={focused && !dark ? colors.primary : fg} />;
+          icon = <Ionicons name={focused ? i.on : i.off} size={27} color={focused && !dark ? colors.primaryText : fg} />;
         }
         return (
           <Pressable

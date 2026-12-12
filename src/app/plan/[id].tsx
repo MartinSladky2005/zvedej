@@ -114,7 +114,7 @@ export default function PlanEditor() {
             ))}
           </Row>
           <Row style={{ justifyContent: 'space-between' }}>
-            <T v="label" color={colors.primary}>
+            <T v="label" color={colors.primaryText}>
               {t('tr.step', { n: step, total: 3 })}
             </T>
             <T v="label" muted>

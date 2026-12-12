@@ -73,9 +73,9 @@ export function TeamOverview({ team }: { team: TeamMember[] }) {
         )}
       </Section>
 
-      <Section icon="calendar-clear" color={colors.accent} title={t('team.missed')} rows={o.missed}>
+      <Section icon="calendar-clear" color={colors.accentText} title={t('team.missed')} rows={o.missed}>
         {(r) => (
-          <Item key={r.member.profile.id} r={r} name={name(r)} color={colors.accent}>
+          <Item key={r.member.profile.id} r={r} name={name(r)} color={colors.accentText}>
             {r.missed.map(dayText).join(', ')}
           </Item>
         )}
@@ -94,9 +94,9 @@ export function TeamOverview({ team }: { team: TeamMember[] }) {
         )}
       </Section>
 
-      <Section icon="time" color={colors.primary} title={t('team.planned')} rows={o.plannedToday}>
+      <Section icon="time" color={colors.primaryText} title={t('team.planned')} rows={o.plannedToday}>
         {(r) => (
-          <Item key={r.member.profile.id} r={r} name={name(r)} color={colors.primary}>
+          <Item key={r.member.profile.id} r={r} name={name(r)} color={colors.primaryText}>
             {t('team.notYet')}
           </Item>
         )}

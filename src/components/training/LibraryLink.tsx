@@ -34,14 +34,14 @@ export function LibraryLink() {
         <Ionicons name="library" size={20} color="#FFF" />
       </View>
       <View style={{ flex: 1 }}>
-        <T v="h3" color={colors.primary}>
+        <T v="h3" color={colors.primaryText}>
           {t('lib.open')}
         </T>
         <T v="caption" muted>
           {t('lib.openSub')}
         </T>
       </View>
-      <Ionicons name="chevron-forward" size={18} color={colors.primary} />
+      <Ionicons name="chevron-forward" size={18} color={colors.primaryText} />
     </PressScale>
   );
 }

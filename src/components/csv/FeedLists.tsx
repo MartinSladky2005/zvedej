@@ -156,8 +156,8 @@ function EventCard({ item, locale, past }: { item: FeedItem; locale: string; pas
           </View>
           {!!item.attachments?.length && (
             <Row gap={3}>
-              <Ionicons name="document-attach-outline" size={14} color={colors.primary} />
-              <T v="caption" color={colors.primary}>
+              <Ionicons name="document-attach-outline" size={14} color={colors.primaryText} />
+              <T v="caption" color={colors.primaryText}>
                 {t('csv.attachments')}: {item.attachments.length}
               </T>
             </Row>
@@ -225,7 +225,7 @@ export function NewsList({ width }: { width: number }) {
                 transition={200}
               />}
             <View style={{ padding: 14, gap: 6 }}>
-              <T v="caption" color={colors.primary} style={{ fontWeight: '700' }}>
+              <T v="caption" color={colors.primaryText} style={{ fontWeight: '700' }}>
                 {formatDate(item.date, locale, { day: 'numeric', month: 'long', year: 'numeric' })}
               </T>
               <T v="h3">{item.title}</T>
@@ -235,10 +235,10 @@ export function NewsList({ width }: { width: number }) {
                 </T>
               )}
               <Row gap={4}>
-                <T v="small" color={colors.primary} style={{ fontWeight: '700' }}>
+                <T v="small" color={colors.primaryText} style={{ fontWeight: '700' }}>
                   {t('csv.readMore')}
                 </T>
-                <Ionicons name="arrow-forward" size={14} color={colors.primary} />
+                <Ionicons name="arrow-forward" size={14} color={colors.primaryText} />
               </Row>
             </View>
           </Card>

@@ -293,7 +293,7 @@ export function Button({
         : kind === 'danger'
           ? colors.danger
           : 'transparent';
-  const fg = textColor ?? (kind === 'primary' || kind === 'danger' ? colors.onPrimary : colors.primary);
+  const fg = textColor ?? (kind === 'primary' || kind === 'danger' ? colors.onPrimary : colors.primaryText);
   return (
     <PressScale
       disabled={disabled || showSpinner}
@@ -535,7 +535,7 @@ export function Avatar({ uri, name, size = 44, ring }: { uri?: string | null; na
         justifyContent: 'center',
       }}
     >
-      <RNText style={{ color: colors.primary, fontWeight: '800', fontSize: size * 0.38 }}>{initials || '?'}</RNText>
+      <RNText style={{ color: colors.primaryText, fontWeight: '800', fontSize: size * 0.38 }}>{initials || '?'}</RNText>
     </View>
   );
   if (!ring) return inner;
@@ -579,7 +579,7 @@ export function Empty({ icon = 'albums-outline', text, action }: { icon?: IconNa
           justifyContent: 'center',
         }}
       >
-        <Ionicons name={icon} size={30} color={colors.primary} />
+        <Ionicons name={icon} size={30} color={colors.primaryText} />
       </View>
       <T muted style={{ textAlign: 'center' }}>
         {text}
@@ -593,7 +593,7 @@ export function Banner({ text, icon = 'information-circle-outline' }: { text: st
   const { colors } = useSettings();
   return (
     <Row style={{ backgroundColor: colors.primarySoft, padding: 10, borderRadius: radius.md }}>
-      <Ionicons name={icon} size={18} color={colors.primary} />
+      <Ionicons name={icon} size={18} color={colors.primaryText} />
       <T v="small" style={{ flex: 1 }} color={colors.primaryStrong}>
         {text}
       </T>

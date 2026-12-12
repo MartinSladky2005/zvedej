@@ -96,7 +96,7 @@ export default function GroupScreen() {
               >
                 <Avatar uri={m.profile.avatarUrl} name={name} size={36} />
                 <T style={{ flex: 1, fontWeight: '700' }}>{name}</T>
-                <Ionicons name={on ? 'checkbox' : 'square-outline'} size={24} color={on ? colors.primary : colors.textMuted} />
+                <Ionicons name={on ? 'checkbox' : 'square-outline'} size={24} color={on ? colors.primaryText : colors.textMuted} />
               </Pressable>
             );
           })

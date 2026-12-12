@@ -116,10 +116,10 @@ function RoutineCard({
       }}
     >
       <Row gap={8}>
-        <Ionicons name={kind === 'warmup' ? 'body-outline' : 'add-circle-outline'} size={18} color={colors.primary} />
+        <Ionicons name={kind === 'warmup' ? 'body-outline' : 'add-circle-outline'} size={18} color={colors.primaryText} />
         <T style={{ flex: 1, fontFamily: FONTS.bold }}>{r.name}</T>
         {preset ? (
-          <T v="caption" color={colors.primary} style={{ fontFamily: FONTS.bold }}>
+          <T v="caption" color={colors.primaryText} style={{ fontFamily: FONTS.bold }}>
             {t('rt.preset')}
           </T>
         ) : null}

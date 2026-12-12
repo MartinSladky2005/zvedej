@@ -83,7 +83,7 @@ export function LogFeedback({ athleteId, logId }: { athleteId: string; logId: st
       <Card style={{ gap: 10 }}>
         <Row style={{ justifyContent: 'space-between' }}>
           <Row gap={8}>
-            <Ionicons name="videocam" size={18} color={colors.primary} />
+            <Ionicons name="videocam" size={18} color={colors.primaryText} />
             <T v="h3">{t('coach.videos')}</T>
           </Row>
           {isAthlete && (
@@ -131,11 +131,11 @@ export function LogFeedback({ athleteId, logId }: { athleteId: string; logId: st
       {/* komentáře */}
       <Card style={{ gap: 12 }}>
         <Row gap={8}>
-          <Ionicons name="chatbubbles" size={18} color={colors.primary} />
+          <Ionicons name="chatbubbles" size={18} color={colors.primaryText} />
           <T v="h3">{t('coach.comments')}</T>
         </Row>
         {comments === null ? (
-          <ActivityIndicator color={colors.primary} />
+          <ActivityIndicator color={colors.primaryText} />
         ) : comments.length === 0 ? (
           <T v="small" muted>
             {isAthlete ? t('coach.commentsEmptyAthlete') : t('coach.commentsEmptyCoach')}
@@ -155,7 +155,7 @@ export function LogFeedback({ athleteId, logId }: { athleteId: string; logId: st
                       <View
                         style={{ backgroundColor: colors.primarySoft, borderRadius: 6, borderCurve: 'continuous', paddingHorizontal: 6, paddingVertical: 1 }}
                       >
-                        <T v="caption" color={colors.primary} style={{ fontFamily: FONTS.bold, fontSize: 12 }}>
+                        <T v="caption" color={colors.primaryText} style={{ fontFamily: FONTS.bold, fontSize: 12 }}>
                           {t('coach.coachBadge')}
                         </T>
                       </View>

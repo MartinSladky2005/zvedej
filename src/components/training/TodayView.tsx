@@ -109,7 +109,7 @@ export function TodayView() {
                 justifyContent: 'center',
               }}
             >
-              <Ionicons name="barbell" size={24} color={colors.primary} />
+              <Ionicons name="barbell" size={24} color={colors.primaryText} />
             </View>
             <View style={{ flex: 1 }}>
               <T v="h2" style={{ fontSize: 20 }}>
@@ -167,7 +167,7 @@ export function TodayView() {
         >
           <Row style={{ justifyContent: 'space-between' }}>
             <View style={{ flex: 1 }}>
-              <T v="label" color={day ? colors.accent : colors.primary}>
+              <T v="label" color={day ? colors.accentText : colors.primaryText}>
                 {isToday || !day ? t('tr.todayTitle') : t('tr.otherDay')}
               </T>
               <T v="small" muted>
@@ -278,7 +278,7 @@ export function TodayView() {
       {profile?.needsParentConsent && (
         <Notice
           icon="people"
-          color={colors.primary}
+          color={colors.primaryText}
           title={t('parent.banner')}
           sub={t('parent.bannerSub')}
           onPress={() => router.push('/parent-request')}
@@ -287,7 +287,7 @@ export function TodayView() {
       {session?.needsPassword && (
         <Notice
           icon="lock-closed"
-          color={colors.primary}
+          color={colors.primaryText}
           title={t('guest.finishAccount')}
           sub={t('guest.setPasswordHint')}
           onPress={() => router.push('/set-password')}
@@ -296,7 +296,7 @@ export function TodayView() {
       {session?.isAnonymous && data.logs.length > 0 && (
         <Notice
           icon="cloud-upload-outline"
-          color={colors.primary}
+          color={colors.primaryText}
           title={t('guest.saveTitle')}
           sub={t('guest.saveShort')}
           onPress={() => router.push('/account')}
@@ -306,7 +306,7 @@ export function TodayView() {
         <Notice
           key={c.profile.id}
           icon="people"
-          color={colors.accent}
+          color={colors.accentText}
           title={t('coach.inviteBanner', { name: `${c.profile.firstName} ${c.profile.lastName}`.trim() })}
           sub={t('coach.inviteBannerSub')}
           onPress={() => router.push('/coaches')}
@@ -369,14 +369,14 @@ export function TodayView() {
       )}
 
       {/* 5) přehled týdne a regenerace */}
-      <SectionHead icon="stats-chart" color={colors.primary} title={t('tr.thisWeek')} />
+      <SectionHead icon="stats-chart" color={colors.primaryText} title={t('tr.thisWeek')} />
       <WeekHero data={data} plan={plan} />
       <WellnessCard />
 
       {/* 6) jiné možnosti (s plánem; bez plánu jsou v hlavní kartě) */}
       {plan && (
         <>
-          <SectionHead icon="ellipsis-horizontal-circle" color={colors.primary} title={t('tr.otherOptions')} />
+          <SectionHead icon="ellipsis-horizontal-circle" color={colors.primaryText} title={t('tr.otherOptions')} />
           <Row gap={8}>
             <Button
               kind="secondary"

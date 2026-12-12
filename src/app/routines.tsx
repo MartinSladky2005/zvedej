@@ -231,7 +231,7 @@ function Stepper({ label, value, onChange, max }: { label: string; value: number
         justifyContent: 'center',
       }}
     >
-      <Ionicons name={icon} size={16} color={colors.primary} />
+      <Ionicons name={icon} size={16} color={colors.primaryText} />
     </Pressable>
   );
   return (

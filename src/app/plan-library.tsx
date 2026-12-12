@@ -164,7 +164,7 @@ function Preview({
         ) : null}
         {built.note ? (
           <Row gap={8} style={{ alignItems: 'flex-start' }}>
-            <Ionicons name="information-circle" size={18} color={colors.primary} />
+            <Ionicons name="information-circle" size={18} color={colors.primaryText} />
             <T v="small" style={{ flex: 1 }}>
               {built.note}
             </T>

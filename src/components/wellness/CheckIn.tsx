@@ -95,7 +95,7 @@ export function CheckIn({
         onPress={() => setPainOn(!painOn)}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
       >
-        <Ionicons name={painOn ? 'checkbox' : 'square-outline'} size={22} color={painOn ? colors.accent : colors.textMuted} />
+        <Ionicons name={painOn ? 'checkbox' : 'square-outline'} size={22} color={painOn ? colors.accentText : colors.textMuted} />
         <T style={{ fontWeight: '600' }}>{t('well.painToggle')}</T>
       </Pressable>
       {painOn && (
@@ -172,7 +172,7 @@ function Step({ icon, onPress }: { icon: 'add' | 'remove'; onPress: () => void }
         justifyContent: 'center',
       }}
     >
-      <Ionicons name={icon} size={18} color={colors.primary} />
+      <Ionicons name={icon} size={18} color={colors.primaryText} />
     </Pressable>
   );
 }

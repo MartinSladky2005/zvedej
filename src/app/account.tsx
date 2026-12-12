@@ -75,7 +75,7 @@ export default function AccountScreen() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         {sent ? (
           <View style={{ padding: 28, gap: 14, alignItems: 'center' }}>
-            <Ionicons name="mail-open-outline" size={56} color={colors.primary} />
+            <Ionicons name="mail-open-outline" size={56} color={colors.primaryText} />
             <T v="h2" style={{ textAlign: 'center' }}>
               {t('guest.checkEmailTitle')}
             </T>
@@ -145,15 +145,15 @@ export default function AccountScreen() {
               <Ionicons
                 name={consent ? 'checkbox' : 'square-outline'}
                 size={24}
-                color={consent ? colors.primary : colors.textMuted}
+                color={consent ? colors.primaryText : colors.textMuted}
               />
               <T v="small" style={{ flex: 1, lineHeight: 20 }}>
                 {t('auth.consentPre')}
-                <T v="small" color={colors.primary} style={{ fontWeight: '700' }} onPress={() => router.push('/legal/terms')}>
+                <T v="small" color={colors.primaryText} style={{ fontWeight: '700' }} onPress={() => router.push('/legal/terms')}>
                   {t('auth.consentTerms')}
                 </T>
                 {t('auth.consentMid')}
-                <T v="small" color={colors.primary} style={{ fontWeight: '700' }} onPress={() => router.push('/legal/privacy')}>
+                <T v="small" color={colors.primaryText} style={{ fontWeight: '700' }} onPress={() => router.push('/legal/privacy')}>
                   {t('auth.consentPrivacy')}
                 </T>
                 {t('auth.consentAge')}

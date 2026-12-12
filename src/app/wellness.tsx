@@ -39,7 +39,7 @@ export default function WellnessScreen() {
         {header}
         <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }}>
           <View style={{ alignItems: 'center', gap: 8 }}>
-            <Ionicons name="moon" size={44} color={colors.primary} />
+            <Ionicons name="moon" size={44} color={colors.primaryText} />
             <T v="h2" style={{ textAlign: 'center' }}>
               {t('well.title')}
             </T>
@@ -57,7 +57,7 @@ export default function WellnessScreen() {
             <Ionicons
               name={consent ? 'checkbox' : 'square-outline'}
               size={24}
-              color={consent ? colors.primary : colors.textMuted}
+              color={consent ? colors.primaryText : colors.textMuted}
             />
             <T v="small" style={{ flex: 1, lineHeight: 20 }}>
               {t('well.consentText')}

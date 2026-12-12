@@ -103,7 +103,7 @@ export default function ParentConsentScreen() {
             <Ionicons
               name={isParent ? 'checkbox' : 'square-outline'}
               size={24}
-              color={isParent ? colors.primary : colors.textMuted}
+              color={isParent ? colors.primaryText : colors.textMuted}
             />
             <T v="small" style={{ flex: 1, lineHeight: 20 }}>
               {t('parent.declaration', { name: info.childFirstName || '—' })}
@@ -127,7 +127,7 @@ function Point({ text }: { text: string }) {
   const { colors } = useSettings();
   return (
     <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
-      <Ionicons name="checkmark-circle-outline" size={18} color={colors.primary} style={{ marginTop: 2 }} />
+      <Ionicons name="checkmark-circle-outline" size={18} color={colors.primaryText} style={{ marginTop: 2 }} />
       <T style={{ flex: 1 }}>{text}</T>
     </View>
   );

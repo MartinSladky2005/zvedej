@@ -131,7 +131,7 @@ export function WorkoutEditor({
                     <T v="h3" style={{ fontVariant: ['tabular-nums'] }}>
                       {s.reps} ×
                     </T>
-                    <T v="h3" color={colors.primary} style={{ fontVariant: ['tabular-nums'] }}>
+                    <T v="h3" color={colors.primaryText} style={{ fontVariant: ['tabular-nums'] }}>
                       {formatWeight(s.kg, settings.unit)}
                     </T>
                     <Ionicons name="create-outline" size={14} color={colors.textMuted} />

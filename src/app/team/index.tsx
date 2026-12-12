@@ -197,15 +197,15 @@ function Athletes({ team, unread, onChange }: { team: TeamMember[]; unread: Reco
             </Row>
             {well?.pain ? (
               <Row gap={8}>
-                <Ionicons name="bandage-outline" size={17} color={colors.accent} />
-                <T v="small" color={colors.accent} style={{ flex: 1 }}>
+                <Ionicons name="bandage-outline" size={17} color={colors.accentText} />
+                <T v="small" color={colors.accentText} style={{ flex: 1 }}>
                   {t('well.painOf', { area: t(`well.area.${well.pain.area}` as TKey), level: well.pain.level })}
                 </T>
               </Row>
             ) : null}
             {s.note ? (
               <Row gap={8} style={{ alignItems: 'flex-start' }}>
-                <Ionicons name="alert-circle" size={17} color={colors.accent} style={{ marginTop: 1 }} />
+                <Ionicons name="alert-circle" size={17} color={colors.accentText} style={{ marginTop: 1 }} />
                 <T v="small" style={{ flex: 1, fontStyle: 'italic' }} numberOfLines={2}>
                   „{s.note.notes?.trim()}“
                 </T>
@@ -255,7 +255,7 @@ function Mini({ label, value, danger }: { label: string; value: string; danger?:
   const { colors } = useSettings();
   return (
     <View style={{ flex: 1, alignItems: 'center', paddingHorizontal: 2 }}>
-      <T style={{ fontFamily: FONTS.black, fontSize: 15 }} color={danger ? colors.accent : undefined} numberOfLines={1}>
+      <T style={{ fontFamily: FONTS.black, fontSize: 15 }} color={danger ? colors.accentText : undefined} numberOfLines={1}>
         {value}
       </T>
       <T v="caption" muted numberOfLines={1} style={{ fontSize: 12 }}>
@@ -364,7 +364,7 @@ function Ranking({ team, groups }: { team: TeamMember[]; groups: CoachGroup[] })
                 backgroundColor: i < 3 && value > 0 ? medal[i] : colors.primarySoft,
               }}
             >
-              <T style={{ fontFamily: FONTS.black }} color={i < 3 && value > 0 ? '#FFF' : colors.primary}>
+              <T style={{ fontFamily: FONTS.black }} color={i < 3 && value > 0 ? '#FFF' : colors.primaryText}>
                 {i + 1}
               </T>
             </View>

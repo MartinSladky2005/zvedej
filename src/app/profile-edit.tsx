@@ -366,7 +366,7 @@ function ClubSheet({
                 title={item.name}
                 subtitle={item.city}
                 onPress={() => onPick(item.id)}
-                right={value === item.id ? <T color={colors.primary}>✓</T> : undefined}
+                right={value === item.id ? <T color={colors.primaryText}>✓</T> : undefined}
               />
             </View>
           )}

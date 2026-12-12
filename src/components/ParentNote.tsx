@@ -19,7 +19,7 @@ export function ParentNote({ day, month, year, country }: { day: string; month: 
       <Ionicons
         name={blocked ? 'close-circle' : 'people'}
         size={16}
-        color={blocked ? colors.danger : colors.primary}
+        color={blocked ? colors.danger : colors.primaryText}
         style={{ marginTop: 2 }}
       />
       <T v="caption" color={blocked ? colors.danger : colors.text} style={{ flex: 1 }}>

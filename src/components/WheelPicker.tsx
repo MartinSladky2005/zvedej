@@ -131,7 +131,7 @@ export function Wheel<V extends string | number>({
                   style={{
                     fontSize: d === 0 ? 22 : 18,
                     fontWeight: d === 0 ? '800' : '500',
-                    color: d === 0 ? colors.primary : colors.textMuted,
+                    color: d === 0 ? colors.primaryText : colors.textMuted,
                     opacity: d === 0 ? 1 : d === 1 ? 0.75 : 0.4,
                     fontVariant: ['tabular-nums'],
                   }}

@@ -25,7 +25,7 @@ export function GuestGate({ title }: { title?: string }) {
             justifyContent: 'center',
           }}
         >
-          <Ionicons name="person-add" size={34} color={colors.primary} />
+          <Ionicons name="person-add" size={34} color={colors.primaryText} />
         </View>
         <T v="h2" style={{ textAlign: 'center' }}>
           {t('guest.needAccountTitle')}

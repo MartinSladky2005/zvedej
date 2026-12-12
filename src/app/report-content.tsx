@@ -131,7 +131,7 @@ export default function ReportContentScreen() {
                       <Ionicons
                         name={on ? 'radio-button-on' : 'radio-button-off'}
                         size={20}
-                        color={on ? colors.primary : colors.textMuted}
+                        color={on ? colors.primaryText : colors.textMuted}
                       />
                       <T style={{ flex: 1, fontWeight: on ? '700' : '500' }}>{t(`dsa.cat.${c}` as TKey)}</T>
                     </Pressable>

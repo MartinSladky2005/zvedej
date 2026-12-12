@@ -151,7 +151,7 @@ export default function QuickLogScreen() {
                   <Ionicons
                     name={p.error ? 'alert-circle' : 'checkmark-circle'}
                     size={20}
-                    color={p.error ? colors.accent : colors.success}
+                    color={p.error ? colors.accentText : colors.success}
                     style={{ marginTop: 2 }}
                   />
                   <View style={{ flex: 1 }}>
@@ -165,7 +165,7 @@ export default function QuickLogScreen() {
                       ) : null}
                     </T>
                     {p.error ? (
-                      <T v="small" color={colors.accent}>
+                      <T v="small" color={colors.accentText}>
                         {t(`ql.err.${p.error}` as TKey)}
                       </T>
                     ) : (

@@ -83,10 +83,10 @@ export default function AthleteScreen() {
               key={l}
               style={{ backgroundColor: colors.primarySoft, borderRadius: 12, borderCurve: 'continuous', paddingHorizontal: 12, paddingVertical: 6 }}
             >
-              <T v="caption" color={colors.primary}>
+              <T v="caption" color={colors.primaryText}>
                 {exerciseName(l, settings.lang)}
               </T>
-              <T style={{ fontWeight: '800' }} color={colors.primary}>
+              <T style={{ fontWeight: '800' }} color={colors.primaryText}>
                 {formatWeight(data.maxes[l], settings.unit)}
               </T>
             </View>
@@ -210,7 +210,7 @@ function PlansTab({ athleteId, data }: { athleteId: string; data: TrainingData }
       ) : (
         assigned.map((p) => (
           <Card key={p.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Ionicons name="paper-plane" size={18} color={colors.primary} />
+            <Ionicons name="paper-plane" size={18} color={colors.primaryText} />
             <T style={{ flex: 1, fontWeight: '700' }} numberOfLines={1}>
               {p.name}
             </T>

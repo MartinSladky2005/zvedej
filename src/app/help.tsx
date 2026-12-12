@@ -79,7 +79,7 @@ export default function HelpScreen() {
                     justifyContent: 'center',
                   }}
                 >
-                  <Ionicons name={s.icon as React.ComponentProps<typeof Ionicons>['name']} size={19} color={colors.primary} />
+                  <Ionicons name={s.icon as React.ComponentProps<typeof Ionicons>['name']} size={19} color={colors.primaryText} />
                 </View>
                 <T v="h3" style={{ flex: 1 }}>
                   {s.title}

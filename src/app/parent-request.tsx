@@ -76,7 +76,7 @@ export default function ParentRequestScreen() {
         {result && (
           <Card style={{ gap: 10 }}>
             <Row gap={8}>
-              <Ionicons name={result.emailed ? 'mail' : 'link'} size={20} color={colors.primary} />
+              <Ionicons name={result.emailed ? 'mail' : 'link'} size={20} color={colors.primaryText} />
               <T style={{ flex: 1, fontWeight: '700' }}>
                 {result.emailed ? t('parent.emailed', { email }) : t('parent.shareLink')}
               </T>

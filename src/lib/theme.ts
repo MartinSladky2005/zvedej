@@ -8,10 +8,14 @@ export interface Palette {
   primary: string;
   primaryStrong: string;
   primarySoft: string;
+  /** modrá pro text a ikony (v tmavém režimu světlejší, aby byla čitelná) */
+  primaryText: string;
   onPrimary: string;
   /** červený akcent z české vlajky */
   accent: string;
   accentSoft: string;
+  /** červená pro text (v tmavém režimu světlejší) */
+  accentText: string;
   danger: string;
   success: string;
   /** zelená pro drobný text (na světlém pozadí tmavší odstín kvůli čitelnosti) */
@@ -52,9 +56,11 @@ export const lightPalette: Palette = {
   primary: FLAG.blue,
   primaryStrong: '#0B3260',
   primarySoft: '#DCE7F4',
+  primaryText: FLAG.blue,
   onPrimary: '#FFFFFF',
   accent: FLAG.red,
   accentSoft: '#F9DCDD',
+  accentText: FLAG.red,
   danger: '#D7141A',
   success: '#2E9E4F',
   successText: '#1F7A3A',
@@ -67,27 +73,31 @@ export const lightPalette: Palette = {
 };
 
 export const darkPalette: Palette = {
-  bg: '#07142A',
-  surface: '#0E1F3D',
-  surfaceAlt: '#142A4D',
-  border: '#203A66',
-  text: '#F2F6FB',
-  textMuted: '#9DB0CC',
-  primary: '#4F86C9',
-  primaryStrong: '#8DB4E3',
-  primarySoft: '#16335E',
+  // neutrální grafit: plochy se od sebe liší světlostí, modrá zůstává jen pro akce a zvýraznění
+  bg: '#0F1115',
+  surface: '#191C22',
+  surfaceAlt: '#22262E',
+  border: '#2D323B',
+  text: '#F3F5F8',
+  textMuted: '#A3ABB8',
+  // plochy s bílým textem (kontrast 5,1 : 1); text a ikony mají světlejší primaryText (8,3 : 1)
+  primary: '#2F6EC0',
+  primaryStrong: '#8CB8EE',
+  primarySoft: '#1E2C42',
+  primaryText: '#8CB8EE',
   onPrimary: '#FFFFFF',
   accent: '#D7141A',
-  accentSoft: '#3A0B12',
-  danger: '#D7141A',
-  success: '#2E9E4F',
-  successText: '#2E9E4F',
-  like: '#D7141A',
-  tabBar: '#061226',
-  overlay: 'rgba(0,0,0,0.6)',
+  accentSoft: '#3A1517',
+  accentText: '#FF5A5F',
+  danger: '#E5484D',
+  success: '#3FB561',
+  successText: '#4CC46E',
+  like: '#FF5A5F',
+  tabBar: '#14171C',
+  overlay: 'rgba(0,0,0,0.65)',
   mcr: '#D7141A',
-  liga: '#4F86C9',
-  other: '#8A97AB',
+  liga: '#8CB8EE',
+  other: '#8B93A0',
 };
 
 /** Písmo Plus Jakarta Sans (zaoblené, dobře čitelné) pro nadpisy, čísla a tlačítka; běžné věty a odstavce mají systémové písmo */

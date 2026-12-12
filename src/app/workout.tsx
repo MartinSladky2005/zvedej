@@ -473,7 +473,7 @@ export default function WorkoutScreen() {
                   paddingHorizontal: 12,
                 }}
               >
-                <Ionicons name="scale-outline" size={18} color={colors.primary} />
+                <Ionicons name="scale-outline" size={18} color={colors.primaryText} />
                 <T style={{ fontSize: 18, fontWeight: '800' }}>{bw ? formatBodyweight(bw, settings.unit) : '—'}</T>
               </View>
             </Pressable>

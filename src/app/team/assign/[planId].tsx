@@ -140,7 +140,7 @@ export default function AssignScreen() {
                     </T>
                   )}
                 </View>
-                <Ionicons name={on ? 'checkbox' : 'square-outline'} size={24} color={on ? colors.primary : colors.textMuted} />
+                <Ionicons name={on ? 'checkbox' : 'square-outline'} size={24} color={on ? colors.primaryText : colors.textMuted} />
               </Pressable>
             );
           })
