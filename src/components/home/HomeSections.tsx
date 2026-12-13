@@ -225,13 +225,13 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   folder: { flexBasis: '47%', flexGrow: 1, ...rounded(radius.lg), padding: 18, minHeight: 132 },
   ribbonClip: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, ...rounded(radius.lg), overflow: 'hidden' },
-  // 45° šerpa: střed ~35 px od rohu, přesahy ořízne zaoblení karty
+  // 45° šerpa: střed ~22 px od rohu, přesahy ořízne zaoblení karty
   sash: {
     position: 'absolute',
     width: 120,
-    height: 21,
-    right: -27,
-    top: 25,
+    height: 24,
+    right: -38,
+    top: 11,
     borderTopWidth: 1,
     borderColor: 'rgba(11,27,51,0.12)',
     transform: [{ rotate: '45deg' }],
