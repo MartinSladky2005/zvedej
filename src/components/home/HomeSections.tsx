@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import React, { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
 import { useFeed } from '../../hooks/useFeed';
 import { todayISO } from '../../lib/date';
 import { FLAG, FONTS, type Palette, radius, rounded } from '../../lib/theme';
@@ -147,27 +146,15 @@ function CompCard({ item, today, locale, colors }: { item: FeedItem; today: stri
   );
 }
 
-/** Trikolórová stuha visící z horní hrany karty mistrovství ČR. */
+/** Trikolórová šerpa přes pravý horní roh karty mistrovství ČR. */
 function Ribbon({ label }: { label: string }) {
-  const w = 22;
-  const h = 34;
-  const notch = 7;
-  const shape = `M0 0H${w}V${h}L${w / 2} ${h - notch}L0 ${h}Z`;
   return (
-    <View style={styles.ribbon} accessibilityLabel={label}>
-      <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
-        <Defs>
-          <ClipPath id="rb">
-            <Path d={shape} />
-          </ClipPath>
-        </Defs>
-        <G clipPath="url(#rb)">
-          <Rect x={0} y={0} width={w / 3} height={h} fill={FLAG.red} />
-          <Rect x={w / 3} y={0} width={w / 3} height={h} fill="#FFFFFF" />
-          <Rect x={(2 * w) / 3} y={0} width={w / 3} height={h} fill={FLAG.blue} />
-        </G>
-        <Path d={shape} fill="none" stroke="rgba(11,27,51,0.14)" strokeWidth={1} />
-      </Svg>
+    <View style={styles.ribbonClip} pointerEvents="none" accessibilityLabel={label}>
+      <View style={styles.sash}>
+        <View style={{ flex: 1, backgroundColor: '#FFFFFF' }} />
+        <View style={{ flex: 1, backgroundColor: FLAG.red }} />
+        <View style={{ flex: 1, backgroundColor: FLAG.blue }} />
+      </View>
     </View>
   );
 }
@@ -237,7 +224,19 @@ const styles = StyleSheet.create({
   badgeText: { color: '#FFF', fontFamily: FONTS.bold, fontSize: 11 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   folder: { flexBasis: '47%', flexGrow: 1, ...rounded(radius.lg), padding: 18, minHeight: 132 },
-  ribbon: { position: 'absolute', top: -StyleSheet.hairlineWidth, right: 16 },
+  ribbonClip: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, ...rounded(radius.lg), overflow: 'hidden' },
+  // 45° šerpa: střed ~35 px od rohu, přesahy ořízne zaoblení karty
+  sash: {
+    position: 'absolute',
+    width: 120,
+    height: 21,
+    right: -27,
+    top: 25,
+    borderTopWidth: 1,
+    borderColor: 'rgba(11,27,51,0.12)',
+    transform: [{ rotate: '45deg' }],
+    boxShadow: '0 1px 3px rgba(11,27,51,0.18)',
+  },
   wide: { flexDirection: 'row', alignItems: 'center', gap: 14, ...rounded(radius.lg), padding: 18, marginTop: 12 },
   folderIcon: { width: 42, height: 42, ...rounded(radius.md), alignItems: 'center', justifyContent: 'center' },
 });
