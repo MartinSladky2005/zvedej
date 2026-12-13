@@ -4,7 +4,7 @@ import * as WebBrowser from 'expo-web-browser';
 import React, { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFeed } from '../../hooks/useFeed';
-import { formatDate, todayISO } from '../../lib/date';
+import { todayISO } from '../../lib/date';
 import { FONTS, type Palette, radius, rounded } from '../../lib/theme';
 import type { FeedItem } from '../../lib/types';
 import { useSettings } from '../../providers/SettingsProvider';
@@ -16,7 +16,12 @@ const open = (url: string) => WebBrowser.openBrowserAsync(url).catch(() => {});
 function shortPlace(place: string | null | undefined) {
   if (!place) return null;
   const m = place.match(/\d{3}\s?\d{2}\s+(.+)$/);
-  return (m?.[1] ?? place.split(' - ')[0]).trim();
+  if (m) return m[1].trim();
+  const head = place.split(' - ')[0].trim();
+  // „Fakulta sportovních studií MU Brno“ → „Brno“ (město bývá na konci dlouhého názvu)
+  const words = head.split(/\s+/);
+  const last = words[words.length - 1];
+  return words.length > 3 && /^\p{Lu}\p{Ll}+$/u.test(last) ? last : head;
 }
 
 function SectionTitle({ title, link, onLink }: { title: string; link?: string; onLink?: () => void }) {
@@ -35,7 +40,7 @@ function SectionTitle({ title, link, onLink }: { title: string; link?: string; o
   );
 }
 
-/** Závody: nejbližší jako karty do strany + zvýrazněné nejbližší mistrovství ČR. */
+/** Závody: nejbližší jako karty do strany, mistrovství ČR zvýrazněné červeně. */
 export function CompetitionsSection() {
   const { t, colors, locale } = useSettings();
   const feed = useFeed('calendar');
@@ -47,8 +52,12 @@ export function CompetitionsSection() {
         .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? '')),
     [feed.items, today],
   );
-  const mcr = upcoming.find((i) => i.category === 'mcr') ?? null;
-  const cards = upcoming.filter((i) => i !== mcr).slice(0, 6);
+  // mistrovství ČR zůstává v řadě podle data, jen je zvýrazněné; když je dál, přidá se na konec
+  const cards = useMemo(() => {
+    const first = upcoming.slice(0, 6);
+    const mcr = upcoming.find((i) => i.category === 'mcr');
+    return mcr && !first.includes(mcr) ? [...first, mcr] : first;
+  }, [upcoming]);
 
   return (
     <View>
@@ -79,30 +88,6 @@ export function CompetitionsSection() {
           ))}
         </ScrollView>
       )}
-      {mcr ? (
-        <PressScale onPress={() => open(mcr.link)} style={[styles.mcr, { backgroundColor: colors.accentSoft }]} scaleTo={0.98}>
-          <View style={[styles.mcrIcon, { backgroundColor: colors.accent }]}>
-            <Ionicons name="trophy" size={20} color="#FFF" />
-          </View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <T v="h3" numberOfLines={1}>
-              {mcr.title}
-            </T>
-            <T v="small" muted numberOfLines={1}>
-              {[
-                mcr.endDate && mcr.endDate !== mcr.date
-                  ? `${formatDate(mcr.date, locale, { day: 'numeric', month: 'numeric' })}–${formatDate(mcr.endDate, locale)}`
-                  : formatDate(mcr.date, locale),
-                shortPlace(mcr.place),
-                t('csv.cat.mcr'),
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </T>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-        </PressScale>
-      ) : null}
     </View>
   );
 }
@@ -115,6 +100,8 @@ function CompCard({ item, today, locale, colors }: { item: FeedItem; today: stri
   const month = meta.find((p) => p.type === 'month')?.value ?? '';
   const weekday = meta.find((p) => p.type === 'weekday')?.value ?? '';
   const place = shortPlace(item.place);
+  const light = colors.bg === '#FFFFFF';
+  const mcr = item.category === 'mcr';
   return (
     <PressScale
       onPress={() => open(item.link)}
@@ -123,9 +110,9 @@ function CompCard({ item, today, locale, colors }: { item: FeedItem; today: stri
       style={[
         styles.comp,
         {
-          backgroundColor: colors.bg === '#FFFFFF' ? '#FFFFFF' : colors.surface,
-          borderColor: colors.border,
-          boxShadow: colors.bg === '#FFFFFF' ? '0 1px 2px rgba(11,27,51,0.06), 0 8px 24px rgba(11,27,51,0.08)' : undefined,
+          backgroundColor: mcr ? colors.accentSoft : light ? '#FFFFFF' : colors.surface,
+          borderColor: mcr ? 'transparent' : colors.border,
+          boxShadow: light && !mcr ? '0 1px 2px rgba(11,27,51,0.06), 0 8px 24px rgba(11,27,51,0.08)' : undefined,
         },
       ]}
     >
@@ -136,10 +123,17 @@ function CompCard({ item, today, locale, colors }: { item: FeedItem; today: stri
             <View style={styles.dot} />
             <Text style={styles.badgeText}>{t('home.today')}</Text>
           </View>
+        ) : mcr ? (
+          <View style={[styles.badge, { backgroundColor: colors.accent }]}>
+            <Ionicons name="trophy" size={11} color="#FFF" />
+            <Text style={styles.badgeText}>{t('home.mcrBadge')}</Text>
+          </View>
         ) : null}
       </View>
       <T v="caption" muted numberOfLines={1} style={{ marginTop: 2, fontWeight: '600' }}>
-        {month} · {weekday}
+        {mcr && item.endDate && item.endDate !== item.date
+          ? `${month} · ${d ? d.getDate() : ''}.–${new Date(`${item.endDate}T12:00:00`).getDate()}.`
+          : `${month} · ${weekday}`}
       </T>
       <T v="h3" numberOfLines={2} style={{ marginTop: 10, minHeight: 40, fontSize: 15, lineHeight: 20 }}>
         {item.title}
@@ -219,8 +213,6 @@ const styles = StyleSheet.create({
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: radius.pill, paddingHorizontal: 7, paddingVertical: 2 },
   dot: { width: 6, height: 6, borderRadius: radius.pill, backgroundColor: '#FFF' },
   badgeText: { color: '#FFF', fontFamily: FONTS.bold, fontSize: 11 },
-  mcr: { flexDirection: 'row', alignItems: 'center', gap: 12, ...rounded(radius.lg), padding: 16 },
-  mcrIcon: { width: 42, height: 42, ...rounded(radius.md), alignItems: 'center', justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   folder: { flexBasis: '47%', flexGrow: 1, ...rounded(radius.lg), padding: 18, minHeight: 132 },
   wide: { flexDirection: 'row', alignItems: 'center', gap: 14, ...rounded(radius.lg), padding: 18, marginTop: 12 },
