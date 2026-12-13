@@ -29,7 +29,7 @@
       "favicon": "./assets/favicon.png",
       "name": "Zvedej",
       "shortName": "Zvedej",
-      "themeColor": "#11457E",
+      "themeColor": "#FFFFFF",
       "backgroundColor": "#FFFFFF",
       "output": "single"
     },

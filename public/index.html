@@ -41,7 +41,8 @@
         document.write('<meta name="apple-mobile-web-app-status-bar-style" content="' + (tall ? 'black-translucent' : 'default') + '" />');
       })();
     </script>
-    <meta name="theme-color" content="#11457E" />
+    <!-- barva stavového řádku (hodiny, baterie): bílá jako aplikace; v tmavém režimu ji přepne _layout.tsx -->
+    <meta name="theme-color" content="#FFFFFF" />
     <!--
       Bezpečnostní pravidla (CSP): skripty, styly, písma a service worker jen z naší domény,
       připojení jen k Supabase; obrázky a videa i odjinud (novinky z vzpirani.cz, ukázková videa).

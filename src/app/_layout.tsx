@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import React, { useCallback, useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import { useFonts } from 'expo-font';
 import { PlusJakartaSans_500Medium } from '@expo-google-fonts/plus-jakarta-sans/500Medium';
 import { PlusJakartaSans_600SemiBold } from '@expo-google-fonts/plus-jakarta-sans/600SemiBold';
@@ -61,6 +62,10 @@ function App() {
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(colors.bg).catch(() => {});
+    // web / aplikace na ploše: stavový řádek nahoře má barvu pozadí aplikace (ne modrou)
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colors.bg);
+    }
   }, [colors.bg]);
 
   const done = useCallback(() => setSplashDone(true), []);
