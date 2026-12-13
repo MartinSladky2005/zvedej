@@ -3,7 +3,7 @@ import { useFonts } from 'expo-font';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useBottomInset, useTopInset } from '../lib/insets';
-import { FLAG, FONTS } from '../lib/theme';
+import { FONTS } from '../lib/theme';
 import { BarbellHalf, SPLASH_BAR } from './Logo';
 
 /**
@@ -23,6 +23,8 @@ const WORD = 'Zvedej';
 /** barva nápisu na ikoně aplikace (scripts/make-icons.mjs) */
 const ICON_BLUE = '#0A3666';
 const MUTED = '#52627A';
+/** tmavší červená pro podpis dole (klidnější než červená vlajky) */
+const BY_RED = '#A50F15';
 
 export function AnimatedSplash({ ready, onDone }: { ready: boolean; onDone: () => void }) {
   const topInset = useTopInset();
@@ -135,7 +137,7 @@ export function AnimatedSplash({ ready, onDone }: { ready: boolean; onDone: () =
             { opacity: sub, transform: [{ translateY: sub.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] },
           ]}
         >
-          Vzpírání. Každý den.
+          Zvedej víc, přemýšlej míň.
         </Animated.Text>
       </Animated.View>
 
@@ -173,6 +175,6 @@ const styles = StyleSheet.create({
   barbell: { flexDirection: 'row', alignItems: 'center', zIndex: 2 },
   shadow: { height: 8, borderRadius: 999, backgroundColor: 'rgba(11,27,51,0.08)', marginTop: -2 },
   byWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', gap: 4 },
-  byWord: { color: FLAG.red, fontFamily: FONTS.medium, fontSize: 13, letterSpacing: 1 },
-  by: { color: FLAG.red, fontFamily: FONTS.bold, fontSize: 15, letterSpacing: 0.2 },
+  byWord: { color: BY_RED, fontFamily: FONTS.medium, fontSize: 13, letterSpacing: 1 },
+  by: { color: BY_RED, fontFamily: FONTS.bold, fontSize: 15, letterSpacing: 0.2 },
 });
