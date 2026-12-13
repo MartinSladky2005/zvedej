@@ -1,5 +1,5 @@
 // Vygeneruje ikony aplikace (iOS, Android, web/PWA): logo „Zve / dej“ s červeným kotoučem místo tečky nad j, bílé pozadí.
-// Obrázek pro nativní úvodní obrazovku (splash) je činka jako v animované úvodní obrazovce.
+// Nativní úvodní obrazovka (splash) je jen bílá, vše ostatní kreslí animovaná úvodní obrazovka.
 // Spuštění: node scripts/make-icons.mjs   (potřebuje Playwright s Chromiem)
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -126,7 +126,9 @@ const makeFiles = () => [
   // monochromatickou ikonu si Android přebarví sám – stačí bílý tvar
   { out: 'assets/android-icon-monochrome.png', size: 1024, svg: svg(logo({ width: 0.46, height: 0.5, mono: true })), transparent: true },
   // splash: kresba na průhledném pozadí (barvu pozadí nastavuje app.json)
-  { out: 'assets/splash-icon.png', size: 1024, svg: svg(art({ inset: 20 })), transparent: true },
+  // splash: prázdný průhledný obrázek – nativní úvodní obrazovka je jen bílá a animace
+  // (AnimatedSplash: nápis nahoře, činka padá shora) začne z čisté plochy, nic neposkočí
+  { out: 'assets/splash-icon.png', size: 1024, svg: svg(''), transparent: true },
 ];
 
 const browser = await chromium.launch();

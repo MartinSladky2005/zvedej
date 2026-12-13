@@ -5,6 +5,32 @@ import Svg, { G, Rect } from 'react-native-svg';
 export const PLATE_RED = '#D7141A';
 export const PLATE_BLUE = '#1E5AA8';
 
+/** osa činky na bílém pozadí úvodní obrazovky (bílá by splynula) */
+export const SPLASH_BAR = '#8E99A8';
+
+/**
+ * Konec činky pro úvodní obrazovku na bílém pozadí: tři červené kotouče, o něco tlustší
+ * než v logu, šedá osa, bez bílého kotoučku za uzávěrem. Stejné souřadnice 0–120 × 0–120 jako BarbellEnd.
+ */
+function SplashBarbellEnd() {
+  const stroke = 'rgba(11,27,51,0.14)';
+  return (
+    <G>
+      {/* konec osy a uzávěr (bez bílého kotoučku) */}
+      <Rect x="4" y="55" width="17" height="10" rx="2" fill={SPLASH_BAR} />
+      <Rect x="19" y="47" width="11" height="26" rx="3" fill="#DDE3EA" stroke="#8E99A8" strokeWidth="1.5" />
+      <Rect x="23" y="51" width="3" height="3" rx="1.5" fill="#5D6878" />
+      {/* tři červené kotouče, stejně velké */}
+      <Rect x="32" y="5" width="17" height="110" rx="4.5" fill={PLATE_RED} stroke={stroke} strokeWidth="1" />
+      <Rect x="50" y="5" width="17" height="110" rx="4.5" fill={PLATE_RED} stroke={stroke} strokeWidth="1" />
+      <Rect x="68" y="5" width="17" height="110" rx="4.5" fill={PLATE_RED} stroke={stroke} strokeWidth="1" />
+      <Rect x="85" y="50" width="6" height="20" rx="2" fill="#DDE3EA" stroke="#C9D2DE" strokeWidth="1" />
+      {/* osa ke středu bez zaoblení vpravo, aby navázala na střední část bez švu */}
+      <Rect x="91" y="56" width="29" height="8" fill={SPLASH_BAR} />
+    </G>
+  );
+}
+
 /**
  * Jedna strana činky podle závodní osy: od kraje konec osy, bílý kotouč 0,5 kg, uzávěr,
  * modrý kotouč a dva červené kotouče (velké kotouče jsou stejně vysoké), pak osa ke středu.
@@ -37,7 +63,7 @@ export function BarbellHalf({ height = 110, flip = false }: { height?: number; f
   return (
     <Svg width={height} height={height} viewBox="0 0 120 120">
       <G transform={flip ? 'translate(120 0) scale(-1 1)' : undefined}>
-        <BarbellEnd />
+        <SplashBarbellEnd />
       </G>
     </Svg>
   );
