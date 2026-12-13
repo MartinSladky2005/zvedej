@@ -25,7 +25,8 @@ function SplashBarbellEnd() {
       <Rect x="50" y="5" width="17" height="110" rx="4.5" fill={PLATE_RED} stroke={stroke} strokeWidth="1" />
       <Rect x="68" y="5" width="17" height="110" rx="4.5" fill={PLATE_RED} stroke={stroke} strokeWidth="1" />
       <Rect x="85" y="50" width="6" height="20" rx="2" fill="#DDE3EA" stroke="#C9D2DE" strokeWidth="1" />
-      <Rect x="91" y="56" width="29" height="8" rx="3" fill={SPLASH_BAR} />
+      {/* osa ke středu bez zaoblení vpravo, aby navázala na střední část bez švu */}
+      <Rect x="91" y="56" width="29" height="8" fill={SPLASH_BAR} />
     </G>
   );
 }
