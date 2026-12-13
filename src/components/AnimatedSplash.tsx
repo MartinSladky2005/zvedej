@@ -1,3 +1,5 @@
+import { Jost_800ExtraBold } from '@expo-google-fonts/jost/800ExtraBold';
+import { useFonts } from 'expo-font';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useBottomInset, useTopInset } from '../lib/insets';
@@ -5,9 +7,10 @@ import { FLAG, FONTS } from '../lib/theme';
 import { BarbellHalf, SPLASH_BAR } from './Logo';
 
 /**
- * Úvodní obrazovka při načítání. Nahoře velký nápis Zvedej! (písmena naskočí postupně),
- * pod ním činka se třemi červenými kotouči: spadne z výšky a jako gumová činka se několikrát
- * odrazí, pokaždé méně. Stín na zemi se při dopadu zvětší a ztmavne. Nápis stojí, neskáče.
+ * Úvodní obrazovka při načítání. Nahoře velký nápis Zvedej! písmem a barvou jako na ikoně
+ * aplikace (Jost 800, tmavě modrá); písmena naskočí postupně a pak stojí, neskáčou.
+ * Pod ním činka se třemi červenými kotouči: spadne z výšky a jako gumová činka se několikrát
+ * odrazí, pokaždé méně. Stín na zemi se při dopadu zvětší a ztmavne.
  * Když činka leží a aplikace je načtená, nápis odjede nahoru a obrazovka zmizí.
  */
 /** jak dlouho činka leží na zemi, než obrazovka zmizí (ms) */
@@ -17,7 +20,8 @@ const BOUNCES = [0.36, 0.1, 0.03, 0.008];
 /** doba pádu z výchozí výšky (ms); ostatní časy podle fyziky t ~ √h */
 const FALL_MS = 760;
 const WORD = 'Zvedej';
-const INK = '#0B1B33';
+/** barva nápisu na ikoně aplikace (scripts/make-icons.mjs) */
+const ICON_BLUE = '#0A3666';
 const MUTED = '#52627A';
 
 export function AnimatedSplash({ ready, onDone }: { ready: boolean; onDone: () => void }) {
@@ -25,11 +29,14 @@ export function AnimatedSplash({ ready, onDone }: { ready: boolean; onDone: () =
   const bottomInset = useBottomInset();
   const { width, height } = useWindowDimensions();
   const side = 24;
-  // nápis přes celou šířku: „Zvedej!“ v Plus Jakarta Sans ExtraBold se zúženým prostrkáním ≈ 3,85 em
-  const titleSize = Math.round(Math.min(140, (Math.min(width, 520) - side * 2) / 3.85));
-  // činka: dvě poloviny a krátký střed osy, přes skoro celou šířku
-  const mid = Math.round(Math.min(width, 520) * 0.3);
-  const half = Math.round(Math.min(128, (Math.min(width, 520) - side * 2 - mid) / 2));
+  // písmo z ikony aplikace (Jost 800); než se načte, nápis čeká, aby nepřeskočil na jiné písmo
+  const [fontLoaded, fontError] = useFonts({ Jost_800ExtraBold });
+  const fontReady = fontLoaded || !!fontError;
+  // nápis přes celou šířku: „Zvedej!“ v Jost 800 se zúženým prostrkáním ≈ 3,5 em
+  const titleSize = Math.round(Math.min(150, (Math.min(width, 520) - side * 2) / 3.5));
+  // činka jako vždy: dvě poloviny a mezi nimi střed osy (dřív s nápisem uprostřed)
+  const mid = Math.max(130, Math.min(196, width - 40 - 140));
+  const half = Math.min(130, Math.max(70, (width - 40 - mid) / 2));
   const barH = (half * 8) / 120;
   // výchozí výška pádu (px)
   const drop = Math.round(Math.min(height * 0.22, half * 1.4));
@@ -49,13 +56,6 @@ export function AnimatedSplash({ ready, onDone }: { ready: boolean; onDone: () =
     let alive = true;
     let timer: ReturnType<typeof setTimeout> | null = null;
     lift.setValue(drop);
-
-    // písmena naskočí zespodu jedno po druhém (pružina bez přestřelení do strany)
-    Animated.stagger(
-      55,
-      chars.map((v) => Animated.spring(v, { toValue: 1, damping: 14, stiffness: 180, mass: 0.8, useNativeDriver: true })),
-    ).start();
-    Animated.timing(sub, { toValue: 1, duration: 500, delay: 520, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
 
     // pád = zrychlení dolů, odraz = zpomalení nahoru (parabola)
     const fall = (h: number) =>
@@ -83,7 +83,17 @@ export function AnimatedSplash({ ready, onDone }: { ready: boolean; onDone: () =
       alive = false;
       if (timer) clearTimeout(timer);
     };
-  }, [chars, sub, lift, leave, drop]);
+  }, [lift, leave, drop]);
+
+  // písmena naskočí zespodu jedno po druhém, až je načtené písmo
+  useEffect(() => {
+    if (!fontReady) return;
+    Animated.stagger(
+      55,
+      chars.map((v) => Animated.spring(v, { toValue: 1, damping: 14, stiffness: 180, mass: 0.8, useNativeDriver: true })),
+    ).start();
+    Animated.timing(sub, { toValue: 1, duration: 500, delay: 520, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [fontReady, chars, sub]);
 
   // kotouče leží přímo na zemi (v kresbě jsou o ~7,8 % výšky odsazené od spodku)
   const restY = half * 0.078;
@@ -107,9 +117,9 @@ export function AnimatedSplash({ ready, onDone }: { ready: boolean; onDone: () =
                 styles.title,
                 {
                   fontSize: titleSize,
-                  lineHeight: Math.round(titleSize * 1.08),
-                  letterSpacing: -titleSize * 0.045,
-                  color: ch === '!' ? FLAG.red : FLAG.blue,
+                  lineHeight: Math.round(titleSize * 1.12),
+                  letterSpacing: -titleSize * 0.02,
+                  color: ICON_BLUE,
                   opacity: chars[i],
                   transform: [{ translateY: chars[i].interpolate({ inputRange: [0, 1], outputRange: [titleSize * 0.5, 0] }) }],
                 },
@@ -157,12 +167,12 @@ export function AnimatedSplash({ ready, onDone }: { ready: boolean; onDone: () =
 const styles = StyleSheet.create({
   root: { zIndex: 100, backgroundColor: '#FFFFFF' },
   titleRow: { flexDirection: 'row', alignItems: 'flex-end' },
-  title: { fontFamily: FONTS.black, includeFontPadding: false },
+  title: { fontFamily: 'Jost_800ExtraBold', includeFontPadding: false },
   sub: { color: MUTED, fontFamily: FONTS.semi, fontSize: 17, lineHeight: 22, marginTop: 6, marginLeft: 3 },
   stage: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: 60 },
   barbell: { flexDirection: 'row', alignItems: 'center', zIndex: 2 },
   shadow: { height: 8, borderRadius: 999, backgroundColor: 'rgba(11,27,51,0.08)', marginTop: -2 },
   byWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', gap: 4 },
-  byWord: { color: MUTED, fontFamily: FONTS.medium, fontSize: 13, letterSpacing: 1 },
-  by: { color: INK, fontFamily: FONTS.bold, fontSize: 15, letterSpacing: 0.2 },
+  byWord: { color: FLAG.red, fontFamily: FONTS.medium, fontSize: 13, letterSpacing: 1 },
+  by: { color: FLAG.red, fontFamily: FONTS.bold, fontSize: 15, letterSpacing: 0.2 },
 });

@@ -10,14 +10,14 @@ export const SPLASH_BAR = '#8E99A8';
 
 /**
  * Konec činky pro úvodní obrazovku na bílém pozadí: tři červené kotouče, o něco tlustší
- * než v logu, šedá osa. Stejné souřadnice 0–120 × 0–120 jako BarbellEnd.
+ * než v logu, šedá osa, bez bílého kotoučku za uzávěrem. Stejné souřadnice 0–120 × 0–120 jako BarbellEnd.
  */
 function SplashBarbellEnd() {
   const stroke = 'rgba(11,27,51,0.14)';
   return (
     <G>
-      <Rect x="0" y="55" width="12" height="10" rx="2" fill={SPLASH_BAR} />
-      <Rect x="10" y="43" width="7" height="34" rx="2" fill="#FFFFFF" stroke="#C9D2DE" strokeWidth="1" />
+      {/* konec osy a uzávěr (bez bílého kotoučku) */}
+      <Rect x="4" y="55" width="17" height="10" rx="2" fill={SPLASH_BAR} />
       <Rect x="19" y="47" width="11" height="26" rx="3" fill="#DDE3EA" stroke="#8E99A8" strokeWidth="1.5" />
       <Rect x="23" y="51" width="3" height="3" rx="1.5" fill="#5D6878" />
       {/* tři červené kotouče, stejně velké */}
