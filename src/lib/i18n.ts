@@ -1077,7 +1077,6 @@ const cs = {
   'home.voteSub': 'Videa a hlasování',
   'home.today': 'Dnes',
   'home.noComps': 'Žádné nadcházející závody',
-  'home.mcrBadge': 'MČR',
 };
 
 export type TKey = keyof typeof cs;
@@ -2146,7 +2145,6 @@ const en: Dict = {
   'home.voteSub': 'Videos and voting',
   'home.today': 'Today',
   'home.noComps': 'No upcoming competitions',
-  'home.mcrBadge': 'Nationals',
 };
 
 const sk: Dict = {
@@ -3212,7 +3210,6 @@ const sk: Dict = {
   'home.voteSub': 'Videá a hlasovanie',
   'home.today': 'Dnes',
   'home.noComps': 'Žiadne nadchádzajúce preteky',
-  'home.mcrBadge': 'MČR',
 };
 
 export const DICTS: Record<Lang, Dict> = { cs, en, sk };

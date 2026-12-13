@@ -3,9 +3,10 @@ import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import React, { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
 import { useFeed } from '../../hooks/useFeed';
 import { todayISO } from '../../lib/date';
-import { FONTS, type Palette, radius, rounded } from '../../lib/theme';
+import { FLAG, FONTS, type Palette, radius, rounded } from '../../lib/theme';
 import type { FeedItem } from '../../lib/types';
 import { useSettings } from '../../providers/SettingsProvider';
 import { PressScale, Skeleton, SkeletonGroup, T, type IconName } from '../ui';
@@ -110,23 +111,19 @@ function CompCard({ item, today, locale, colors }: { item: FeedItem; today: stri
       style={[
         styles.comp,
         {
-          backgroundColor: mcr ? colors.accentSoft : light ? '#FFFFFF' : colors.surface,
-          borderColor: mcr ? 'transparent' : colors.border,
-          boxShadow: light && !mcr ? '0 1px 2px rgba(11,27,51,0.06), 0 8px 24px rgba(11,27,51,0.08)' : undefined,
+          backgroundColor: light ? '#FFFFFF' : colors.surface,
+          borderColor: colors.border,
+          boxShadow: light ? '0 1px 2px rgba(11,27,51,0.06), 0 8px 24px rgba(11,27,51,0.08)' : undefined,
         },
       ]}
     >
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      {mcr ? <Ribbon label={t('csv.cat.mcr')} /> : null}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingRight: mcr ? 30 : 0 }}>
         <Text style={[styles.day, { color: colors.text }]}>{d ? d.getDate() : '?'}</Text>
         {live ? (
           <View style={[styles.badge, { backgroundColor: colors.accent }]}>
             <View style={styles.dot} />
             <Text style={styles.badgeText}>{t('home.today')}</Text>
-          </View>
-        ) : mcr ? (
-          <View style={[styles.badge, { backgroundColor: colors.accent }]}>
-            <Ionicons name="trophy" size={11} color="#FFF" />
-            <Text style={styles.badgeText}>{t('home.mcrBadge')}</Text>
           </View>
         ) : null}
       </View>
@@ -147,6 +144,31 @@ function CompCard({ item, today, locale, colors }: { item: FeedItem; today: stri
         </View>
       ) : null}
     </PressScale>
+  );
+}
+
+/** Trikolórová stuha visící z horní hrany karty mistrovství ČR. */
+function Ribbon({ label }: { label: string }) {
+  const w = 22;
+  const h = 34;
+  const notch = 7;
+  const shape = `M0 0H${w}V${h}L${w / 2} ${h - notch}L0 ${h}Z`;
+  return (
+    <View style={styles.ribbon} accessibilityLabel={label}>
+      <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
+        <Defs>
+          <ClipPath id="rb">
+            <Path d={shape} />
+          </ClipPath>
+        </Defs>
+        <G clipPath="url(#rb)">
+          <Rect x={0} y={0} width={w / 3} height={h} fill={FLAG.red} />
+          <Rect x={w / 3} y={0} width={w / 3} height={h} fill="#FFFFFF" />
+          <Rect x={(2 * w) / 3} y={0} width={w / 3} height={h} fill={FLAG.blue} />
+        </G>
+        <Path d={shape} fill="none" stroke="rgba(11,27,51,0.14)" strokeWidth={1} />
+      </Svg>
+    </View>
   );
 }
 
@@ -215,6 +237,7 @@ const styles = StyleSheet.create({
   badgeText: { color: '#FFF', fontFamily: FONTS.bold, fontSize: 11 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   folder: { flexBasis: '47%', flexGrow: 1, ...rounded(radius.lg), padding: 18, minHeight: 132 },
+  ribbon: { position: 'absolute', top: -StyleSheet.hairlineWidth, right: 16 },
   wide: { flexDirection: 'row', alignItems: 'center', gap: 14, ...rounded(radius.lg), padding: 18, marginTop: 12 },
   folderIcon: { width: 42, height: 42, ...rounded(radius.md), alignItems: 'center', justifyContent: 'center' },
 });
