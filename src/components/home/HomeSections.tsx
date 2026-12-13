@@ -167,7 +167,10 @@ export function FoldersSection() {
     { icon: 'newspaper-outline', title: t('csv.news'), sub: t('home.newsSub'), bg: light ? '#EEF3F9' : colors.surface, fg: colors.primaryText, go: () => router.push('/news') },
     { icon: 'podium-outline', title: t('csv.results'), sub: t('home.resultsSub'), bg: light ? '#EDF7F0' : colors.surface, fg: colors.successText, go: () => router.push('/results') },
   ];
-  const vote = { icon: 'play-circle-outline' as IconName, title: t('tab.challenge'), sub: t('home.voteSub'), bg: light ? '#FDF0F0' : colors.surface, fg: colors.accentText };
+  const wides: { icon: IconName; title: string; sub: string; bg: string; fg: string; go: () => void }[] = [
+    { icon: 'document-text-outline', title: t('docs.title'), sub: t('docs.sub'), bg: light ? '#F3F1EC' : colors.surface, fg: light ? '#6B5A3A' : colors.textMuted, go: () => router.push('/documents') },
+    { icon: 'play-circle-outline', title: t('tab.challenge'), sub: t('home.voteSub'), bg: light ? '#FDF0F0' : colors.surface, fg: colors.accentText, go: () => router.navigate('/challenge') },
+  ];
   const tileBg = light ? 'rgba(255,255,255,0.75)' : colors.surfaceAlt;
   return (
     <View>
@@ -192,25 +195,22 @@ export function FoldersSection() {
           </PressScale>
         ))}
       </View>
-      <PressScale
-        onPress={() => router.navigate('/challenge')}
-        accessibilityLabel={vote.title}
-        scaleTo={0.98}
-        style={[styles.wide, { backgroundColor: vote.bg }]}
-      >
-        <View style={[styles.folderIcon, { backgroundColor: tileBg }]}>
-          <Ionicons name={vote.icon} size={21} color={vote.fg} />
-        </View>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <T v="h3" numberOfLines={1}>
-            {vote.title}
-          </T>
-          <T v="caption" muted numberOfLines={2} style={{ marginTop: 2 }}>
-            {vote.sub}
-          </T>
-        </View>
-        <Ionicons name="arrow-forward" size={17} color={vote.fg} style={{ opacity: 0.6 }} />
-      </PressScale>
+      {wides.map((w) => (
+        <PressScale key={w.title} onPress={w.go} accessibilityLabel={w.title} scaleTo={0.98} style={[styles.wide, { backgroundColor: w.bg }]}>
+          <View style={[styles.folderIcon, { backgroundColor: tileBg }]}>
+            <Ionicons name={w.icon} size={21} color={w.fg} />
+          </View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <T v="h3" numberOfLines={1}>
+              {w.title}
+            </T>
+            <T v="caption" muted numberOfLines={2} style={{ marginTop: 2 }}>
+              {w.sub}
+            </T>
+          </View>
+          <Ionicons name="arrow-forward" size={17} color={w.fg} style={{ opacity: 0.6 }} />
+        </PressScale>
+      ))}
     </View>
   );
 }

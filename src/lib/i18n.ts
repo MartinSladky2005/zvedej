@@ -1077,6 +1077,14 @@ const cs = {
   'home.voteSub': 'Videa a hlasování',
   'home.today': 'Dnes',
   'home.noComps': 'Žádné nadcházející závody',
+  'docs.title': 'Pravidla a dokumenty',
+  'docs.sub': 'Řády, formuláře, antidoping',
+  'docs.rules': 'Předpisy svazu',
+  'docs.antidoping': 'Antidoping',
+  'docs.forms': 'Formuláře',
+  'docs.allRules': 'Všechny předpisy',
+  'docs.allForms': 'Všechny formuláře',
+  'docs.note': 'Dokumenty se otevírají z webu vzpirani.cz, vždy v aktuální verzi svazu. Dokumenty jsou v češtině.',
 };
 
 export type TKey = keyof typeof cs;
@@ -2145,6 +2153,14 @@ const en: Dict = {
   'home.voteSub': 'Videos and voting',
   'home.today': 'Today',
   'home.noComps': 'No upcoming competitions',
+  'docs.title': 'Rules & documents',
+  'docs.sub': 'Regulations, forms, anti-doping',
+  'docs.rules': 'Federation regulations',
+  'docs.antidoping': 'Anti-doping',
+  'docs.forms': 'Forms',
+  'docs.allRules': 'All regulations',
+  'docs.allForms': 'All forms',
+  'docs.note': 'Documents open from vzpirani.cz in the federation\'s current version. Documents are in Czech.',
 };
 
 const sk: Dict = {
@@ -3210,6 +3226,14 @@ const sk: Dict = {
   'home.voteSub': 'Videá a hlasovanie',
   'home.today': 'Dnes',
   'home.noComps': 'Žiadne nadchádzajúce preteky',
+  'docs.title': 'Pravidlá a dokumenty',
+  'docs.sub': 'Poriadky, formuláre, antidoping',
+  'docs.rules': 'Predpisy zväzu',
+  'docs.antidoping': 'Antidoping',
+  'docs.forms': 'Formuláre',
+  'docs.allRules': 'Všetky predpisy',
+  'docs.allForms': 'Všetky formuláre',
+  'docs.note': 'Dokumenty sa otvárajú z webu vzpirani.cz v aktuálnej verzii zväzu. Dokumenty sú v češtine.',
 };
 
 export const DICTS: Record<Lang, Dict> = { cs, en, sk };

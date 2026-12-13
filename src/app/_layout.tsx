@@ -96,6 +96,7 @@ function App() {
             <Stack.Screen name="calendar" />
             <Stack.Screen name="news" />
             <Stack.Screen name="results" />
+            <Stack.Screen name="documents" />
             <Stack.Screen name="wellness" />
             <Stack.Screen name="quick-log" options={{ presentation: 'modal' }} />
             <Stack.Screen name="account" options={{ presentation: 'modal' }} />
