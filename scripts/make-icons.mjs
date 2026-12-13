@@ -1,5 +1,6 @@
 // Vygeneruje ikony aplikace (iOS, Android, web/PWA): logo „Zve / dej“ s červeným kotoučem místo tečky nad j, bílé pozadí.
-// Obrázek pro nativní úvodní obrazovku (splash) je činka jako v animované úvodní obrazovce.
+// Obrázek pro nativní úvodní obrazovku (splash) je činka jako v animované úvodní obrazovce:
+// bílé pozadí, tři červené kotouče, modrý nápis Zvedej!
 // Spuštění: node scripts/make-icons.mjs   (potřebuje Playwright s Chromiem)
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -13,6 +14,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FONT = readFileSync(join(root, 'scripts/fonts/jost-latin-800-normal.woff2')).toString('base64');
 // rozšířená latinka kvůli „j“ bez tečky (U+0237)
 const FONT_EXT = readFileSync(join(root, 'scripts/fonts/jost-latin-ext-800-normal.woff2')).toString('base64');
+// písmo nápisu na úvodní obrazovce (stejné jako v aplikaci)
+const JAKARTA = readFileSync(
+  join(root, 'node_modules/@expo-google-fonts/plus-jakarta-sans/800ExtraBold/PlusJakartaSans_800ExtraBold.ttf'),
+).toString('base64');
 
 const RED = '#C0000C';
 const BLUE_PLATE = '#1E5AA8';
@@ -29,6 +34,40 @@ function end(color = '#FFFFFF', mono = false) {
     ${plate(32, BLUE_PLATE)}${plate(48, RED)}${plate(64, RED)}
     <rect x="78" y="50" width="6" height="20" rx="2" fill="${mono ? color : '#DDE3EA'}"/>
     <rect x="84" y="56" width="36" height="8" rx="3" fill="${color}"/>`;
+}
+
+/** konec činky pro úvodní obrazovku (stejná kresba jako SplashBarbellEnd v src/components/Logo.tsx) */
+const SPLASH_BAR = '#8E99A8';
+const SPLASH_RED = '#D7141A';
+function splashEnd() {
+  const plate = (x) => `<rect x="${x}" y="5" width="17" height="110" rx="4.5" fill="${SPLASH_RED}" stroke="rgba(11,27,51,0.14)" stroke-width="1"/>`;
+  return `
+    <rect x="0" y="55" width="12" height="10" rx="2" fill="${SPLASH_BAR}"/>
+    <rect x="10" y="43" width="7" height="34" rx="2" fill="#FFFFFF" stroke="#C9D2DE" stroke-width="1"/>
+    <rect x="19" y="47" width="11" height="26" rx="3" fill="#DDE3EA" stroke="#8E99A8" stroke-width="1.5"/>
+    <rect x="23" y="51" width="3" height="3" rx="1.5" fill="#5D6878"/>
+    ${plate(32)}${plate(50)}${plate(68)}
+    <rect x="85" y="50" width="6" height="20" rx="2" fill="#DDE3EA" stroke="#C9D2DE" stroke-width="1"/>
+    <rect x="91" y="56" width="29" height="8" rx="3" fill="${SPLASH_BAR}"/>`;
+}
+
+/** kresba pro nativní úvodní obrazovku: činka se třemi červenými kotouči, mezi nimi modrý nápis Zvedej! */
+function splashArt({ inset }) {
+  const W = 1024;
+  const mid = 120;
+  const total = 240 + mid;
+  const s = (W - 2 * inset) / total;
+  const cy = W / 2 + 22 * s;
+  const gap = (total - 2 * 85) * s;
+  const fs = Math.min(gap / 4.7, 40 * s);
+  return `
+    <g transform="translate(${inset} ${cy - 60 * s}) scale(${s})">
+      ${splashEnd()}
+      <rect x="118" y="56" width="${mid + 4}" height="8" rx="3" fill="${SPLASH_BAR}"/>
+      <g transform="translate(${total} 0) scale(-1 1)">${splashEnd()}</g>
+    </g>
+    <text x="${W / 2}" y="${cy - 9 * s}" text-anchor="middle" font-family="'Plus Jakarta Sans'"
+      font-weight="800" font-size="${fs}" letter-spacing="${-0.5 * s}" fill="#11457E">Zvedej!</text>`;
 }
 
 /**
@@ -126,7 +165,7 @@ const makeFiles = () => [
   // monochromatickou ikonu si Android přebarví sám – stačí bílý tvar
   { out: 'assets/android-icon-monochrome.png', size: 1024, svg: svg(logo({ width: 0.46, height: 0.5, mono: true })), transparent: true },
   // splash: kresba na průhledném pozadí (barvu pozadí nastavuje app.json)
-  { out: 'assets/splash-icon.png', size: 1024, svg: svg(art({ inset: 20 })), transparent: true },
+  { out: 'assets/splash-icon.png', size: 1024, svg: svg(splashArt({ inset: 20 })), transparent: true },
 ];
 
 const browser = await chromium.launch();
@@ -135,6 +174,7 @@ const page = await browser.newPage();
 const html = (f) => `<html><head><style>
       @font-face { font-family: 'Jost'; font-weight: 800; src: url(data:font/woff2;base64,${FONT}) format('woff2'); unicode-range: U+0000-00FF; }
       @font-face { font-family: 'Jost'; font-weight: 800; src: url(data:font/woff2;base64,${FONT_EXT}) format('woff2'); unicode-range: U+0100-024F; }
+      @font-face { font-family: 'Plus Jakarta Sans'; font-weight: 800; src: url(data:font/ttf;base64,${JAKARTA}) format('truetype'); }
       svg { display: block; width: ${f.size}px; height: ${f.size}px; }
     </style></head><body style="margin:0;background:transparent">${f.svg}</body></html>`;
 

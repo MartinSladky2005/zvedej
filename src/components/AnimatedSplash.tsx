@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useBottomInset } from '../lib/insets';
-import { BLUE } from '../lib/theme';
-import { BarbellHalf } from './Logo';
+import { FLAG, FONTS } from '../lib/theme';
+import { BarbellHalf, SPLASH_BAR } from './Logo';
 
 /**
- * Úvodní obrazovka při načítání: název aplikace Zvedej, logo činky
+ * Úvodní obrazovka při načítání: bílé pozadí, modrý nápis Zvedej!, činka se třemi červenými kotouči
  * a dole „By Sladký&Vejvoda“. Činka spadne z malé výšky na zem a jako skutečná
  * gumová činka se několikrát odrazí, pokaždé méně, až zůstane ležet.
  * Pak se ještě ~0,5 s „načítá“ a obrazovka plynule zmizí.
@@ -24,7 +24,7 @@ export function AnimatedSplash({ ready, onDone }: { ready: boolean; onDone: () =
   // na úzkých displejích se mezera i nápis zmenší, aby se činka vešla
   const titleW = Math.max(130, Math.min(196, width - 40 - 140));
   const half = Math.min(130, Math.max(70, (width - 40 - titleW) / 2));
-  const titleSize = Math.round(titleW * 0.225);
+  const titleSize = Math.round(titleW * 0.2);
   // tloušťka osy stejná jako v kresbě konců činky (8 z 120)
   const barH = (half * 8) / 120;
   const [lift] = useState(() => new Animated.Value(0));
@@ -89,9 +89,9 @@ export function AnimatedSplash({ ready, onDone }: { ready: boolean; onDone: () =
 
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { opacity: fade, zIndex: 100 }]} pointerEvents={ready ? 'none' : 'auto'}>
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: BLUE[600] }]} />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: '#FFFFFF' }]} />
       <View style={styles.center}>
-        {/* činka jako na závodech: nápis Zvedej je v prostoru mezi kotouči */}
+        {/* činka jako na závodech: nápis Zvedej! je v prostoru mezi kotouči */}
         <Animated.View style={[styles.barbell, { transform: [{ translateY }] }]}>
           <BarbellHalf height={half} />
           <View style={[styles.titleWrap, { width: titleW, height: half }]}>
@@ -101,7 +101,7 @@ export function AnimatedSplash({ ready, onDone }: { ready: boolean; onDone: () =
               style={[styles.title, { opacity: text, bottom: half / 2 + 6, fontSize: titleSize, lineHeight: titleSize + 4 }]}
               numberOfLines={1}
             >
-              Zvedej
+              Zvedej!
             </Animated.Text>
           </View>
           <BarbellHalf height={half} flip />
@@ -119,20 +119,18 @@ const styles = StyleSheet.create({
   barbell: { flexDirection: 'row', alignItems: 'center', zIndex: 2 },
   titleWrap: { alignItems: 'center', justifyContent: 'center' },
   // střední část osy mezi kotouči (nápis je nad ní)
-  barBehind: { position: 'absolute', left: -1, right: -1, backgroundColor: '#FFFFFF' },
-  floor: { height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.25)', marginTop: 18 },
+  barBehind: { position: 'absolute', left: -1, right: -1, backgroundColor: SPLASH_BAR },
+  floor: { height: 3, borderRadius: 2, backgroundColor: 'rgba(11,27,51,0.1)', marginTop: 18 },
   title: {
-    color: '#FFFFFF',
+    color: FLAG.blue,
     position: 'absolute',
     left: 0,
     right: 0,
     textAlign: 'center',
-    fontWeight: '900',
-    letterSpacing: 0.5,
-    textShadowColor: 'rgba(5,15,46,0.55)',
-    textShadowRadius: 8,
+    fontFamily: FONTS.black,
+    letterSpacing: -0.5,
   },
   byWrap: { position: 'absolute', left: 0, right: 0 },
-  byWord: { color: 'rgba(255,255,255,0.75)', fontSize: 14, fontWeight: '500', letterSpacing: 1.2, textAlign: 'center' },
-  by: { color: 'rgba(255,255,255,0.92)', fontSize: 16, fontWeight: '500', letterSpacing: 1.2, textAlign: 'center' },
+  byWord: { color: '#52627A', fontSize: 14, fontWeight: '500', letterSpacing: 1.2, textAlign: 'center' },
+  by: { color: '#0B1B33', fontSize: 16, fontWeight: '500', letterSpacing: 1.2, textAlign: 'center' },
 });
