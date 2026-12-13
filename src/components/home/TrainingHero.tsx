@@ -98,7 +98,7 @@ export function TrainingHero() {
     title = t('home.startTitle');
     body = <Text style={styles.sub}>{t('home.startText')}</Text>;
     action = (
-      <Button icon="library-outline" title={t('tr.pickReadyPlan')} onPress={() => router.push('/plan-library')} style={styles.start} />
+      <Button icon="add" title={t('tr.createPlan')} onPress={() => router.push('/plan/new')} style={styles.start} />
     );
   }
 
@@ -114,8 +114,9 @@ export function TrainingHero() {
       <View style={{ marginTop: 20 }}>{action}</View>
       {footer ? <Text style={styles.footer}>{footer}</Text> : null}
       {!plan && !active ? (
-        <Text style={styles.link} onPress={() => router.push('/plan/new')} accessibilityRole="link">
-          {t('tr.createPlan')} <Ionicons name="arrow-forward" size={13} color="rgba(255,255,255,0.85)" />
+        // hlavní je vlastní plán, hotový z knihovny je až druhá možnost
+        <Text style={styles.link} onPress={() => router.push('/plan-library')} accessibilityRole="link">
+          {t('home.orPickReady')} <Ionicons name="arrow-forward" size={13} color="rgba(255,255,255,0.85)" />
         </Text>
       ) : null}
     </View>
