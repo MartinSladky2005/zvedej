@@ -14,7 +14,7 @@ import { BarbellHalf, SPLASH_BAR } from './Logo';
  * Když činka leží a aplikace je načtená, nápis odjede nahoru a obrazovka zmizí.
  */
 /** jak dlouho činka leží na zemi, než obrazovka zmizí (ms) */
-const REST_MS = 2450;
+const REST_MS = 1450;
 /** výšky odrazů jako podíl výchozí výšky (každý odraz ztratí většinu energie) */
 const BOUNCES = [0.36, 0.1, 0.03, 0.008];
 /** doba pádu z výchozí výšky (ms); ostatní časy podle fyziky t ~ √h */
