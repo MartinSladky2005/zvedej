@@ -11,7 +11,7 @@ import type { ChallengeVideo, Profile } from '../../lib/types';
 import { formatBodyweight, formatNumber, toDisplay } from '../../lib/units';
 import { useSettings } from '../../providers/SettingsProvider';
 import { BLUE } from '../../lib/theme';
-import { Avatar, Banner, Button, Empty, Row, Stat, T } from '../ui';
+import { Avatar, Banner, Button, Empty, Row, T } from '../ui';
 import { SocialActions } from './SocialActions';
 
 export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own: boolean; onRefresh?: () => Promise<void> }) {
@@ -27,8 +27,7 @@ export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own
     total && profile.gender && profile.bodyweight ? sinclairTotal(profile.gender, profile.bodyweight, Math.round(total)) : null;
   const tile = Math.floor((width - 4) / 3);
   const kg = (v: number | null | undefined) => (v ? formatNumber(toDisplay(v, settings.unit), 0) : '—');
-  const subtitle = [
-    club?.name,
+  const category = [
     profile.ageGroup ? ageGroupLabel(profile.ageGroup, profile.gender, settings.lang) : null,
     profile.weightCategory ? formatCategory(profile.weightCategory) : null,
   ]
@@ -85,70 +84,71 @@ export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own
         />
       }
     >
-      <View style={{ padding: 16, gap: 12 }}>
-        {/* závodní karta: kdo jsem + rekordy jako výsledková tabule + Sinclair */}
-        <View style={[styles.hero, { backgroundColor: INK }]}>
-          <View pointerEvents="none" style={styles.heroRing} />
-          <Row gap={14}>
-            <View style={styles.heroAvatar}>
-              <Avatar uri={profile.avatarUrl} name={name} size={64} />
-            </View>
-            <View style={{ flex: 1, gap: 2 }}>
-              <T v="h2" color="#FFF" numberOfLines={2}>
-                {name || '—'}
-              </T>
-              {subtitle ? (
-                <T v="small" color="rgba(255,255,255,0.75)" style={{ fontWeight: '700' }} numberOfLines={2}>
-                  {subtitle}
-                </T>
-              ) : null}
-            </View>
-          </Row>
-          {profile.motto ? (
-            <T color="rgba(255,255,255,0.88)" style={{ fontStyle: 'italic', marginTop: 12 }}>
-              „{profile.motto}“
+      <View style={{ paddingHorizontal: 16, paddingTop: 18, paddingBottom: 16, gap: 16 }}>
+        {/* kdo jsem */}
+        <Row gap={14} style={{ alignItems: 'center' }}>
+          <Avatar uri={profile.avatarUrl} name={name} size={76} ring />
+          <View style={{ flex: 1, gap: 3 }}>
+            <T v="h2" numberOfLines={2}>
+              {name || '—'}
             </T>
-          ) : null}
+            {club ? (
+              <Pressable onPress={() => router.push(`/club/${club.id}`)} hitSlop={6}>
+                <T v="small" color={colors.primaryText} style={{ fontWeight: '700' }} numberOfLines={1}>
+                  {club.name}
+                </T>
+              </Pressable>
+            ) : null}
+            {category ? (
+              <T v="small" muted style={{ fontWeight: '600' }} numberOfLines={1}>
+                {category}
+              </T>
+            ) : null}
+          </View>
+        </Row>
+        {profile.motto ? (
+          <T muted style={{ fontStyle: 'italic', marginTop: -4 }}>
+            „{profile.motto}“
+          </T>
+        ) : null}
 
-          <View style={styles.score}>
-            <Score label={t('pr.snatch')} value={kg(profile.prSnatch)} />
-            <View style={styles.scoreSep} />
-            <Score label={t('pr.cj')} value={kg(profile.prCleanJerk)} />
-            <View style={styles.scoreSep} />
-            <Score label={t('pr.total')} value={kg(total)} accent />
+        {/* rekordy + Sinclair jako jeden celek */}
+        <View style={{ gap: 8 }}>
+          <View style={[styles.records, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Record label={t('pr.snatch')} value={kg(profile.prSnatch)} unit={settings.unit} />
+            <View style={[styles.sep, { backgroundColor: colors.border }]} />
+            <Record label={t('pr.cj')} value={kg(profile.prCleanJerk)} unit={settings.unit} />
+            <View style={[styles.sep, { backgroundColor: colors.border }]} />
+            <Record label={t('pr.total')} value={kg(total)} unit={settings.unit} strong />
           </View>
 
-          {/* Sinclair zvlášť a výrazně – porovnání napříč hmotnostními kategoriemi */}
           {sinclair !== null ? (
-            <View style={styles.sinclair}>
-              <View style={{ flex: 1 }}>
-                <T style={styles.sinclairLabel} color={colors.accent}>
-                  {t('pr.sinclair').toUpperCase()}
+            <View style={[styles.sinclair, { backgroundColor: INK }]}>
+              <View style={{ gap: 2 }}>
+                <T v="label" color="rgba(255,255,255,0.7)">
+                  {t('pr.sinclair')}
                 </T>
-                <T style={styles.sinclairValue} color={INK}>
+                <T style={styles.sinclairValue} color="#FFF">
                   {formatNumber(sinclair, 1)}
                 </T>
               </View>
-              <View style={{ alignItems: 'flex-end', gap: 2 }}>
-                <T v="caption" color={BLUE[600]} style={{ fontWeight: '700' }}>
-                  {t('pr.sinclairCoef')} {formatNumber(sinclairCoefficient(profile.gender!, profile.bodyweight!), 3)}
-                </T>
-                <T v="caption" color={BLUE[600]} style={{ fontWeight: '700' }}>
-                  {formatBodyweight(profile.bodyweight, settings.unit)}
-                </T>
+              <View style={{ alignItems: 'flex-end', gap: 4 }}>
+                <Meta label={t('pr.sinclairCoef')} value={formatNumber(sinclairCoefficient(profile.gender!, profile.bodyweight!), 3)} />
+                <Meta label={t('pr.bodyweightShort')} value={formatBodyweight(profile.bodyweight, settings.unit)} />
               </View>
             </View>
           ) : own && total ? (
-            <Pressable onPress={() => router.push('/profile-edit')} style={[styles.sinclair, { opacity: 0.92 }]}>
-              <View style={{ flex: 1 }}>
-                <T style={styles.sinclairLabel} color={colors.accent}>
-                  {t('pr.sinclair').toUpperCase()}
-                </T>
-                <T v="small" color={INK} style={{ fontWeight: '700' }}>
-                  {t('pr.sinclairMissing')}
-                </T>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color={INK} />
+            <Pressable
+              onPress={() => router.push('/profile-edit')}
+              style={[styles.sinclairEmpty, { borderColor: colors.border }]}
+            >
+              <T v="label" muted style={{ flex: 1 }}>
+                {t('pr.sinclair')}
+              </T>
+              <T v="small" color={colors.primaryText} style={{ fontWeight: '700' }}>
+                {t('pr.sinclairMissing')}
+              </T>
+              <Ionicons name="chevron-forward" size={16} color={colors.primaryText} />
             </Pressable>
           ) : null}
         </View>
@@ -166,7 +166,7 @@ export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own
             <Button
               kind="secondary"
               small
-              title={friends !== null ? `${t('soc.friends')} ${friends}` : t('soc.friends')}
+              title={friends !== null ? `${t('soc.friends')} · ${friends}` : t('soc.friends')}
               icon="people-outline"
               style={{ flex: 1 }}
               onPress={() => router.push('/friends')}
@@ -176,17 +176,15 @@ export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own
           <SocialActions userId={profile.id} />
         )}
         {incomplete && <Banner text={t('pr.completeProfile')} />}
-
-        <Row style={{ justifyContent: 'space-around' }}>
-          <Stat value={stats.videos} label={t('pr.videos')} />
-          <Stat value={stats.likes} label={t('pr.likes')} />
-          <Stat value={stats.wins} label={t('pr.wins')} />
-        </Row>
       </View>
 
       <Row style={[styles.gridHeader, { borderColor: colors.border }]}>
-        <Ionicons name="grid-outline" size={18} color={colors.text} />
         <T v="label">{own ? t('pr.myVideos') : t('pr.videos')}</T>
+        <Row gap={12}>
+          <Count icon="videocam-outline" n={stats.videos} label={t('pr.videos')} />
+          <Count icon="heart-outline" n={stats.likes} label={t('pr.likes')} />
+          {stats.wins > 0 && <Count icon="trophy-outline" n={stats.wins} label={t('pr.wins')} />}
+        </Row>
       </Row>
       {videos.length === 0 ? (
         <Empty icon="videocam-outline" text={t('pr.noVideos')} />
@@ -227,57 +225,78 @@ export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own
 /** tmavě modrá závodní karta (stejná ve světlém i tmavém režimu) */
 const INK = '#0A3666';
 
-function Score({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
+function Record({ label, value, unit, strong }: { label: string; value: string; unit: string; strong?: boolean }) {
+  const { colors } = useSettings();
   return (
-    <View style={{ flex: accent ? 1.15 : 1, alignItems: 'center', paddingVertical: 10 }}>
-      <T style={{ fontSize: 26, lineHeight: 30, fontWeight: '800', letterSpacing: -0.5, fontVariant: ['tabular-nums'] }} color={accent ? '#FFD3D4' : '#FFF'}>
-        {value}
-      </T>
-      <T v="caption" color="rgba(255,255,255,0.72)" style={{ fontWeight: '700' }}>
+    <View style={{ flex: 1, alignItems: 'center', paddingVertical: 12, gap: 2 }}>
+      <T v="caption" muted style={{ fontWeight: '700' }}>
         {label}
+      </T>
+      <T style={styles.recordValue} color={strong ? colors.primaryText : colors.text}>
+        {value}
+        {value !== '—' ? <T v="small" muted style={{ fontWeight: '700' }}>{` ${unit}`}</T> : null}
       </T>
     </View>
   );
 }
 
+function Count({ icon, n, label }: { icon: 'videocam-outline' | 'heart-outline' | 'trophy-outline'; n: number; label: string }) {
+  const { colors } = useSettings();
+  return (
+    <View accessible accessibilityLabel={`${label}: ${n}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+      <Ionicons name={icon} size={15} color={colors.textMuted} />
+      <T v="small" muted style={{ fontWeight: '700', fontVariant: ['tabular-nums'] }}>
+        {n}
+      </T>
+    </View>
+  );
+}
+
+function Meta({ label, value }: { label: string; value: string }) {
+  return (
+    <T v="caption" color="rgba(255,255,255,0.6)" style={{ fontWeight: '600' }}>
+      {label}{' '}
+      <T v="caption" color="#FFF" style={{ fontWeight: '800' }}>
+        {value}
+      </T>
+    </T>
+  );
+}
+
 const styles = StyleSheet.create({
-  hero: { borderRadius: 22, borderCurve: 'continuous', padding: 18, overflow: 'hidden' },
-  heroRing: {
-    position: 'absolute',
-    right: -46,
-    top: -46,
-    width: 170,
-    height: 170,
-    borderRadius: 85,
-    borderWidth: 24,
-    borderColor: 'rgba(255,255,255,0.06)',
-  },
-  heroAvatar: { borderRadius: 40, borderWidth: 3, borderColor: 'rgba(255,255,255,0.25)', padding: 1 },
-  score: {
+  records: {
     flexDirection: 'row',
     alignItems: 'stretch',
-    marginTop: 16,
-    borderRadius: 14,
+    borderRadius: 16,
     borderCurve: 'continuous',
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderWidth: StyleSheet.hairlineWidth,
   },
-  scoreSep: { width: StyleSheet.hairlineWidth, backgroundColor: 'rgba(255,255,255,0.18)', marginVertical: 8 },
+  sep: { width: StyleSheet.hairlineWidth, marginVertical: 12 },
+  recordValue: { fontSize: 24, lineHeight: 29, fontWeight: '800', letterSpacing: -0.5, fontVariant: ['tabular-nums'] },
   sinclair: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 14,
+    justifyContent: 'space-between',
+    paddingVertical: 14,
+    paddingHorizontal: 18,
+    borderRadius: 16,
     borderCurve: 'continuous',
-    backgroundColor: '#FFFFFF',
-    borderLeftWidth: 5,
-    borderLeftColor: '#D7141A',
   },
-  sinclairLabel: { fontSize: 11, fontWeight: '800', letterSpacing: 1 },
-  sinclairValue: { fontSize: 30, lineHeight: 34, fontWeight: '800', letterSpacing: -0.8, fontVariant: ['tabular-nums'] },
+  sinclairValue: { fontSize: 34, lineHeight: 38, fontWeight: '800', letterSpacing: -1, fontVariant: ['tabular-nums'] },
+  sinclairEmpty: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 16,
+    borderCurve: 'continuous',
+    borderWidth: 1,
+    borderStyle: 'dashed',
+  },
   gridHeader: {
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
     paddingVertical: 10,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
