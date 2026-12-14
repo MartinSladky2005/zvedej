@@ -2,8 +2,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Jost_800ExtraBold } from '@expo-google-fonts/jost/800ExtraBold';
+import { useFonts } from 'expo-font';
 import { welcomeKey } from '../components/WelcomeGate';
 import { createPlanFromTemplate } from '../components/training/planActions';
 import { Button, Field, Row, T } from '../components/ui';
@@ -11,7 +13,7 @@ import { TEMPLATES } from '../data/templates';
 import type { TKey } from '../lib/i18n';
 import { useBottomInset, useTopInset } from '../lib/insets';
 import { recommendTemplate, type Experience, type Goal, type PerWeek } from '../lib/recommend';
-import { BLUE, FLAG, FONTS, radius, rounded } from '../lib/theme';
+import { FLAG, FONTS, radius, rounded } from '../lib/theme';
 import { startTour } from '../lib/tour';
 import { confirm } from '../lib/dialog';
 import { activePlan } from '../lib/training';
@@ -19,7 +21,11 @@ import { useAuth } from '../providers/AuthProvider';
 import { useSettings } from '../providers/SettingsProvider';
 import { useTraining } from '../providers/TrainingProvider';
 
-const LOGO = require('../../assets/images/logo-white.png');
+// stejné barvy jako na načítací obrazovce a ikoně aplikace
+const INK = '#0A3666';
+const MUTED = '#52627A';
+const SOFT = '#F2F5FA';
+const LINE = '#DDE3EC';
 
 type Step = 'hello' | 'exp' | 'week' | 'goal' | 'coach' | 'maxes' | 'plan' | 'done';
 const ORDER: Step[] = ['hello', 'exp', 'week', 'goal', 'coach', 'maxes', 'plan', 'done'];
@@ -40,6 +46,7 @@ export default function Welcome() {
   const [coach, setCoach] = useState<boolean | null>(null);
   const [maxes, setMaxes] = useState<Record<string, string>>({});
   const [noMaxes, setNoMaxes] = useState(false);
+  const [fontReady] = useFonts({ Jost_800ExtraBold });
 
   const idx = ORDER.indexOf(step);
   const next = () => setStep(ORDER[idx + 1]);
@@ -65,7 +72,7 @@ export default function Welcome() {
 
   return (
     <View style={{ flex: 1 }}>
-      <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: BLUE[600] }} />
+      <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: '#FFFFFF' }} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <View
           style={{
@@ -82,17 +89,17 @@ export default function Welcome() {
           <Row style={{ paddingHorizontal: 16, height: 40 }} gap={12}>
             {idx > 0 && step !== 'done' ? (
               <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={back} hitSlop={10}>
-                <Ionicons name="chevron-back" size={26} color="#FFF" />
+                <Ionicons name="chevron-back" size={26} color={INK} />
               </Pressable>
             ) : (
               <View style={{ width: 26 }} />
             )}
-            <View style={{ flex: 1, height: 6, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.18)', overflow: 'hidden' }}>
+            <View style={{ flex: 1, height: 6, borderRadius: radius.pill, backgroundColor: LINE, overflow: 'hidden' }}>
               <View style={{ width: `${(idx / (ORDER.length - 1)) * 100}%`, height: 6, backgroundColor: FLAG.red }} />
             </View>
             {step !== 'done' ? (
               <Pressable accessibilityRole="button" onPress={skip} hitSlop={10}>
-                <T color="rgba(255,255,255,0.85)" style={{ fontFamily: FONTS.bold }}>
+                <T color={MUTED} style={{ fontFamily: FONTS.bold }}>
                   {t('wel.skip')}
                 </T>
               </Pressable>
@@ -104,11 +111,23 @@ export default function Welcome() {
           <ScrollView contentContainerStyle={{ padding: 20, gap: 12, flexGrow: 1 }} keyboardShouldPersistTaps="handled">
             {step === 'hello' && (
               <View style={{ flex: 1, justifyContent: 'center', gap: 16, paddingBottom: 12 }}>
-                <Image source={LOGO} style={{ width: 94, height: 110, alignSelf: 'center' }} accessibilityLabel="Zvedej" />
-                <T color="#FFF" style={{ fontSize: 30, lineHeight: 36, fontFamily: FONTS.black, textAlign: 'center' }}>
+                <T
+                  color={INK}
+                  style={{
+                    fontFamily: fontReady ? 'Jost_800ExtraBold' : FONTS.black,
+                    fontSize: 64,
+                    lineHeight: 72,
+                    letterSpacing: -1.3,
+                    textAlign: 'center',
+                    opacity: fontReady ? 1 : 0,
+                  }}
+                >
+                  Zvedej
+                </T>
+                <T color={INK} style={{ fontSize: 30, lineHeight: 36, fontFamily: FONTS.black, textAlign: 'center' }}>
                   {t('wel.hello')}
                 </T>
-                <T color="rgba(255,255,255,0.85)" style={{ textAlign: 'center' }}>
+                <T color={MUTED} style={{ textAlign: 'center' }}>
                   {t('wel.helloSub')}
                 </T>
                 <View style={{ gap: 10, marginTop: 6 }}>
@@ -171,8 +190,8 @@ export default function Welcome() {
                 <Q title={t('wel.maxQ')} sub={t('wel.maxSub')} />
                 {!noMaxes &&
                   MAX_IDS.map((id) => (
-                    <Row key={id} gap={12} style={{ backgroundColor: 'rgba(255,255,255,0.1)', ...rounded(radius.lg), padding: 12 }}>
-                      <T color="#FFF" style={{ flex: 1, fontFamily: FONTS.bold, fontSize: 17 }}>
+                    <Row key={id} gap={12} style={{ backgroundColor: SOFT, ...rounded(radius.lg), padding: 12 }}>
+                      <T color={INK} style={{ flex: 1, fontFamily: FONTS.bold, fontSize: 17 }}>
                         {t(`wel.max.${id}` as TKey)}
                       </T>
                       <Field
@@ -192,20 +211,20 @@ export default function Welcome() {
             {step === 'plan' && (
               <>
                 <Q title={coach ? t('wel.planCoachQ') : t('wel.planQ')} sub={coach ? t('wel.planCoachSub') : undefined} />
-                <View style={{ backgroundColor: '#FFF', ...rounded(radius.lg), padding: 18, gap: 8 }}>
+                <View style={{ backgroundColor: SOFT, borderWidth: 1, borderColor: LINE, ...rounded(radius.lg), padding: 18, gap: 8 }}>
                   <Row gap={8}>
                     <Ionicons name="checkmark-circle" size={18} color={FLAG.red} />
                     <T v="caption" color={FLAG.red} style={{ fontFamily: FONTS.black, letterSpacing: 0.6 }}>
                       {t('wel.recommended').toUpperCase()}
                     </T>
                   </Row>
-                  <T v="h2" color={BLUE[800]}>
+                  <T v="h2" color={INK}>
                     {recBuilt.name}
                   </T>
-                  <T v="small" color="#3B4A66">
+                  <T v="small" color={MUTED}>
                     {rec.desc(settings.lang)}
                   </T>
-                  <T v="small" color="#3B4A66" style={{ fontFamily: FONTS.bold }}>
+                  <T v="small" color={MUTED} style={{ fontFamily: FONTS.bold }}>
                     {t('lib.perWeek', { n: recBuilt.days.length })}
                     {recBuilt.weeks ? ` · ${t('lib.weeks', { n: recBuilt.weeks })}` : ''}
                   </T>
@@ -220,17 +239,17 @@ export default function Welcome() {
                     width: 96,
                     height: 96,
                     borderRadius: 48,
-                    backgroundColor: 'rgba(255,255,255,0.12)',
+                    backgroundColor: '#E7F5EC',
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
                 >
                   <Ionicons name="checkmark" size={54} color="#2E9E4F" />
                 </View>
-                <T color="#FFF" style={{ fontSize: 28, lineHeight: 34, fontFamily: FONTS.black, textAlign: 'center' }}>
+                <T color={INK} style={{ fontSize: 28, lineHeight: 34, fontFamily: FONTS.black, textAlign: 'center' }}>
                   {t('wel.doneTitle')}
                 </T>
-                <T color="rgba(255,255,255,0.85)" style={{ textAlign: 'center' }}>
+                <T color={MUTED} style={{ textAlign: 'center' }}>
                   {t('wel.doneSub')}
                 </T>
               </View>
@@ -271,20 +290,20 @@ export default function Welcome() {
                 />
                 <Button
                   kind="ghost"
-                  textColor="#FFF"
+                  textColor={INK}
                   title={t('wel.otherPlan')}
                   onPress={async () => {
                     if (session) await AsyncStorage.setItem(welcomeKey(session.userId), '1').catch(() => {});
                     router.replace('/plan-library');
                   }}
                 />
-                <Button kind="ghost" textColor="rgba(255,255,255,0.75)" title={t('wel.noPlan')} onPress={next} />
+                <Button kind="ghost" textColor={MUTED} title={t('wel.noPlan')} onPress={next} />
               </>
             )}
             {step === 'done' && (
               <>
                 <Big title={t('wel.tour')} icon="compass" onPress={() => finish(true)} />
-                <Button kind="ghost" textColor="#FFF" title={t('wel.noTour')} onPress={() => finish(false)} />
+                <Button kind="ghost" textColor={INK} title={t('wel.noTour')} onPress={() => finish(false)} />
               </>
             )}
           </View>
@@ -297,19 +316,19 @@ export default function Welcome() {
 function Q({ title, sub }: { title: string; sub?: string }) {
   return (
     <View style={{ gap: 6, marginBottom: 6 }}>
-      <T color="#FFF" style={{ fontSize: 26, lineHeight: 32, fontFamily: FONTS.black }}>
+      <T color={INK} style={{ fontSize: 26, lineHeight: 32, fontFamily: FONTS.black }}>
         {title}
       </T>
-      {sub ? <T color="rgba(255,255,255,0.8)">{sub}</T> : null}
+      {sub ? <T color={MUTED}>{sub}</T> : null}
     </View>
   );
 }
 
 function Feature({ icon, text }: { icon: React.ComponentProps<typeof Ionicons>['name']; text: string }) {
   return (
-    <Row gap={12} style={{ backgroundColor: 'rgba(255,255,255,0.1)', ...rounded(radius.lg), padding: 14 }}>
-      <Ionicons name={icon} size={22} color="#FFF" />
-      <T color="#FFF" style={{ flex: 1 }}>
+    <Row gap={12} style={{ backgroundColor: SOFT, ...rounded(radius.lg), padding: 14 }}>
+      <Ionicons name={icon} size={22} color={INK} />
+      <T color={INK} style={{ flex: 1 }}>
         {text}
       </T>
     </Row>
@@ -328,22 +347,22 @@ function Choice({ on, title, sub, onPress }: { on: boolean; title: string; sub?:
         gap: 12,
         ...rounded(radius.lg),
         padding: 16,
-        backgroundColor: on ? '#FFF' : 'rgba(255,255,255,0.1)',
+        backgroundColor: on ? '#E8EEF7' : SOFT,
         borderWidth: 2,
-        borderColor: on ? '#FFF' : 'rgba(255,255,255,0.15)',
+        borderColor: on ? INK : SOFT,
       }}
     >
       <View style={{ flex: 1, gap: 2 }}>
-        <T color={on ? BLUE[800] : '#FFF'} style={{ fontFamily: FONTS.bold, fontSize: 17 }}>
+        <T color={INK} style={{ fontFamily: FONTS.bold, fontSize: 17 }}>
           {title}
         </T>
         {sub ? (
-          <T v="small" color={on ? '#3B4A66' : 'rgba(255,255,255,0.75)'}>
+          <T v="small" color={MUTED}>
             {sub}
           </T>
         ) : null}
       </View>
-      <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={on ? FLAG.red : 'rgba(255,255,255,0.6)'} />
+      <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={on ? FLAG.red : '#A9B4C4'} />
     </Pressable>
   );
 }
