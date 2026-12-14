@@ -735,6 +735,10 @@ export function createSupabaseBackend(): Backend {
       if (error) throw error;
       return (data ?? []).map(mapReport);
     },
+    async adminRemoveVideo(videoId, reason) {
+      const { error } = await sb.rpc('admin_remove_video', { p_video: videoId, p_reason: reason });
+      if (error) throw error;
+    },
     async resolveReport(reportId, action, reason) {
       const { error } = await sb.rpc('admin_resolve_report', { p_report: reportId, p_action: action, p_reason: reason || null });
       if (error) throw error;

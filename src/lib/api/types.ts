@@ -108,6 +108,8 @@ export interface Backend {
   deleteVideo(video: ChallengeVideo): Promise<void>;
   setLike(videoId: string, liked: boolean): Promise<void>;
   reportVideo(videoId: string, reason: string): Promise<void>;
+  /** správce: skrýt video bez nahlášení, autor dostane odůvodnění */
+  adminRemoveVideo(videoId: string, reason: string): Promise<void>;
   listWinners(): Promise<MonthlyWinner[]>;
 
   // tréninky

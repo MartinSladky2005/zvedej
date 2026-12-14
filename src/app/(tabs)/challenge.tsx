@@ -5,7 +5,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useTopInset } from '../../lib/insets';
 import { ReelsPager } from '../../components/reels/ReelsPager';
-import { Avatar, Button, Chip, ListItem, Row, Sheet, T } from '../../components/ui';
+import { Avatar, Button, Chip, Field, ListItem, Row, Sheet, T } from '../../components/ui';
 import { api, type VideoSort } from '../../lib/api';
 import { clubName } from '../../lib/clubs';
 import { currentMonthKey, formatMonth, timeLeftInMonth } from '../../lib/date';
@@ -22,7 +22,7 @@ type View_ = 'reels' | 'ranking' | 'winners';
 
 export default function ChallengeScreen() {
   const { t, settings, locale } = useSettings();
-  const { session } = useAuth();
+  const { session, profile } = useAuth();
   const topInset = useTopInset();
   const { width, height } = useWindowDimensions();
   const desktop = useIsDesktop();
@@ -36,6 +36,10 @@ export default function ChallengeScreen() {
   const [winners, setWinners] = useState<MonthlyWinner[]>([]);
   const [focused, setFocused] = useState(true);
   const [more, setMore] = useState<ChallengeVideo | null>(null);
+  // správce: odstranění videa s odůvodněním
+  const [removing, setRemoving] = useState<ChallengeVideo | null>(null);
+  const [removeReason, setRemoveReason] = useState('');
+  const [removeBusy, setRemoveBusy] = useState(false);
   const [startIndex, setStartIndex] = useState(0);
   const [pagerKey, setPagerKey] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
@@ -312,6 +316,18 @@ export default function ChallengeScreen() {
                 }}
               />
             )}
+            {more && profile?.isAdmin && more.userId !== session?.userId && (
+              <ListItem
+                icon="trash-outline"
+                danger
+                title={t('ch.adminRemove')}
+                onPress={() => {
+                  setRemoveReason('');
+                  setRemoving(more);
+                  setMore(null);
+                }}
+              />
+            )}
             {more && (
               <ListItem
                 icon="person-outline"
@@ -323,6 +339,47 @@ export default function ChallengeScreen() {
                 }}
               />
             )}
+          </View>
+        </Sheet>
+
+        <Sheet visible={!!removing} onClose={() => !removeBusy && setRemoving(null)} title={t('ch.adminRemoveTitle')}>
+          <View style={{ paddingHorizontal: 16, gap: 12 }}>
+            <T v="small" muted>
+              {t('ch.adminRemoveHint')}
+            </T>
+            <Row style={{ flexWrap: 'wrap' }} gap={6}>
+              {(['offtopic', 'offensive', 'dangerous', 'spam'] as const).map((k) => {
+                const text = t(`ch.adminReason.${k}`);
+                return <Chip key={k} label={text} on={removeReason === text} onPress={() => setRemoveReason(text)} />;
+              })}
+            </Row>
+            <Field
+              placeholder={t('ch.adminReasonPh')}
+              value={removeReason}
+              onChangeText={setRemoveReason}
+              maxLength={500}
+              multiline
+            />
+            <Button
+              kind="danger"
+              title={t('common.delete')}
+              loading={removeBusy}
+              disabled={!removeReason.trim()}
+              onPress={async () => {
+                const v = removing!;
+                setRemoveBusy(true);
+                try {
+                  await api.adminRemoveVideo(v.id, removeReason.trim());
+                  setRemoving(null);
+                  load();
+                  notify(t('ch.adminRemoved'));
+                } catch (e: any) {
+                  notify(e?.message ?? t('common.error'));
+                } finally {
+                  setRemoveBusy(false);
+                }
+              }}
+            />
           </View>
         </Sheet>
 

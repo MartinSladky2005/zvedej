@@ -716,6 +716,12 @@ export function createDemoBackend(): Backend {
         (await videos()).filter((v) => v.id !== video.id),
       );
     },
+    async adminRemoveVideo(videoId) {
+      await set(
+        K.videos,
+        (await videos()).filter((v) => v.id !== videoId),
+      );
+    },
     async setLike(videoId, liked) {
       const s = await session();
       if (!s) return;
