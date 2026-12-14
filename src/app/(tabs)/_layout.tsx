@@ -387,8 +387,8 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" />
       <Tabs.Screen name="challenge" />
       <Tabs.Screen name="training" />
-      <Tabs.Screen name="settings" />
       <Tabs.Screen name="profile" />
+      <Tabs.Screen name="settings" />
     </Tabs>
   );
 }
