@@ -79,8 +79,8 @@ export function TodayView() {
 
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }}>
-      {/* 1) rozpracovaný trénink má vždy přednost */}
-      {active && (
+      {/* 1) rozpracovaný trénink bez plánu – s plánem je „Pokračovat“ přímo v kartě dnešního tréninku */}
+      {active && !plan && (
         <Card onPress={() => router.push('/workout')} style={{ backgroundColor: colors.accent, borderColor: colors.accent }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <View style={{ flex: 1 }}>

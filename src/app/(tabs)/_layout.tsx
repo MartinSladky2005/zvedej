@@ -138,8 +138,9 @@ function FloatingTabBar({ state, emitter, navigateToTab }: Pick<BottomTabBarProp
 
   React.useEffect(() => {
     if (!itemW) return;
-    const L = state.index * itemW + PAD;
-    const R = (state.index + 1) * itemW - PAD;
+    // zvýraznění přesahuje šířku položky, aby pokrylo i delší popisek („Nastavení“); u okrajů lišty se zarazí
+    const L = Math.max(PAD, state.index * itemW - OVER);
+    const R = Math.min(w - PAD, (state.index + 1) * itemW + OVER);
     const forward = state.index >= prev.current;
     prev.current = state.index;
     if (!placed.current || reduce) {
@@ -152,7 +153,7 @@ function FloatingTabBar({ state, emitter, navigateToTab }: Pick<BottomTabBarProp
     const lead = (v: Animated.Value, to: number) => layoutSpring(v, to, 0.3, 0.92);
     const trail = (v: Animated.Value, to: number) => layoutSpring(v, to, 0.5, 0.9);
     Animated.parallel(forward ? [trail(left, L), lead(right, R)] : [lead(left, L), trail(right, R)]).start();
-  }, [state.index, itemW, reduce, left, right]);
+  }, [state.index, itemW, w, reduce, left, right]);
 
   const dark = video || colors.bg !== '#FFFFFF';
   const pillBg = video ? '#1C1C1E' : dark ? colors.surface : colors.bg;
@@ -244,6 +245,7 @@ function FloatingTabBar({ state, emitter, navigateToTab }: Pick<BottomTabBarProp
 
 /** mezera mezi okrajem pilulky a výběrem */
 const PAD = 4;
+const OVER = 6;
 
 export default function TabsLayout() {
   // na počítači (široké okno v prohlížeči) je navigace vlevo, na telefonu dole
