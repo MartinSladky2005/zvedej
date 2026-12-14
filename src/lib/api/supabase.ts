@@ -242,6 +242,8 @@ export function createSupabaseBackend(): Backend {
         password,
         options: {
           captchaToken: captchaToken ?? undefined,
+          // odkaz z potvrzovacího e-mailu vede zpět do aplikace (na webu i s podadresářem /zvedej/)
+          emailRedirectTo: webRedirect(),
           data: {
             first_name: firstName.trim(),
             last_name: lastName.trim(),
@@ -268,10 +270,7 @@ export function createSupabaseBackend(): Backend {
         p_terms_version: termsVersion,
       });
       if (e1) throw e1;
-      const redirect =
-        Platform.OS === 'web' && typeof window !== 'undefined'
-          ? window.location.origin + (window.location.pathname.startsWith('/zvedej') ? '/zvedej/' : '/')
-          : undefined;
+      const redirect = webRedirect();
       const { error } = await sb.auth.updateUser(
         { email: email.trim(), data: { first_name: firstName.trim(), last_name: lastName.trim(), needs_password: true } },
         redirect ? { emailRedirectTo: redirect } : undefined,
@@ -285,7 +284,7 @@ export function createSupabaseBackend(): Backend {
       await sb.auth.refreshSession();
     },
     async resetPassword(email, captchaToken) {
-      const { error } = await sb.auth.resetPasswordForEmail(email.trim(), captchaToken ? { captchaToken } : undefined);
+      const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { captchaToken: captchaToken ?? undefined, redirectTo: webRedirect() });
       if (error) throw error;
     },
     async signOut() {
@@ -1032,4 +1031,10 @@ export function createSupabaseBackend(): Backend {
       return (await fetchFeedCached(kind)).items;
     },
   };
+}
+
+/** Adresa, kam vedou odkazy z e-mailů (potvrzení, reset hesla): na webu aktuální aplikace včetně /zvedej/. */
+function webRedirect(): string | undefined {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return undefined;
+  return window.location.origin + (window.location.pathname.startsWith('/zvedej') ? '/zvedej/' : '/');
 }
