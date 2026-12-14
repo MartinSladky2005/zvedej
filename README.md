@@ -117,7 +117,11 @@ v simulátoru nebo v prohlížeči (`w`).
    ```
 
 4. Zkopíruj `.env.example` do `.env` a doplň `EXPO_PUBLIC_SUPABASE_URL` a `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
-5. Témata výzvy přidávej do tabulky `monthly_challenges` (příklad v `supabase/seed.sql`). Uživatelům se zobrazí
+   Pro webovou verzi na GitHub Pages patří obě hodnoty do *Settings → Secrets and variables → Actions*
+   (workflow `deploy-web.yml` je při sestavení vloží do aplikace). Bez nich web běží v demo režimu.
+5. V *Authentication → URL Configuration* nastav **Site URL** a **Redirect URLs** na adresu webu
+   (`https://martinsladky2005.github.io/zvedej/`), jinak odkazy z potvrzovacích e-mailů nefungují.
+6. Témata výzvy přidávej do tabulky `monthly_challenges` (příklad v `supabase/seed.sql`). Uživatelům se zobrazí
    až 1. den daného měsíce.
 
 **Feedy ČSV:** mobilní aplikace čte RSS `vzpirani.cz/kalendar?action=atom` a `vzpirani.cz/aktuality?action=atom`.
