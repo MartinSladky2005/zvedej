@@ -1,15 +1,23 @@
 import { Captcha, captchaRequired } from '../components/Captcha';
 import { Ionicons } from '@expo/vector-icons';
-import { Jost_800ExtraBold } from '@expo-google-fonts/jost/800ExtraBold';
-import { useFonts } from 'expo-font';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Animated, Easing, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { BarbellHalf, SPLASH_BAR } from '../components/Logo';
+import {
+  Animated,
+  Easing,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { Banner, Button, Field, Row, Segmented, T } from '../components/ui';
 import { api } from '../lib/api';
 import { LANG_LABELS, type Lang } from '../lib/i18n';
-import { FONTS, radius, rounded } from '../lib/theme';
+import { radius, rounded } from '../lib/theme';
 import { useBottomInset, useTopInset } from '../lib/insets';
 import { useIsDesktop } from '../lib/layout';
 import { ageOn, consentAge, MIN_AGE, parseBirthDate } from '../lib/age';
@@ -28,13 +36,11 @@ export default function AuthScreen() {
   const topInset = useTopInset();
   const bottomInset = useBottomInset();
   const isDark = settings.theme === 'dark';
-  const [fontLoaded, fontError] = useFonts({ Jost_800ExtraBold });
-  const fontReady = fontLoaded || !!fontError;
+  const { width: screenW } = useWindowDimensions();
   const [appear] = useState(() => new Animated.Value(0));
   useEffect(() => {
-    if (!fontReady) return;
     Animated.timing(appear, { toValue: 1, duration: 650, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  }, [fontReady, appear]);
+  }, [appear]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [firstName, setFirstName] = useState('');
@@ -143,35 +149,18 @@ export default function AuthScreen() {
     />
   );
 
-  const titleColor = isDark ? colors.text : ICON_BLUE;
   const rise = appear.interpolate({ inputRange: [0, 1], outputRange: [18, 0] });
 
-  // činka ležící na zemi se stínem – stejná jako na načítací obrazovce
-  const barbell = (half: number, mid: number) => (
-    <View style={{ alignItems: 'center' }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', transform: [{ translateY: half * 0.078 }] }}>
-        <BarbellHalf height={half} />
-        <View style={{ width: mid, height: (half * 8) / 120, backgroundColor: SPLASH_BAR, marginHorizontal: -1 }} />
-        <BarbellHalf height={half} flip />
-      </View>
-      <View style={[styles.shadow, { width: (half * 2 + mid) * 0.86 }]} />
-    </View>
-  );
-
-  const wordmark = (size: number) => (
-    <Text
-      style={{
-        fontFamily: fontReady ? 'Jost_800ExtraBold' : FONTS.black,
-        fontSize: size,
-        lineHeight: Math.round(size * 1.12),
-        letterSpacing: -size * 0.02,
-        color: titleColor,
-        includeFontPadding: false,
-      }}
+  // logo Zvedej s červeným kotoučem místo tečky nad j (jako na ikoně, ale v jednom řádku);
+  // obrázek generuje scripts/make-wordmark.mjs, v tmavém režimu bílá verze
+  const wordmark = (width: number) => (
+    <Image
+      source={isDark ? WORDMARK_WHITE : WORDMARK}
+      style={{ width, height: width / WORDMARK_RATIO }}
+      resizeMode="contain"
       accessibilityRole="header"
-    >
-      Zvedej
-    </Text>
+      accessibilityLabel="Zvedej"
+    />
   );
 
   const langRow = (
@@ -193,18 +182,17 @@ export default function AuthScreen() {
     return (
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
         <Animated.View
-          style={[styles.heroArea, { paddingTop: topInset + 24, opacity: appear, transform: [{ translateY: rise }] }]}
+          style={[styles.heroArea, { paddingTop: topInset + 16, opacity: appear, transform: [{ translateY: rise }] }]}
         >
-          {barbell(76, 116)}
-          <View style={{ alignItems: 'center', marginTop: 32, gap: 8 }}>
-            {wordmark(54)}
+          <View style={{ alignItems: 'center', gap: 18 }}>
+            {wordmark(Math.min(screenW - 56, 380))}
             <T muted style={{ textAlign: 'center', paddingHorizontal: 40, lineHeight: 22 }}>
               {t('auth.subtitle')}
             </T>
           </View>
         </Animated.View>
 
-        <View style={{ paddingHorizontal: 20, paddingBottom: bottomInset + 14, gap: 10 }}>
+        <View style={{ paddingHorizontal: 20, paddingBottom: Math.max(bottomInset, 8) + 28, gap: 10 }}>
           {useCaptcha && <Captcha key={captchaKey} onToken={setCaptcha} />}
           {msg && <Banner text={msg} />}
           <Button
@@ -259,10 +247,9 @@ export default function AuthScreen() {
     // na počítači: vlevo světlá úvodní plocha s činkou a nápisem, vpravo formulář
     <View style={{ flex: 1, backgroundColor: colors.bg, flexDirection: desktop ? 'row' : 'column' }}>
       {desktop ? (
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, gap: 28 }}>
-          {barbell(110, 170)}
-          <View style={{ alignItems: 'center', gap: 8 }}>
-            {wordmark(72)}
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface }}>
+          <View style={{ alignItems: 'center', gap: 20 }}>
+            {wordmark(420)}
             <T muted style={{ textAlign: 'center', paddingHorizontal: 40 }}>
               {t('auth.subtitle')}
             </T>
@@ -283,10 +270,7 @@ export default function AuthScreen() {
           >
             <Ionicons name="chevron-back" size={26} color={colors.text} />
           </Pressable>
-          <View style={{ alignItems: 'center', gap: 4 }}>
-            {barbell(40, 60)}
-            {wordmark(30)}
-          </View>
+          {wordmark(150)}
         </View>
       )}
 
@@ -459,13 +443,14 @@ export default function AuthScreen() {
   );
 }
 
-/** barva nápisu na ikoně aplikace a na načítací obrazovce */
-const ICON_BLUE = '#0A3666';
+const WORDMARK = require('../../assets/images/wordmark.png');
+const WORDMARK_WHITE = require('../../assets/images/wordmark-white.png');
+/** poměr stran obrázku loga (šířka / výška) */
+const WORDMARK_RATIO = 2111 / 759;
 
 const styles = StyleSheet.create({
   heroArea: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: 12 },
-  shadow: { height: 8, borderRadius: 999, backgroundColor: 'rgba(11,27,51,0.08)', marginTop: -2 },
-  formHeader: { alignItems: 'center', paddingBottom: 8 },
+  formHeader: { alignItems: 'center', paddingBottom: 12 },
   footLink: { paddingVertical: 6, fontWeight: '600', fontSize: 12, flexShrink: 0 },
-  back: { position: 'absolute', left: 12, bottom: 24, padding: 4 },
+  back: { position: 'absolute', left: 12, bottom: 22, padding: 4 },
 });
