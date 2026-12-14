@@ -52,7 +52,7 @@ export default function ProfileEdit() {
   const [bwSheet, setBwSheet] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [newAvatar, setNewAvatar] = useState<{ uri: string; mime: string } | null>(null);
+  const [newAvatar, setNewAvatar] = useState<{ uri: string; mime: string; blob?: Blob } | null>(null);
   const [year, setYear] = useState(profile?.birthYear ?? 2000);
   const [initial] = useState(() => JSON.stringify({ p, snatch, cj }));
   const allowLeave = useUnsavedGuard(!busy && (!!newAvatar || JSON.stringify({ p, snatch, cj }) !== initial));
@@ -75,7 +75,7 @@ export default function ProfileEdit() {
     setErr(null);
     try {
       let avatarUrl = p.avatarUrl;
-      if (newAvatar) avatarUrl = await api.uploadAvatar(session.userId, newAvatar.uri, newAvatar.mime);
+      if (newAvatar) avatarUrl = await api.uploadAvatar(session.userId, newAvatar.uri, newAvatar.mime, newAvatar.blob);
       const s = parseNum(snatch);
       const c = parseNum(cj);
       await saveProfile({
@@ -95,7 +95,9 @@ export default function ProfileEdit() {
       allowLeave();
       close();
     } catch (e: any) {
-      setErr(e?.message ?? t('common.error'));
+      const msg: string = e?.message ?? '';
+      // Safari „Load failed“, Chrome „Failed to fetch“ = požadavek vůbec neodešel
+      setErr(/load failed|failed to fetch|network/i.test(msg) ? t('common.netError') : msg || t('common.error'));
     } finally {
       setBusy(false);
     }

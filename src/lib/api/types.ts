@@ -95,7 +95,7 @@ export interface Backend {
   // profily
   getProfile(id: string): Promise<Profile | null>;
   updateProfile(id: string, patch: Partial<Profile>): Promise<Profile>;
-  uploadAvatar(userId: string, uri: string, mimeType: string): Promise<string>;
+  uploadAvatar(userId: string, uri: string, mimeType: string, blob?: Blob): Promise<string>;
   searchProfiles(q: string, clubId?: number | null): Promise<Profile[]>;
   clubMemberCounts(): Promise<Record<number, number>>;
   userStats(userId: string): Promise<UserStats>;

@@ -53,6 +53,8 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // blob:/data: (vybraná fotka či video před nahráním) nechat prohlížeči – v Safari by jinak selhalo „Load failed“
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return;
   if (url.origin !== self.location.origin) return;
 
   // otevření stránky (i hluboký odkaz): síť, bez signálu poslední uložená verze aplikace

@@ -25,6 +25,7 @@ const cs = {
   'common.week': 'Týden',
   'common.weeks': 'týdnů',
   'common.offline': 'Jste offline – zobrazuji uložená data.',
+  'common.netError': 'Nepodařilo se spojit se serverem. Zkontroluj připojení a zkus to znovu.',
   'common.demo': 'Demo režim – data jsou uložena jen v tomto zařízení.',
 
   // taby
@@ -1125,6 +1126,7 @@ const en: Dict = {
   'common.week': 'Week',
   'common.weeks': 'weeks',
   'common.offline': 'You are offline – showing saved data.',
+  'common.netError': 'Could not reach the server. Check your connection and try again.',
   'common.demo': 'Demo mode – data is stored on this device only.',
   'tab.csv': 'Federation',
   'tab.training': 'Training',
@@ -2209,6 +2211,7 @@ const sk: Dict = {
   'common.week': 'Týždeň',
   'common.weeks': 'týždňov',
   'common.offline': 'Si offline – zobrazujem uložené dáta.',
+  'common.netError': 'Nepodarilo sa spojiť so serverom. Skontroluj pripojenie a skús to znova.',
   'common.demo': 'Demo režim – dáta sú uložené len v tomto zariadení.',
   'tab.csv': 'Zväz',
   'tab.training': 'Tréningy',

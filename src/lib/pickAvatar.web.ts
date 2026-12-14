@@ -1,4 +1,4 @@
-export type PickedImage = { uri: string; mime: string };
+export type PickedImage = { uri: string; mime: string; blob?: Blob };
 
 const SIZE = 512;
 
@@ -26,7 +26,7 @@ export function pickAvatar(): Promise<PickedImage | null> {
       if (!file) return finish(null);
       squareJpeg(file)
         .then(finish)
-        .catch(() => finish({ uri: URL.createObjectURL(file), mime: file.type || 'image/jpeg' }));
+        .catch(() => finish({ uri: URL.createObjectURL(file), mime: file.type || 'image/jpeg', blob: file }));
     });
     document.body.appendChild(input);
     input.click();
@@ -49,7 +49,7 @@ function squareJpeg(file: File): Promise<PickedImage> {
       ctx.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, out, out);
       URL.revokeObjectURL(src);
       canvas.toBlob(
-        (blob) => (blob ? resolve({ uri: URL.createObjectURL(blob), mime: 'image/jpeg' }) : reject(new Error('toBlob'))),
+        (blob) => (blob ? resolve({ uri: URL.createObjectURL(blob), mime: 'image/jpeg', blob }) : reject(new Error('toBlob'))),
         'image/jpeg',
         0.85,
       );

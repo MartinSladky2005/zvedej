@@ -338,8 +338,9 @@ export function createSupabaseBackend(): Backend {
       if (!p) throw new Error('profile not found');
       return p;
     },
-    async uploadAvatar(userId, uri, mimeType) {
-      const body = await readAsArrayBuffer(uri);
+    async uploadAvatar(userId, uri, mimeType, blob) {
+      // na webu posíláme rovnou data souboru – načítání z blob: adresy v Safari (PWA) selhávalo
+      const body = blob ?? (await readAsArrayBuffer(uri));
       const path = `${userId}/avatar-${Date.now()}.${extFromMime(mimeType, 'jpg')}`;
       const { error } = await sb.storage.from('avatars').upload(path, body, { contentType: mimeType });
       if (error) throw error;
