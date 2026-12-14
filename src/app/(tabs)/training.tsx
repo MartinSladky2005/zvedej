@@ -10,7 +10,6 @@ import { Header, Screen, Segmented, T } from '../../components/ui';
 import { TourTarget } from '../../components/tour/TourTarget';
 import { radius, rounded } from '../../lib/theme';
 import { useTabEnter } from '../../lib/tabReset';
-import { SocialButtons } from '../../components/SocialButtons';
 import { useAuth } from '../../providers/AuthProvider';
 import { useSettings } from '../../providers/SettingsProvider';
 
@@ -24,7 +23,7 @@ export default function TrainingScreen() {
   useTabEnter('training', () => setTab('today'));
   return (
     <Screen>
-      <Header title={t('tab.training')} right={<SocialButtons />} />
+      <Header title={t('tab.training')} />
       {/* Plány (a u trenéra Tým) jako samostatná tlačítka mezi nadpisem a přepínačem */}
       <TourTarget id="tr-plans" style={{ flexDirection: 'row', gap: 10, marginHorizontal: 16, marginTop: 10 }}>
         <BigLink

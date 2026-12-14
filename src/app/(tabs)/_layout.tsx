@@ -134,17 +134,20 @@ function FloatingTabBar({ state, emitter, navigateToTab }: Pick<BottomTabBarProp
   const video = state.routes[state.index]?.name === 'challenge';
   const n = state.routes.length;
   const [w, setW] = React.useState(0);
-  const itemW = w > 0 ? w / n : 0;
+  const itemW = w > 0 ? (w - 2 * INSET) / n : 0;
   const [left] = React.useState(() => new Animated.Value(0));
   const [right] = React.useState(() => new Animated.Value(0));
+  // jeden stálý uzel pro šířku – překreslení lišty během animace (např. nový počet zpráv) ji nepřeruší
+  const [blobW] = React.useState(() => Animated.subtract(right, left));
   const placed = React.useRef(false);
   const prev = React.useRef(state.index);
 
   React.useEffect(() => {
     if (!itemW) return;
-    // zvýraznění přesahuje šířku položky, aby pokrylo i delší popisek („Nastavení“); u okrajů lišty se zarazí
-    const L = Math.max(PAD, state.index * itemW - OVER);
-    const R = Math.min(w - PAD, (state.index + 1) * itemW + OVER);
+    // zvýraznění přesahuje šířku položky o stejný kus na obě strany (pokryje i „Nastavení“);
+    // lišta má po stranách odsazení, takže je stejně široké a souměrné i u krajních záložek
+    const L = INSET + state.index * itemW - OVER;
+    const R = INSET + (state.index + 1) * itemW + OVER;
     const forward = state.index >= prev.current;
     prev.current = state.index;
     if (!placed.current || reduce) {
@@ -157,7 +160,7 @@ function FloatingTabBar({ state, emitter, navigateToTab }: Pick<BottomTabBarProp
     const lead = (v: Animated.Value, to: number) => layoutSpring(v, to, 0.3, 0.92);
     const trail = (v: Animated.Value, to: number) => layoutSpring(v, to, 0.5, 0.9);
     Animated.parallel(forward ? [trail(left, L), lead(right, R)] : [lead(left, L), trail(right, R)]).start();
-  }, [state.index, itemW, w, reduce, left, right]);
+  }, [state.index, itemW, reduce, left, right]);
 
   const dark = video || colors.bg !== '#FFFFFF';
   const pillBg = video ? '#1C1C1E' : dark ? colors.surface : colors.bg;
@@ -190,7 +193,7 @@ function FloatingTabBar({ state, emitter, navigateToTab }: Pick<BottomTabBarProp
         {itemW > 0 && (
           <Animated.View
             pointerEvents="none"
-            style={[styles.blob, { backgroundColor: blob, left, width: Animated.subtract(right, left) }]}
+            style={[styles.blob, { backgroundColor: blob, left, width: blobW }]}
           />
         )}
         {state.routes.map((route, index) => {
@@ -251,6 +254,8 @@ function FloatingTabBar({ state, emitter, navigateToTab }: Pick<BottomTabBarProp
 /** mezera mezi okrajem pilulky a výběrem */
 const PAD = 4;
 const OVER = 6;
+/** vnitřní odsazení lišty po stranách – místo pro přesah zvýraznění u krajních záložek */
+const INSET = OVER + PAD;
 
 export default function TabsLayout() {
   // na počítači (široké okno v prohlížeči) je navigace vlevo, na telefonu dole
@@ -296,6 +301,7 @@ const styles = StyleSheet.create({
   pill: {
     flexDirection: 'row',
     height: 62,
+    paddingHorizontal: INSET,
     borderRadius: radius.pill,
     borderCurve: 'continuous',
     borderWidth: StyleSheet.hairlineWidth,
