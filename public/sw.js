@@ -93,3 +93,50 @@ self.addEventListener('fetch', (e) => {
     ),
   );
 });
+
+/* ------------------------------ Oznámení (Web Push) ------------------------------ */
+// Posílá je Edge Function web-push: { title, body, url, tag }. Na iPhonu jen u aplikace přidané na plochu.
+const BASE = new URL('./', self.location.href).pathname; // „/zvedej/“
+
+// jen vnitřní cesty aplikace (stejné pravidlo jako src/lib/safePath.ts)
+function safePath(url) {
+  return typeof url === 'string' && url.startsWith('/') && !url.startsWith('//') && !url.includes(':') && url.length <= 300
+    ? url
+    : '/';
+}
+
+self.addEventListener('push', (e) => {
+  let d = {};
+  try {
+    d = e.data ? e.data.json() : {};
+  } catch (err) {
+    d = { body: e.data ? e.data.text() : '' };
+  }
+  e.waitUntil(
+    self.registration.showNotification(d.title || 'Zvedej', {
+      body: d.body || '',
+      icon: BASE + 'logo192.png',
+      badge: BASE + 'logo192.png',
+      // stejný druh se nahradí (např. víc zpráv za sebou), ale upozorní znovu
+      tag: d.tag ? 'zvedej-' + d.tag + '-' + safePath(d.url) : undefined,
+      renotify: !!d.tag,
+      data: { url: safePath(d.url) },
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const path = safePath(e.notification.data && e.notification.data.url);
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      const open = list.find((c) => new URL(c.url).pathname.startsWith(BASE));
+      if (open) {
+        // aplikace běží: přepne obrazovku sama (bez znovunačtení)
+        open.postMessage({ type: 'open-url', url: path });
+        return open.focus();
+      }
+      return self.clients.openWindow(BASE.replace(/\/$/, '') + path);
+    }),
+  );
+});

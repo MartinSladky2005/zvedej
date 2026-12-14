@@ -157,9 +157,13 @@ export interface Backend {
   /** svěřenci a čekající pozvánky */
   coachTeam(): Promise<TeamMember[]>;
 
-  /* push notifikace (jen mobilní aplikace) */
+  /* push notifikace (mobilní aplikace přes Expo, web přes Web Push) */
   registerPushToken(token: string, platform: 'ios' | 'android', lang: string, prefs: { coach: boolean; messages: boolean }): Promise<void>;
   unregisterPushToken(token: string): Promise<void>;
+  /** odběr oznámení ve webové aplikaci (PushSubscription.toJSON()) */
+  registerWebPush(sub: unknown, lang: string, prefs: { coach: boolean; messages: boolean }): Promise<void>;
+  /** veřejný klíč serveru pro odběr Web Push (null = oznámení na webu nejsou nastavená) */
+  webPushPublicKey(): Promise<string | null>;
   inviteAthlete(athleteId: string): Promise<void>;
   /** zruší spojení (trenér i svěřenec) */
   removeCoachLink(coachId: string, athleteId: string): Promise<void>;

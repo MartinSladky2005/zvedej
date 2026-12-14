@@ -751,6 +751,20 @@ export function createSupabaseBackend(): Backend {
       const { error } = await sb.rpc('unregister_push_token', { p_token: token });
       if (error) throw error;
     },
+    async webPushPublicKey() {
+      const { data, error } = await sb.rpc('web_push_public_key');
+      if (error) throw error;
+      return typeof data === 'string' && data ? data : null;
+    },
+    async registerWebPush(sub, lang, prefs) {
+      const { error } = await sb.rpc('register_web_push', {
+        p_sub: sub,
+        p_lang: lang,
+        p_coach: prefs.coach,
+        p_messages: prefs.messages,
+      });
+      if (error) throw error;
+    },
     async inviteAthlete(athleteId) {
       const me = await myId();
       if (!me) throw new Error('not signed in');

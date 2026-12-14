@@ -1002,6 +1002,10 @@ export function createDemoBackend(): Backend {
       // demo běží jen v zařízení – vzdálená oznámení nejsou
     },
     async unregisterPushToken() {},
+    async registerWebPush() {},
+    async webPushPublicKey() {
+      return null;
+    },
     async inviteAthlete(athleteId) {
       const me = (await session())?.userId;
       if (!me) throw new Error('not signed in');

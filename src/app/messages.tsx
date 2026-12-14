@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
+import { PushPrompt } from '../components/PushPrompt';
 import { Avatar, Empty, Header, IconButton, Loading, Row, Screen, Segmented, T } from '../components/ui';
 import { api } from '../lib/api';
 import { useSession } from '../hooks/useSession';
@@ -14,7 +15,10 @@ export default function MessagesScreen() {
   const [list, setList] = useState<Conversation[] | null>(null);
 
   const load = useCallback(() => {
-    api.listConversations().then(setList).catch(() => setList([]));
+    api
+      .listConversations()
+      .then(setList)
+      .catch(() => setList([]));
   }, []);
   useFocusEffect(load);
   useEffect(() => {
@@ -30,7 +34,10 @@ export default function MessagesScreen() {
   const time = (iso: string) => {
     const d = new Date(iso);
     const sameDay = d.toDateString() === new Date().toDateString();
-    return new Intl.DateTimeFormat(locale, sameDay ? { hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'numeric' }).format(d);
+    return new Intl.DateTimeFormat(
+      locale,
+      sameDay ? { hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'numeric' },
+    ).format(d);
   };
 
   return (
@@ -50,6 +57,7 @@ export default function MessagesScreen() {
           ]}
         />
       </View>
+      <PushPrompt />
       {list === null ? (
         <Loading />
       ) : (
@@ -79,7 +87,17 @@ export default function MessagesScreen() {
                   </T>
                 </View>
                 {item.unread > 0 && (
-                  <View style={{ minWidth: 22, height: 22, borderRadius: 11, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}>
+                  <View
+                    style={{
+                      minWidth: 22,
+                      height: 22,
+                      borderRadius: 11,
+                      backgroundColor: colors.accent,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      paddingHorizontal: 6,
+                    }}
+                  >
                     <T v="caption" color="#FFF" style={{ fontWeight: '800' }}>
                       {item.unread}
                     </T>

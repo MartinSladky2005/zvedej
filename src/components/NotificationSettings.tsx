@@ -1,6 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { AppState, Linking, View } from 'react-native';
-import { hasNotificationPermission, pushSupported, requestNotificationPermission } from '../lib/push';
+import { AppState, Linking, Platform, View } from 'react-native';
+import {
+  hasNotificationPermission,
+  needsHomeScreen,
+  pushSupported,
+  remindersSupported,
+  requestNotificationPermission,
+} from '../lib/push';
 import { useAuth } from '../providers/AuthProvider';
 import { useSettings } from '../providers/SettingsProvider';
 import { Banner, Button, ListGroup, ListItem, Row, Sheet } from './ui';
@@ -27,15 +33,19 @@ export function NotificationSettings() {
     return () => sub.remove();
   }, []);
 
-  if (!pushSupported) {
+  // web: iPhone v Safari musí mít aplikaci na ploše, jinak prohlížeč oznámení neumí
+  if (!pushSupported || needsHomeScreen()) {
     return (
       <ListGroup title={t('push.section')}>
         <View style={{ padding: 12 }}>
-          <Banner text={t('push.webOnly')} />
+          <Banner text={needsHomeScreen() ? t('push.homeScreen') : t('push.webOnly')} />
         </View>
       </ListGroup>
     );
   }
+  const web = Platform.OS === 'web';
+  // na webu po zamítnutí nejde znovu zeptat – povolit jde jen v nastavení prohlížeče/telefonu
+  const denied = web && typeof Notification !== 'undefined' && Notification.permission === 'denied';
 
   /** zapnutí přepínače se zeptá na povolení oznámení */
   const enable = async (patch: Parameters<typeof update>[0], on: boolean) => {
@@ -53,22 +63,24 @@ export function NotificationSettings() {
         <ListItem
           icon="notifications-off-outline"
           title={t('push.allow')}
-          subtitle={t('push.allowHint')}
+          subtitle={denied ? t('push.deniedWeb') : web ? t('push.allowWebHint') : t('push.allowHint')}
           onPress={async () => {
             const ok = await requestNotificationPermission(names);
             setAllowed(ok);
-            if (!ok) Linking.openSettings();
+            if (!ok && !web) Linking.openSettings();
           }}
         />
       )}
-      <ListItem
-        icon="alarm-outline"
-        title={t('push.training')}
-        subtitle={t('push.trainingHint')}
-        toggle={settings.notifyTraining}
-        onToggle={(notifyTraining) => enable({ notifyTraining }, notifyTraining)}
-      />
-      {settings.notifyTraining && (
+      {remindersSupported && (
+        <ListItem
+          icon="alarm-outline"
+          title={t('push.training')}
+          subtitle={t('push.trainingHint')}
+          toggle={settings.notifyTraining}
+          onToggle={(notifyTraining) => enable({ notifyTraining }, notifyTraining)}
+        />
+      )}
+      {remindersSupported && settings.notifyTraining && (
         <ListItem icon="time-outline" title={t('push.time')} value={settings.notifyTime} onPress={() => setTimeSheet(true)} />
       )}
       {!guest && (
@@ -84,17 +96,20 @@ export function NotificationSettings() {
         <ListItem
           icon="chatbubble-outline"
           title={t('push.messages')}
+          subtitle={t('push.messagesHint')}
           toggle={settings.notifyMessages}
           onToggle={(notifyMessages) => enable({ notifyMessages }, notifyMessages)}
         />
       )}
-      <ListItem
-        icon="trophy-outline"
-        title={t('push.compToggle')}
-        subtitle={profile?.clubId ? t('push.compHint') : t('push.compNoClub')}
-        toggle={settings.notifyComp}
-        onToggle={(notifyComp) => enable({ notifyComp }, notifyComp)}
-      />
+      {remindersSupported && (
+        <ListItem
+          icon="trophy-outline"
+          title={t('push.compToggle')}
+          subtitle={profile?.clubId ? t('push.compHint') : t('push.compNoClub')}
+          toggle={settings.notifyComp}
+          onToggle={(notifyComp) => enable({ notifyComp }, notifyComp)}
+        />
+      )}
 
       <Sheet visible={timeSheet} onClose={() => setTimeSheet(false)} title={t('push.time')}>
         <View style={{ alignItems: 'center', gap: 12, paddingHorizontal: 16 }}>
@@ -115,4 +130,3 @@ export function NotificationSettings() {
     </ListGroup>
   );
 }
-

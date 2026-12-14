@@ -3,3 +3,7 @@ project_id = "zvedej"
 
 [functions.csv-feed]
 verify_jwt = false
+
+# volá ji databáze (pg_net) bez přihlášení uživatele; obsah bere jen z fronty
+[functions.web-push]
+verify_jwt = false

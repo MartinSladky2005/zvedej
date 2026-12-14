@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
+import { PushPrompt } from '../components/PushPrompt';
 import { ClubBadge } from '../components/ClubBadge';
 import { Avatar, Button, Empty, Header, IconButton, Loading, Row, Screen, Segmented, T } from '../components/ui';
 import { api } from '../lib/api';
@@ -31,7 +32,10 @@ export default function FriendsScreen() {
     const club = getClub(p.clubId);
     return (
       <Row style={{ paddingVertical: 8 }} gap={12}>
-        <Pressable onPress={() => router.push(`/user/${p.id}`)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Pressable
+          onPress={() => router.push(`/user/${p.id}`)}
+          style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}
+        >
           <Avatar uri={p.avatarUrl} name={`${p.firstName} ${p.lastName}`} size={48} />
           <View style={{ flex: 1 }}>
             <T style={{ fontSize: 16, fontWeight: '700' }} numberOfLines={1}>
@@ -79,6 +83,7 @@ export default function FriendsScreen() {
           ]}
         />
       </View>
+      <PushPrompt />
       {!data ? (
         <Loading />
       ) : tab === 'friends' ? (
@@ -91,13 +96,24 @@ export default function FriendsScreen() {
             person(
               item,
               <Row gap={2}>
-                <IconButton name="chatbubble-ellipses-outline" onPress={() => router.push(`/chat/${item.id}`)} label={t('soc.message')} />
+                <IconButton
+                  name="chatbubble-ellipses-outline"
+                  onPress={() => router.push(`/chat/${item.id}`)}
+                  label={t('soc.message')}
+                />
                 <IconButton
                   name="person-remove-outline"
                   color={colors.textMuted}
                   label={t('soc.removeFriend')}
                   onPress={async () => {
-                    if (!(await confirm(t('soc.removeFriendQ'), { ok: t('soc.removeFriend'), cancel: t('common.cancel'), destructive: true }))) return;
+                    if (
+                      !(await confirm(t('soc.removeFriendQ'), {
+                        ok: t('soc.removeFriend'),
+                        cancel: t('common.cancel'),
+                        destructive: true,
+                      }))
+                    )
+                      return;
                     await api.removeFriend(item.id).catch(() => {});
                     load();
                   }}

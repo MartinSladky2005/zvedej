@@ -30,6 +30,8 @@ export interface Settings {
   notifyMessages: boolean;
   /** závody pořádané mým klubem */
   notifyComp: boolean;
+  /** web: výzva k zapnutí upozornění u zpráv byla zavřená */
+  pushPromptDismissed: boolean;
 }
 
 const KEY = 'zvedej:settings:v1';
@@ -55,6 +57,7 @@ const DEFAULTS: Settings = {
   notifyCoach: true,
   notifyMessages: true,
   notifyComp: true,
+  pushPromptDismissed: false,
 };
 
 interface Ctx {

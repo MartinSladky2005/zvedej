@@ -11,6 +11,12 @@ import { isSafeAppPath } from './safePath';
  * Na webu se nepoužívají (soubor push.web.ts).
  */
 export const pushSupported = true;
+/** místní (naplánované) připomínky – jen mobilní aplikace */
+export const remindersSupported = true;
+/** jen na webu: iPhone v Safari musí mít aplikaci na ploše */
+export function needsHomeScreen() {
+  return false;
+}
 
 const REST_CATEGORY = 'REST';
 const PREFIX = 'zv-rem-';

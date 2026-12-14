@@ -1,5 +1,5 @@
 /** Obrazovky, které smí otevřít klepnutí na upozornění (cokoli jiného se ignoruje). */
-const ALLOWED = ['/training', '/plans', '/log/', '/team', '/chat/'];
+const ALLOWED = ['/training', '/plans', '/log/', '/team', '/chat/', '/friends', '/user/', '/messages'];
 
 /** Je to vnitřní cesta aplikace? Žádné cizí adresy, schémata (javascript:, https:) ani „//host“. */
 export function isSafeAppPath(url: unknown): url is string {

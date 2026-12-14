@@ -5,7 +5,7 @@ import { exerciseName } from '../data/exercises';
 import { fetchFeedCached } from '../lib/api/feeds';
 import { clubName } from '../lib/clubs';
 import type { TKey } from '../lib/i18n';
-import { onNotificationOpen, pushSupported, registerDevice, syncReminders, type Reminder } from '../lib/push';
+import { onNotificationOpen, pushSupported, registerDevice, remindersSupported, syncReminders, type Reminder } from '../lib/push';
 import { competitionReminders, trainingReminders } from '../lib/reminders';
 import { todayISO } from '../lib/date';
 import type { FeedItem } from '../lib/types';
@@ -14,7 +14,7 @@ import { useSettings } from '../providers/SettingsProvider';
 import { useTraining } from '../providers/TrainingProvider';
 
 /**
- * Oznámení na pozadí (jen mobilní aplikace):
+ * Oznámení na pozadí (mobilní aplikace; web jen vzdálená oznámení, bez místních připomínek):
  *  - zaregistruje zařízení pro vzdálená oznámení (plán a komentáře od trenéra, zprávy),
  *  - naplánuje připomínky tréninku a závodů klubu (přepočítají se při každé změně tréninků),
  *  - po klepnutí na oznámení otevře příslušnou obrazovku.
@@ -53,7 +53,7 @@ export function PushBridge() {
   // kalendář závodů pro připomínky klubu
   const club = profile?.clubId ? clubName(profile.clubId) : null;
   useEffect(() => {
-    if (!pushSupported || !settings.notifyComp || !club) return;
+    if (!remindersSupported || !settings.notifyComp || !club) return;
     let alive = true;
     fetchFeedCached('calendar')
       .then((r) => alive && setFeed(r.items))
@@ -65,7 +65,7 @@ export function PushBridge() {
 
   // místní připomínky
   const reminders = useMemo<Reminder[]>(() => {
-    if (!pushSupported || !session) return [];
+    if (!remindersSupported || !session) return [];
     const list: Reminder[] = [];
     if (settings.notifyTraining) {
       list.push(
@@ -85,7 +85,7 @@ export function PushBridge() {
 
   const key = reminders.map((r) => `${r.id}@${r.at.getTime()}:${r.title}:${r.body}`).join('|');
   useEffect(() => {
-    if (!pushSupported) return;
+    if (!remindersSupported) return;
     const id = setTimeout(() => syncReminders(reminders, names), 1500);
     return () => clearTimeout(id);
     // stačí přeplánovat při změně obsahu připomínek
