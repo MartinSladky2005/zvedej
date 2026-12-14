@@ -2,10 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Jost_800ExtraBold } from '@expo-google-fonts/jost/800ExtraBold';
-import { useFonts } from 'expo-font';
 import { welcomeKey } from '../components/WelcomeGate';
 import { createPlanFromTemplate } from '../components/training/planActions';
 import { Button, Field, Row, T } from '../components/ui';
@@ -26,6 +24,8 @@ const INK = '#0A3666';
 const MUTED = '#52627A';
 const SOFT = '#F2F5FA';
 const LINE = '#DDE3EC';
+const WORDMARK = require('../../assets/images/wordmark.png');
+const WORDMARK_RATIO = 2111 / 759;
 
 type Step = 'hello' | 'exp' | 'week' | 'goal' | 'coach' | 'maxes' | 'plan' | 'done';
 const ORDER: Step[] = ['hello', 'exp', 'week', 'goal', 'coach', 'maxes', 'plan', 'done'];
@@ -46,7 +46,6 @@ export default function Welcome() {
   const [coach, setCoach] = useState<boolean | null>(null);
   const [maxes, setMaxes] = useState<Record<string, string>>({});
   const [noMaxes, setNoMaxes] = useState(false);
-  const [fontReady] = useFonts({ Jost_800ExtraBold });
 
   const idx = ORDER.indexOf(step);
   const next = () => setStep(ORDER[idx + 1]);
@@ -111,19 +110,12 @@ export default function Welcome() {
           <ScrollView contentContainerStyle={{ padding: 20, gap: 12, flexGrow: 1 }} keyboardShouldPersistTaps="handled">
             {step === 'hello' && (
               <View style={{ flex: 1, justifyContent: 'center', gap: 16, paddingBottom: 12 }}>
-                <T
-                  color={INK}
-                  style={{
-                    fontFamily: fontReady ? 'Jost_800ExtraBold' : FONTS.black,
-                    fontSize: 64,
-                    lineHeight: 72,
-                    letterSpacing: -1.3,
-                    textAlign: 'center',
-                    opacity: fontReady ? 1 : 0,
-                  }}
-                >
-                  Zvedej
-                </T>
+                {/* stejné logo jako na přihlášení: Zvedej v jednom řádku s červeným kotoučem */}
+                <Image
+                  source={WORDMARK}
+                  accessibilityLabel="Zvedej"
+                  style={{ width: 240, height: 240 / WORDMARK_RATIO, alignSelf: 'center', marginBottom: 4 }}
+                />
                 <T color={INK} style={{ fontSize: 30, lineHeight: 36, fontFamily: FONTS.black, textAlign: 'center' }}>
                   {t('wel.hello')}
                 </T>
