@@ -14,6 +14,8 @@ import type { TKey } from '../../lib/i18n';
 import { emitTabEnter } from '../../lib/tabReset';
 import { SIDEBAR_WIDTH, useIsDesktop } from '../../lib/layout';
 import { radius, rounded } from '../../lib/theme';
+import { CountBadge } from '../../components/SocialButtons';
+import { useInbox } from '../../providers/InboxProvider';
 
 const ICONS: Record<string, { on: IconName; off: IconName; label: TKey }> = {
   training: { on: 'barbell', off: 'barbell-outline', label: 'tab.training' },
@@ -126,6 +128,8 @@ function FloatingTabBar({ state, emitter, navigateToTab }: Pick<BottomTabBarProp
   const bottomInset = useBottomInset();
   const { colors, t, tap } = useSettings();
   const { profile } = useAuth();
+  const inbox = useInbox();
+  const inboxCount = inbox.unread + inbox.requests;
   const reduce = useReducedMotion();
   const video = state.routes[state.index]?.name === 'challenge';
   const n = state.routes.length;
@@ -213,6 +217,7 @@ function FloatingTabBar({ state, emitter, navigateToTab }: Pick<BottomTabBarProp
             icon = (
               <View style={[styles.avatarWrap, { borderColor: focused ? on : 'transparent' }]}>
                 <Avatar uri={profile?.avatarUrl} name={`${profile?.firstName ?? ''} ${profile?.lastName ?? ''}`} size={20} />
+                <CountBadge n={inboxCount} top={-6} right={-10} />
               </View>
             );
           } else {

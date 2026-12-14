@@ -333,6 +333,14 @@ export interface Conversation {
   isRequest: boolean;
 }
 
+/** Přehled pro odznáčky a upozornění v aplikaci (nepřečtené zprávy, žádosti o přátelství). */
+export interface InboxSummary {
+  unread: number;
+  requests: number;
+  lastMessage: { id: string; fromId: string; fromName: string; body: string } | null;
+  lastRequest: { fromId: string; fromName: string; at: string } | null;
+}
+
 /* ------------------------------ Trenér ------------------------------ */
 
 export type CoachLinkStatus = 'pending' | 'accepted';

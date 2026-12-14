@@ -13,6 +13,7 @@ import { TrainingHero } from '../../components/home/TrainingHero';
 import { CompetitionsSection, FoldersSection } from '../../components/home/HomeSections';
 import { ClubBadge } from '../../components/ClubBadge';
 import { LionLogo } from '../../components/Logo';
+import { SocialButtons } from '../../components/SocialButtons';
 import { Avatar, IconButton, ListItem, Loading, Row, Screen, SearchBar, Segmented, T } from '../../components/ui';
 import { useDebounced } from '../../hooks/useDebounced';
 import { api } from '../../lib/api';
@@ -55,7 +56,7 @@ export default function CsvScreen() {
         <View style={{ flex: 1 }}>
           <SearchBar value={q} onChangeText={setQ} placeholder={t('csv.searchPlaceholder')} onFocus={() => setSearching(true)} />
         </View>
-        {searching && <IconButton name="close" label={t('common.close')} onPress={closeSearch} />}
+        {searching ? <IconButton name="close" label={t('common.close')} onPress={closeSearch} /> : <SocialButtons />}
       </Row>
 
       {searching ? (

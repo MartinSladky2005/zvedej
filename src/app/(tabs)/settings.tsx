@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 import { Platform, View } from 'react-native';
 import { AppIcon } from '../../components/Logo';
 import { NotificationSettings } from '../../components/NotificationSettings';
+import { SocialButtons } from '../../components/SocialButtons';
 import { Banner, Button, Header, ListGroup, ListItem, Row, Screen, Segmented, Sheet, T } from '../../components/ui';
 import { TourTarget } from '../../components/tour/TourTarget';
 import { range, Wheel } from '../../components/WheelPicker';
@@ -56,7 +57,7 @@ export default function SettingsScreen() {
 
   return (
     <Screen>
-      <Header title={t('tab.settings')} />
+      <Header title={t('tab.settings')} right={<SocialButtons />} />
       <View style={{ flex: 1 }}>
         <Screen scroll edges={[]}>
           {session?.isAnonymous && (

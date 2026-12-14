@@ -21,6 +21,7 @@ import type {
   MonthlyWinner,
   Profile,
   TrainingData,
+  InboxSummary,
 } from '../types';
 import type { Backend, Session } from './types';
 import { fetchFeedCached } from './feeds';
@@ -857,6 +858,25 @@ export function createDemoBackend(): Backend {
       const me = (await session())?.userId;
       if (!me) return 0;
       return (await messageRows(me)).filter((m) => m.recipientId === me && !m.readAt).length;
+    },
+    async inbox(): Promise<InboxSummary> {
+      const me = (await session())?.userId;
+      if (!me) return { unread: 0, requests: 0, lastMessage: null, lastRequest: null };
+      const [msgs, fr, us] = await Promise.all([messageRows(me), friendRows(me), users()]);
+      const unread = msgs.filter((m) => m.recipientId === me && !m.readAt).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      const incoming = fr.filter((f) => f.status === 'incoming');
+      const name = (id: string) => {
+        const u = us.find((x) => x.id === id);
+        return u ? `${u.firstName} ${u.lastName}`.trim() : '';
+      };
+      const m = unread[0];
+      const r = incoming[incoming.length - 1];
+      return {
+        unread: unread.length,
+        requests: incoming.length,
+        lastMessage: m ? { id: m.id, fromId: m.senderId, fromName: name(m.senderId), body: m.body } : null,
+        lastRequest: r ? { fromId: r.other, fromName: name(r.other), at: '' } : null,
+      };
     },
 
     async blockUser(userId) {

@@ -20,6 +20,8 @@ import { TourOverlay } from '../components/tour/TourOverlay';
 import { WelcomeGate } from '../components/WelcomeGate';
 import { HomeWidgetBridge } from '../components/HomeWidgetBridge';
 import { AuthProvider, useAuth } from '../providers/AuthProvider';
+import { InboxProvider } from '../providers/InboxProvider';
+import { InboxToast } from '../components/InboxToast';
 import { SettingsProvider, useSettings } from '../providers/SettingsProvider';
 import { TrainingProvider } from '../providers/TrainingProvider';
 
@@ -72,7 +74,7 @@ function App() {
   const signedIn = !!auth.session;
 
   return (
-    <>
+    <InboxProvider>
       <StatusBar style={!splashDone || isDark ? 'light' : 'dark'} />
       {allReady && (
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
@@ -135,7 +137,8 @@ function App() {
       <PushBridge />
       {allReady && splashDone && <TourOverlay />}
       {allReady && splashDone && <WelcomeGate />}
+      {allReady && splashDone && signedIn && <InboxToast />}
       {!splashDone && <AnimatedSplash ready={allReady} onDone={done} />}
-    </>
+    </InboxProvider>
   );
 }

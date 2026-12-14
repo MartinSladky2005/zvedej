@@ -14,6 +14,7 @@ import type {
   Conversation,
   FeedItem,
   FriendsOverview,
+  InboxSummary,
   FriendStatus,
   Message,
   ModerationAction,
@@ -126,6 +127,7 @@ export interface Backend {
   sendMessage(userId: string, body: string): Promise<Message>;
   markRead(userId: string): Promise<void>;
   unreadCount(): Promise<number>;
+  inbox(): Promise<InboxSummary>;
 
   // bezpečnost a moderace
   blockUser(userId: string): Promise<void>;

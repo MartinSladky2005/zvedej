@@ -22,6 +22,7 @@ import type {
   MonthlyWinner,
   Profile,
   TrainingData,
+  InboxSummary,
 } from '../types';
 import type { Backend, Session, UploadVideoInput, VideoSort } from './types';
 import { fetchFeedCached } from './feeds';
@@ -621,6 +622,45 @@ export function createSupabaseBackend(): Backend {
         .eq('recipient_id', me)
         .is('read_at', null);
       return count ?? 0;
+    },
+    async inbox(): Promise<InboxSummary> {
+      const empty: InboxSummary = { unread: 0, requests: 0, lastMessage: null, lastRequest: null };
+      const me = await myId();
+      if (!me) return empty;
+      const [msgs, reqs] = await Promise.all([
+        sb
+          .from('messages')
+          .select('id, sender_id, body, created_at', { count: 'exact' })
+          .eq('recipient_id', me)
+          .is('read_at', null)
+          .order('created_at', { ascending: false })
+          .limit(1),
+        sb
+          .from('friendships')
+          .select('requester_id, created_at', { count: 'exact' })
+          .eq('addressee_id', me)
+          .eq('status', 'pending')
+          .order('created_at', { ascending: false })
+          .limit(1),
+      ]);
+      if (msgs.error) throw msgs.error;
+      if (reqs.error) throw reqs.error;
+      const m = (msgs.data ?? [])[0] as Row | undefined;
+      const r = (reqs.data ?? [])[0] as Row | undefined;
+      const ids = [m?.sender_id, r?.requester_id].filter(Boolean) as string[];
+      const { data: ps } = ids.length
+        ? await sb.from('profiles').select('id, first_name, last_name').in('id', ids)
+        : { data: [] as Row[] };
+      const name = (id: string) => {
+        const p = (ps ?? []).find((x: Row) => x.id === id);
+        return p ? `${p.first_name ?? ''} ${p.last_name ?? ''}`.trim() : '';
+      };
+      return {
+        unread: msgs.count ?? 0,
+        requests: reqs.count ?? 0,
+        lastMessage: m ? { id: m.id, fromId: m.sender_id, fromName: name(m.sender_id), body: m.body } : null,
+        lastRequest: r ? { fromId: r.requester_id, fromName: name(r.requester_id), at: r.created_at } : null,
+      };
     },
 
     async blockUser(userId) {
