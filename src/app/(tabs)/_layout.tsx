@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
 import React from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { springConfig, useReducedMotion } from '../../lib/motion';
 import { useBottomInset } from '../../lib/insets';
 import { LionLogo } from '../../components/Logo';
@@ -119,8 +119,11 @@ function InstaTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
 const layoutSpring = (v: Animated.Value, to: number, response: number, damping: number) =>
   Animated.spring(v, { toValue: to, ...springConfig(response, damping), useNativeDriver: false });
 
+/** Záložka uprostřed lišty jako velké červené tlačítko (hlavní akce aplikace). */
+const CENTER = 'training';
+
 /**
- * Plovoucí spodní lišta (telefon): ikony s popisky v zaoblené „pilulce“.
+ * Plovoucí spodní lišta (telefon): Svaz, Videa, velké tlačítko Tréninky, Nastavení, Profil.
  * Výběr se při přepnutí přelije jako kapka – přední okraj vyrazí rychleji než zadní,
  * takže se cestou natáhne a v cíli zase stáhne.
  */
@@ -131,49 +134,30 @@ function FloatingTabBar({ state, emitter, navigateToTab }: Pick<BottomTabBarProp
   const inbox = useInbox();
   const inboxCount = inbox.unread + inbox.requests;
   const reduce = useReducedMotion();
-  const video = state.routes[state.index]?.name === 'challenge';
+  const current = state.routes[state.index]?.name;
+  const video = current === 'challenge';
   const n = state.routes.length;
   const [w, setW] = React.useState(0);
   const itemW = w > 0 ? (w - 2 * INSET) / n : 0;
-  const [left] = React.useState(() => new Animated.Value(0));
-  const [right] = React.useState(() => new Animated.Value(0));
-  // jeden stálý uzel pro šířku – překreslení lišty během animace (např. nový počet zpráv) ji nepřeruší
-  const [blobW] = React.useState(() => Animated.subtract(right, left));
-  const placed = React.useRef(false);
-  const prev = React.useRef(state.index);
-
-  React.useEffect(() => {
-    if (!itemW) return;
-    // zvýraznění přesahuje šířku položky o stejný kus na obě strany (pokryje i „Nastavení“);
-    // lišta má po stranách odsazení, takže je stejně široké a souměrné i u krajních záložek
-    const L = INSET + state.index * itemW - OVER;
-    const R = INSET + (state.index + 1) * itemW + OVER;
-    const forward = state.index >= prev.current;
-    prev.current = state.index;
-    if (!placed.current || reduce) {
-      left.setValue(L);
-      right.setValue(R);
-      placed.current = true;
-      return;
-    }
-    // vede okraj ve směru pohybu, druhý dobíhá s mírným zpožděním
-    const lead = (v: Animated.Value, to: number) => layoutSpring(v, to, 0.3, 0.92);
-    const trail = (v: Animated.Value, to: number) => layoutSpring(v, to, 0.5, 0.9);
-    Animated.parallel(forward ? [trail(left, L), lead(right, R)] : [lead(left, L), trail(right, R)]).start();
-  }, [state.index, itemW, reduce, left, right]);
+  const centerFocused = current === CENTER;
 
   const dark = video || colors.bg !== '#FFFFFF';
+  const outerBg = video ? '#000000' : colors.bg;
   const pillBg = video ? '#1C1C1E' : dark ? colors.surface : colors.bg;
   const blob = video ? 'rgba(255,255,255,0.16)' : colors.primarySoft;
   const on = video ? '#FFFFFF' : colors.primaryText;
   const off = video ? 'rgba(255,255,255,0.62)' : colors.textMuted;
 
+  // kapka: okraje zvlášť, přesah o stejný kus na obě strany (pokryje i „Nastavení“)
+  const L = INSET + state.index * itemW - OVER;
+  const R = INSET + (state.index + 1) * itemW + OVER;
+
   return (
     <View
       style={{
-        backgroundColor: video ? '#000000' : colors.bg,
+        backgroundColor: outerBg,
         paddingHorizontal: 14,
-        paddingTop: 6,
+        paddingTop: 22,
         // lišta se nesmí dotýkat spodního okraje displeje: nad domovskou čárou malá mezera,
         // na iPhonech s tlačítkem (bez spodního odsazení) větší
         paddingBottom: bottomInset > 0 ? bottomInset + 8 : 26,
@@ -191,9 +175,13 @@ function FloatingTabBar({ state, emitter, navigateToTab }: Pick<BottomTabBarProp
         ]}
       >
         {itemW > 0 && (
-          <Animated.View
-            pointerEvents="none"
-            style={[styles.blob, { backgroundColor: blob, left, width: blobW }]}
+          <Blob
+            left={L}
+            right={w - R}
+            index={state.index}
+            hidden={centerFocused}
+            color={blob}
+            reduce={reduce}
           />
         )}
         {state.routes.map((route, index) => {
@@ -206,6 +194,33 @@ function FloatingTabBar({ state, emitter, navigateToTab }: Pick<BottomTabBarProp
             emitTabEnter(route.name);
             if (!focused) navigateToTab(route.key);
           };
+          if (route.name === CENTER) {
+            const label = t('tab.training');
+            return (
+              <View key={route.key} style={styles.pillItem}>
+                <Pressable
+                  accessibilityRole="tab"
+                  accessibilityLabel={label}
+                  accessibilityState={{ selected: focused }}
+                  onPress={onPress}
+                  style={({ pressed }) => [
+                    styles.fab,
+                    {
+                      borderColor: outerBg,
+                      boxShadow: focused
+                        ? `0 0 0 3px ${colors.accent}33, 0 10px 22px rgba(215,20,26,0.40)`
+                        : '0 8px 18px rgba(215,20,26,0.32)',
+                      transform: [{ scale: pressed ? 0.94 : focused ? 1.04 : 1 }],
+                    },
+                  ]}
+                >
+                  <TourTarget id={`tab-${route.name}`} style={{ alignItems: 'center', justifyContent: 'center' }}>
+                    <Ionicons name="barbell" size={28} color="#FFFFFF" />
+                  </TourTarget>
+                </Pressable>
+              </View>
+            );
+          }
           let icon: React.ReactNode;
           let label: string;
           if (route.name === 'index') {
@@ -251,6 +266,95 @@ function FloatingTabBar({ state, emitter, navigateToTab }: Pick<BottomTabBarProp
   );
 }
 
+/** časy okrajů kapky: přední vyrazí rychle, zadní dobíhá */
+const LEAD_MS = 300;
+const TRAIL_MS = 520;
+const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
+
+/**
+ * Výběr pod aktivní záložkou. Na webu (i aplikace na ploše iPhonu) animuje přímo prohlížeč
+ * přes CSS přechody – běží plynule i když je JavaScript zrovna zaneprázdněný.
+ * V nativní aplikaci pružina z Animated.
+ */
+function Blob({
+  left,
+  right,
+  index,
+  hidden,
+  color,
+  reduce,
+}: {
+  left: number;
+  right: number;
+  index: number;
+  hidden: boolean;
+  color: string;
+  reduce: boolean;
+}) {
+  // směr pohybu podle předchozí záložky (předchozí hodnota uložená ve stavu, ne v ref)
+  const [hist, setHist] = React.useState({ cur: index, prev: index });
+  if (hist.cur !== index) setHist({ cur: index, prev: hist.cur });
+  const forward = index >= (hist.cur !== index ? hist.cur : hist.prev);
+
+  if (Platform.OS === 'web') {
+    const leftMs = reduce ? 0 : forward ? TRAIL_MS : LEAD_MS;
+    const rightMs = reduce ? 0 : forward ? LEAD_MS : TRAIL_MS;
+    return (
+      <View
+        pointerEvents="none"
+        style={[
+          styles.blob,
+          {
+            backgroundColor: color,
+            left,
+            right,
+            opacity: hidden ? 0 : 1,
+            // RN Web předá vlastnosti přechodu do CSS
+            transitionProperty: 'left, right, opacity',
+            transitionDuration: `${leftMs}ms, ${rightMs}ms, 200ms`,
+            transitionTimingFunction: `${EASE}, ${EASE}, ease`,
+          } as object,
+        ]}
+      />
+    );
+  }
+  return <NativeBlob left={left} right={right} forward={forward} hidden={hidden} color={color} reduce={reduce} />;
+}
+
+function NativeBlob({
+  left: L,
+  right: R,
+  forward,
+  hidden,
+  color,
+  reduce,
+}: {
+  left: number;
+  right: number;
+  forward: boolean;
+  hidden: boolean;
+  color: string;
+  reduce: boolean;
+}) {
+  const [left] = React.useState(() => new Animated.Value(L));
+  const [right] = React.useState(() => new Animated.Value(R));
+  const [opacity] = React.useState(() => new Animated.Value(hidden ? 0 : 1));
+  React.useEffect(() => {
+    if (reduce) {
+      left.setValue(L);
+      right.setValue(R);
+      return;
+    }
+    const lead = (v: Animated.Value, to: number) => layoutSpring(v, to, 0.3, 0.92);
+    const trail = (v: Animated.Value, to: number) => layoutSpring(v, to, 0.5, 0.9);
+    Animated.parallel(forward ? [trail(left, L), lead(right, R)] : [lead(left, L), trail(right, R)]).start();
+  }, [L, R, forward, reduce, left, right]);
+  React.useEffect(() => {
+    Animated.timing(opacity, { toValue: hidden ? 0 : 1, duration: reduce ? 0 : 200, useNativeDriver: false }).start();
+  }, [hidden, reduce, opacity]);
+  return <Animated.View pointerEvents="none" style={[styles.blob, { backgroundColor: color, left, right, opacity }]} />;
+}
+
 /** mezera mezi okrajem pilulky a výběrem */
 const PAD = 4;
 const OVER = 6;
@@ -281,8 +385,8 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="index" />
-      <Tabs.Screen name="training" />
       <Tabs.Screen name="challenge" />
+      <Tabs.Screen name="training" />
       <Tabs.Screen name="settings" />
       <Tabs.Screen name="profile" />
     </Tabs>
@@ -308,6 +412,17 @@ const styles = StyleSheet.create({
   },
   blob: { position: 'absolute', top: PAD, bottom: PAD, borderRadius: radius.pill },
   pillItem: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44 },
+  // vyčnívá nad lištu; okraj v barvě pozadí ho opticky „vykrojí“ z pilulky
+  fab: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    marginTop: -26,
+    backgroundColor: '#D7141A',
+    borderWidth: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   pillLabel: { fontSize: 11, letterSpacing: 0 },
   side: {
     width: SIDEBAR_WIDTH,
