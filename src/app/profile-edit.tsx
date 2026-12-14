@@ -1,4 +1,3 @@
-import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import React, { useMemo, useState } from 'react';
@@ -32,6 +31,7 @@ import {
   suggestAgeGroup,
 } from '../lib/categories';
 import { getClub, searchClubs } from '../lib/clubs';
+import { pickAvatar } from '../lib/pickAvatar';
 import type { AgeGroupId, Gender, Profile } from '../lib/types';
 import { formatBodyweight, formatNumber, parseNum, toDisplay, toStoredKg } from '../lib/units';
 import { useAuth } from '../providers/AuthProvider';
@@ -62,16 +62,12 @@ export default function ProfileEdit() {
   const groups = eligibleAgeGroups(p.birthYear);
   const cats = p.gender ? categoriesFor(p.gender, p.ageGroup) : [];
 
+  // otevřeno přímým odkazem (nebo po obnovení stránky) není kam se vrátit
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/profile'));
+
   const pickPhoto = async () => {
-    const r = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.7,
-    });
-    if (r.canceled || !r.assets?.[0]) return;
-    const a = r.assets[0];
-    setNewAvatar({ uri: a.uri, mime: a.mimeType ?? 'image/jpeg' });
+    const picked = await pickAvatar();
+    if (picked) setNewAvatar(picked);
   };
 
   const save = async () => {
@@ -97,7 +93,7 @@ export default function ProfileEdit() {
         prCleanJerk: c ? toStoredKg(c, unit) : null,
       });
       allowLeave();
-      router.back();
+      close();
     } catch (e: any) {
       setErr(e?.message ?? t('common.error'));
     } finally {
@@ -110,7 +106,7 @@ export default function ProfileEdit() {
   return (
     <Screen edges={['top', 'bottom']}>
       <Header
-        left={<IconButton name="close" onPress={() => router.back()} label={t('common.close')} />}
+        left={<IconButton name="close" onPress={close} label={t('common.close')} />}
         title={t('pr.edit')}
         right={<Button small title={t('common.save')} onPress={save} loading={busy} />}
       />

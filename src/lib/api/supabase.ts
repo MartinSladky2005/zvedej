@@ -340,7 +340,7 @@ export function createSupabaseBackend(): Backend {
     async uploadAvatar(userId, uri, mimeType) {
       const body = await readAsArrayBuffer(uri);
       const path = `${userId}/avatar-${Date.now()}.${extFromMime(mimeType, 'jpg')}`;
-      const { error } = await sb.storage.from('avatars').upload(path, body, { contentType: mimeType, upsert: true });
+      const { error } = await sb.storage.from('avatars').upload(path, body, { contentType: mimeType });
       if (error) throw error;
       return sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;
     },
