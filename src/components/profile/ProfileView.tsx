@@ -4,15 +4,14 @@ import { router } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { api, type UserStats } from '../../lib/api';
-import { ageGroupLabel, formatCategory, sinclairTotal } from '../../lib/categories';
+import { ageGroupLabel, formatCategory, sinclairCoefficient, sinclairTotal } from '../../lib/categories';
 import { getClub } from '../../lib/clubs';
 import { formatMonth } from '../../lib/date';
 import type { ChallengeVideo, Profile } from '../../lib/types';
-import { formatBodyweight, formatNumber, formatWeight } from '../../lib/units';
+import { formatBodyweight, formatNumber, toDisplay } from '../../lib/units';
 import { useSettings } from '../../providers/SettingsProvider';
-import { BLUE, radius } from '../../lib/theme';
-import { ClubBadge } from '../ClubBadge';
-import { Avatar, Banner, Button, Card, Chip, Empty, Row, Stat, T } from '../ui';
+import { BLUE } from '../../lib/theme';
+import { Avatar, Banner, Button, Empty, Row, Stat, T } from '../ui';
 import { SocialActions } from './SocialActions';
 
 export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own: boolean; onRefresh?: () => Promise<void> }) {
@@ -27,6 +26,27 @@ export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own
   const sinclair =
     total && profile.gender && profile.bodyweight ? sinclairTotal(profile.gender, profile.bodyweight, Math.round(total)) : null;
   const tile = Math.floor((width - 4) / 3);
+  const kg = (v: number | null | undefined) => (v ? formatNumber(toDisplay(v, settings.unit), 0) : '—');
+  const subtitle = [
+    club?.name,
+    profile.ageGroup ? ageGroupLabel(profile.ageGroup, profile.gender, settings.lang) : null,
+    profile.weightCategory ? formatCategory(profile.weightCategory) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  // počet přátel jen u vlastního profilu (tlačítko Přátelé)
+  const [friends, setFriends] = useState<number | null>(null);
+  useEffect(() => {
+    if (!own) return;
+    let alive = true;
+    api
+      .friendsOverview()
+      .then((o) => alive && setFriends(o.friends.length))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [own]);
   const incomplete = own && (!profile.clubId || !profile.weightCategory || !profile.prSnatch);
 
   const load = useCallback(async () => {
@@ -66,54 +86,75 @@ export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own
       }
     >
       <View style={{ padding: 16, gap: 12 }}>
-        <Row gap={18}>
-          <Avatar uri={profile.avatarUrl} name={name} size={86} ring />
-          <Row style={{ flex: 1, justifyContent: 'space-around' }} gap={0}>
-            <Stat value={stats.videos} label={t('pr.videos')} />
-            <Stat value={stats.likes} label={t('pr.likes')} />
-            <Stat value={stats.wins} label={t('pr.wins')} />
-          </Row>
-        </Row>
-        <View style={{ gap: 2 }}>
-          <T v="h3">{name || '—'}</T>
-          {profile.motto ? (
-            // úvodní uvozovka visí do okraje, takže text lícuje se jménem nad ním
-            <View>
-              <T aria-hidden style={{ fontStyle: 'italic', position: 'absolute', left: -7 }}>
-                „
-              </T>
-              <T style={{ fontStyle: 'italic' }}>{profile.motto}“</T>
+        {/* závodní karta: kdo jsem + rekordy jako výsledková tabule + Sinclair */}
+        <View style={[styles.hero, { backgroundColor: INK }]}>
+          <View pointerEvents="none" style={styles.heroRing} />
+          <Row gap={14}>
+            <View style={styles.heroAvatar}>
+              <Avatar uri={profile.avatarUrl} name={name} size={64} />
             </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <T v="h2" color="#FFF" numberOfLines={2}>
+                {name || '—'}
+              </T>
+              {subtitle ? (
+                <T v="small" color="rgba(255,255,255,0.75)" style={{ fontWeight: '700' }} numberOfLines={2}>
+                  {subtitle}
+                </T>
+              ) : null}
+            </View>
+          </Row>
+          {profile.motto ? (
+            <T color="rgba(255,255,255,0.88)" style={{ fontStyle: 'italic', marginTop: 12 }}>
+              „{profile.motto}“
+            </T>
+          ) : null}
+
+          <View style={styles.score}>
+            <Score label={t('pr.snatch')} value={kg(profile.prSnatch)} />
+            <View style={styles.scoreSep} />
+            <Score label={t('pr.cj')} value={kg(profile.prCleanJerk)} />
+            <View style={styles.scoreSep} />
+            <Score label={t('pr.total')} value={kg(total)} accent />
+          </View>
+
+          {/* Sinclair zvlášť a výrazně – porovnání napříč hmotnostními kategoriemi */}
+          {sinclair !== null ? (
+            <View style={styles.sinclair}>
+              <View style={{ flex: 1 }}>
+                <T style={styles.sinclairLabel} color={colors.accent}>
+                  {t('pr.sinclair').toUpperCase()}
+                </T>
+                <T style={styles.sinclairValue} color={INK}>
+                  {formatNumber(sinclair, 1)}
+                </T>
+              </View>
+              <View style={{ alignItems: 'flex-end', gap: 2 }}>
+                <T v="caption" color={BLUE[600]} style={{ fontWeight: '700' }}>
+                  {t('pr.sinclairCoef')} {formatNumber(sinclairCoefficient(profile.gender!, profile.bodyweight!), 3)}
+                </T>
+                <T v="caption" color={BLUE[600]} style={{ fontWeight: '700' }}>
+                  {formatBodyweight(profile.bodyweight, settings.unit)}
+                </T>
+              </View>
+            </View>
+          ) : own && total ? (
+            <Pressable onPress={() => router.push('/profile-edit')} style={[styles.sinclair, { opacity: 0.92 }]}>
+              <View style={{ flex: 1 }}>
+                <T style={styles.sinclairLabel} color={colors.accent}>
+                  {t('pr.sinclair').toUpperCase()}
+                </T>
+                <T v="small" color={INK} style={{ fontWeight: '700' }}>
+                  {t('pr.sinclairMissing')}
+                </T>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={INK} />
+            </Pressable>
           ) : null}
         </View>
-        <Row style={{ flexWrap: 'wrap' }} gap={6}>
-          {club && (
-            <Pressable
-              onPress={() => router.push(`/club/${club.id}`)}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 7,
-                paddingLeft: 6,
-                paddingRight: 12,
-                paddingVertical: 5,
-                borderRadius: radius.pill,
-                borderWidth: 1,
-                borderColor: colors.border,
-                backgroundColor: colors.surface,
-              }}
-            >
-              <ClubBadge club={club} size={22} />
-              <T style={{ fontWeight: '600', fontSize: 13 }}>{club.name}</T>
-            </Pressable>
-          )}
-          {profile.ageGroup && (
-            <Chip icon="people-outline" label={ageGroupLabel(profile.ageGroup, profile.gender, settings.lang)} />
-          )}
-          {profile.weightCategory && <Chip icon="scale-outline" label={formatCategory(profile.weightCategory)} />}
-        </Row>
-        {own && (
-          <Row>
+
+        {own ? (
+          <Row gap={8}>
             <Button
               kind="secondary"
               small
@@ -122,37 +163,25 @@ export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own
               style={{ flex: 1 }}
               onPress={() => router.push('/profile-edit')}
             />
+            <Button
+              kind="secondary"
+              small
+              title={friends !== null ? `${t('soc.friends')} ${friends}` : t('soc.friends')}
+              icon="people-outline"
+              style={{ flex: 1 }}
+              onPress={() => router.push('/friends')}
+            />
           </Row>
+        ) : (
+          <SocialActions userId={profile.id} />
         )}
-        {!own && <SocialActions userId={profile.id} />}
         {incomplete && <Banner text={t('pr.completeProfile')} />}
 
-        <Card>
-          <T v="label" muted>
-            {t('pr.prs')}
-          </T>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <PR label={t('pr.snatch')} value={formatWeight(profile.prSnatch, settings.unit)} />
-            <PR label={t('pr.cj')} value={formatWeight(profile.prCleanJerk, settings.unit)} />
-            <PR label={t('pr.total')} value={formatWeight(total, settings.unit)} strong />
-          </Row>
-          {sinclair !== null && (
-            <Row style={{ justifyContent: 'center', gap: 22, flexWrap: 'wrap', marginTop: 4 }}>
-              <T v="small" muted style={{ textAlign: 'center' }}>
-                {t('pr.sinclair')}:{' '}
-                <T v="small" style={{ fontWeight: '800' }}>
-                  {formatNumber(sinclair, 2)}
-                </T>
-              </T>
-              <T v="small" muted style={{ textAlign: 'center' }}>
-                {t('pr.bodyweight')}:{' '}
-                <T v="small" style={{ fontWeight: '800' }}>
-                  {formatBodyweight(profile.bodyweight, settings.unit)}
-                </T>
-              </T>
-            </Row>
-          )}
-        </Card>
+        <Row style={{ justifyContent: 'space-around' }}>
+          <Stat value={stats.videos} label={t('pr.videos')} />
+          <Stat value={stats.likes} label={t('pr.likes')} />
+          <Stat value={stats.wins} label={t('pr.wins')} />
+        </Row>
       </View>
 
       <Row style={[styles.gridHeader, { borderColor: colors.border }]}>
@@ -195,14 +224,16 @@ export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own
   );
 }
 
-function PR({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
-  const { colors } = useSettings();
+/** tmavě modrá závodní karta (stejná ve světlém i tmavém režimu) */
+const INK = '#0A3666';
+
+function Score({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
-    <View style={{ alignItems: 'center', flex: 1 }}>
-      <T v="h2" color={strong ? colors.primaryText : undefined}>
+    <View style={{ flex: accent ? 1.15 : 1, alignItems: 'center', paddingVertical: 10 }}>
+      <T style={{ fontSize: 26, lineHeight: 30, fontWeight: '800', letterSpacing: -0.5, fontVariant: ['tabular-nums'] }} color={accent ? '#FFD3D4' : '#FFF'}>
         {value}
       </T>
-      <T v="caption" muted>
+      <T v="caption" color="rgba(255,255,255,0.72)" style={{ fontWeight: '700' }}>
         {label}
       </T>
     </View>
@@ -210,6 +241,41 @@ function PR({ label, value, strong }: { label: string; value: string; strong?: b
 }
 
 const styles = StyleSheet.create({
+  hero: { borderRadius: 22, borderCurve: 'continuous', padding: 18, overflow: 'hidden' },
+  heroRing: {
+    position: 'absolute',
+    right: -46,
+    top: -46,
+    width: 170,
+    height: 170,
+    borderRadius: 85,
+    borderWidth: 24,
+    borderColor: 'rgba(255,255,255,0.06)',
+  },
+  heroAvatar: { borderRadius: 40, borderWidth: 3, borderColor: 'rgba(255,255,255,0.25)', padding: 1 },
+  score: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    marginTop: 16,
+    borderRadius: 14,
+    borderCurve: 'continuous',
+    backgroundColor: 'rgba(255,255,255,0.08)',
+  },
+  scoreSep: { width: StyleSheet.hairlineWidth, backgroundColor: 'rgba(255,255,255,0.18)', marginVertical: 8 },
+  sinclair: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+    borderCurve: 'continuous',
+    backgroundColor: '#FFFFFF',
+    borderLeftWidth: 5,
+    borderLeftColor: '#D7141A',
+  },
+  sinclairLabel: { fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+  sinclairValue: { fontSize: 30, lineHeight: 34, fontWeight: '800', letterSpacing: -0.8, fontVariant: ['tabular-nums'] },
   gridHeader: {
     justifyContent: 'center',
     paddingVertical: 10,

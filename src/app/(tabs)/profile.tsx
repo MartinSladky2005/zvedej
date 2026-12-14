@@ -12,7 +12,7 @@ export default function ProfileTab() {
     <Screen>
       <Header
         left={<SocialButtons />}
-        title={profile ? `${profile.firstName} ${profile.lastName}`.trim() || t('tab.profile') : t('tab.profile')}
+        title={t('tab.profile')}
       />
       {profile ? <ProfileView profile={profile} own onRefresh={refreshProfile} /> : <Loading />}
     </Screen>
