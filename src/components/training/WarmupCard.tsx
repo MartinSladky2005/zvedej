@@ -1,11 +1,10 @@
-import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { copyRoutine, routineExercises } from '../../lib/training';
 import { FONTS, radius, rounded } from '../../lib/theme';
 import { useSettings } from '../../providers/SettingsProvider';
 import { useTraining } from '../../providers/TrainingProvider';
-import { Button, IconButton, Row, T } from '../ui';
+import { Button, IconButton, Row, SwapIcon, T } from '../ui';
 import { RoutinePickSheet, routineItemLabel } from './RoutineSheet';
 
 /**
@@ -36,7 +35,7 @@ export function WarmupCard({ part = 'warmup' }: { part?: 'warmup' | 'accessory' 
           }}
         >
           <Row gap={8}>
-            <Ionicons name={all ? 'checkmark-circle' : 'body-outline'} size={20} color={all ? colors.success : colors.primaryText} />
+            <SwapIcon name={all ? 'checkmark-circle' : 'body-outline'} size={20} color={all ? colors.success : colors.primaryText} />
             <Pressable style={{ flex: 1 }} onPress={() => setOpen((o) => !o)}>
               <T style={{ fontFamily: FONTS.bold, fontSize: 16 }}>{t('rt.warmup')}</T>
               <T v="caption" muted>
@@ -76,7 +75,7 @@ export function WarmupCard({ part = 'warmup' }: { part?: 'warmup' | 'accessory' 
                   }}
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}
                 >
-                  <Ionicons name={on ? 'checkbox' : 'square-outline'} size={24} color={on ? colors.success : colors.textMuted} />
+                  <SwapIcon name={on ? 'checkbox' : 'square-outline'} size={24} color={on ? colors.success : colors.textMuted} />
                   <T style={{ flex: 1, textDecorationLine: on ? 'line-through' : 'none', opacity: on ? 0.6 : 1 }}>
                     {routineItemLabel(it, settings.lang, training.data.customExercises)}
                   </T>

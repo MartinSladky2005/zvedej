@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { Button, Header, IconButton, Row, Screen, SearchBar, T } from '../components/ui';
+import { Button, Header, IconButton, Row, Screen, SearchBar, SwapIcon, T } from '../components/ui';
 import { HELP } from '../data/help';
 import { FONTS, radius, rounded } from '../lib/theme';
 import { startTour } from '../lib/tour';
@@ -84,7 +84,7 @@ export default function HelpScreen() {
                 <T v="h3" style={{ flex: 1 }}>
                   {s.title}
                 </T>
-                <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color={colors.textMuted} />
+                <SwapIcon name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color={colors.textMuted} />
               </Pressable>
               {isOpen && (
                 <View style={{ paddingHorizontal: 14, paddingBottom: 14, gap: 12 }}>

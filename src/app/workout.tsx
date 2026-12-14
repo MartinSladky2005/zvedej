@@ -342,6 +342,7 @@ export default function WorkoutScreen() {
           exercises={active.exercises}
           onChange={(exercises) => training.updateActive((w) => ({ ...w, exercises }))}
           onSetDone={onSetDone}
+          focus
         />
         <WarmupCard part="accessory" />
         <Button

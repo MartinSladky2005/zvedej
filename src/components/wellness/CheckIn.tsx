@@ -7,7 +7,7 @@ import type { WellnessEntry } from '../../lib/types';
 import { formatNumber } from '../../lib/units';
 import { PAIN_AREAS } from '../../lib/wellness';
 import { useSettings } from '../../providers/SettingsProvider';
-import { Button, Chip, Field, Row, T } from '../ui';
+import { Button, Chip, Field, Row, SwapIcon, T } from '../ui';
 
 const FACES = ['😫', '😕', '😐', '🙂', '😄'];
 const SCALES = ['sleep', 'energy', 'soreness', 'mood'] as const;
@@ -95,7 +95,7 @@ export function CheckIn({
         onPress={() => setPainOn(!painOn)}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
       >
-        <Ionicons name={painOn ? 'checkbox' : 'square-outline'} size={22} color={painOn ? colors.accentText : colors.textMuted} />
+        <SwapIcon name={painOn ? 'checkbox' : 'square-outline'} size={22} color={painOn ? colors.accentText : colors.textMuted} />
         <T style={{ fontWeight: '600' }}>{t('well.painToggle')}</T>
       </Pressable>
       {painOn && (

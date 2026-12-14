@@ -11,7 +11,7 @@ import { currentMonthKey } from '../../lib/date';
 import { easedGradient } from '../../lib/gradient';
 import type { ChallengeVideo } from '../../lib/types';
 import { useSettings } from '../../providers/SettingsProvider';
-import { Avatar, T } from '../ui';
+import { Avatar, SwapIcon, T } from '../ui';
 import { radius } from '../../lib/theme';
 
 export interface ReelsPagerProps {
@@ -208,7 +208,7 @@ function ReelItem({
           onPress={() => like(!video.likedByMe)}
           style={{ alignItems: 'center', opacity: canLike ? 1 : 0.7 }}
         >
-          <Ionicons name={video.likedByMe ? 'heart' : 'heart-outline'} size={36} color={video.likedByMe ? colors.like : '#FFF'} />
+          <SwapIcon name={video.likedByMe ? 'heart' : 'heart-outline'} size={36} color={video.likedByMe ? colors.like : '#FFF'} />
           <T v="small" color="#FFF" style={{ fontWeight: '800' }}>
             {video.likesCount}
           </T>

@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useEffect, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { exerciseName } from '../../data/exercises';
 import { uid } from '../../lib/id';
 import { lastWeightFor } from '../../lib/training';
@@ -21,12 +21,15 @@ export function WorkoutEditor({
   onChange,
   onSetDone,
   suggestDate,
+  focus,
 }: {
   exercises: LoggedExercise[];
   onChange: (ex: LoggedExercise[]) => void;
   onSetDone?: (loggedExId: string, setIndex: number) => void;
   /** datum rozpracovaného tréninku – zapne návrhy vah podle minulého tréninku */
   suggestDate?: string;
+  /** probíhající trénink: aktuální série se zvýrazní a hotové ustoupí do pozadí */
+  focus?: boolean;
 }) {
   const { t, colors, settings, tap } = useSettings();
   const { data } = useTraining();
@@ -41,6 +44,17 @@ export function WorkoutEditor({
   const editing = edit ? exercises.find((e) => e.id === edit.exId) : null;
   const editingSet = editing && edit ? editing.sets[edit.i] : null;
 
+  // první nezapsaná série v pořadí – na ni se soustředí pozornost
+  let current: { exId: string; i: number } | null = null;
+  if (focus)
+    for (const e of exercises) {
+      const i = e.sets.findIndex((s) => !s.done);
+      if (i >= 0) {
+        current = { exId: e.id, i };
+        break;
+      }
+    }
+
   return (
     <View style={{ gap: 12 }}>
       {exercises.map((e) => {
@@ -51,10 +65,12 @@ export function WorkoutEditor({
             <Row>
               <View style={{ flex: 1 }}>
                 <T style={{ fontSize: 19, fontWeight: '800', lineHeight: 25 }}>{name}</T>
-                <T v="caption" muted>
-                  {doneCount}/{plural(settings.lang, 'set', e.sets.length)}
-                  {e.note ? ` · ${e.note}` : ''}
-                </T>
+                <Pulse trigger={doneCount}>
+                  <T v="caption" muted={doneCount < e.sets.length} color={doneCount === e.sets.length && e.sets.length ? colors.success : undefined}>
+                    {doneCount}/{plural(settings.lang, 'set', e.sets.length)}
+                    {e.note ? ` · ${e.note}` : ''}
+                  </T>
+                </Pulse>
               </View>
               {/* rychlé odškrtnutí všech nástupů cviku (např. když se zapisuje až po tréninku) */}
               {e.sets.length > 0 && doneCount < e.sets.length && (
@@ -119,8 +135,11 @@ export function WorkoutEditor({
                 })()
               : null}
             {e.sets.map((s, i) => (
-              <Row
+              <SetRow
                 key={i}
+                dim={!!focus && s.done}
+                current={current?.exId === e.id && current.i === i}
+                ring={colors.primary}
                 style={[styles.setRow, { backgroundColor: s.done ? colors.primarySoft : colors.bg, borderColor: colors.border }]}
               >
                 <T v="small" muted style={{ width: 26 }}>
@@ -146,7 +165,7 @@ export function WorkoutEditor({
                     if (!s.done) onSetDone?.(e.id, i);
                   }}
                 />
-              </Row>
+              </SetRow>
             ))}
             <Button
               small
@@ -214,6 +233,8 @@ const styles = StyleSheet.create({
     minHeight: 52,
   },
   check: { width: 36, height: 36, borderRadius: 18, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  ring: { position: 'absolute', top: 0, left: 0, width: 36, height: 36, borderRadius: 18, borderWidth: 2 },
+  focusRing: { position: 'absolute', top: -1, left: -1, right: -1, bottom: -1, borderWidth: 2, ...rounded(radius.md + 1) },
   checkFill: { position: 'absolute', top: -2, left: -2, right: -2, bottom: -2, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
 });
 
@@ -225,6 +246,16 @@ function SetCheck({ done, color, onToggle }: { done: boolean; color: string; onT
   const reduce = useReducedMotion();
   const [press] = useState(() => new Animated.Value(1));
   const [mark] = useState(() => new Animated.Value(done ? 1 : 0));
+  // potvrzovací puls: po odškrtnutí se od kroužku rozběhne slábnoucí vlna
+  const [wave] = useState(() => new Animated.Value(1));
+  const was = useRef(done);
+  useEffect(() => {
+    const fresh = done && !was.current;
+    was.current = done;
+    if (!fresh || reduce) return;
+    wave.setValue(0);
+    Animated.timing(wave, { toValue: 1, duration: 520, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVE }).start();
+  }, [done, wave, reduce]);
   useEffect(() => {
     if (reduce) {
       Animated.timing(mark, { toValue: done ? 1 : 0, duration: 120, useNativeDriver: true }).start();
@@ -241,6 +272,17 @@ function SetCheck({ done, color, onToggle }: { done: boolean; color: string; onT
       onPressOut={() => !reduce && spring(press, 1, { response: 0.3 }).start()}
       onPress={onToggle}
     >
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.ring,
+          {
+            borderColor: color,
+            opacity: wave.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0] }),
+            transform: [{ scale: wave.interpolate({ inputRange: [0, 1], outputRange: [1, 2] }) }],
+          },
+        ]}
+      />
       <Animated.View style={[styles.check, { borderColor: color, transform: [{ scale: press }] }]}>
         <Animated.View
           style={[
@@ -256,5 +298,55 @@ function SetCheck({ done, color, onToggle }: { done: boolean; color: string; onT
         </Animated.View>
       </Animated.View>
     </Pressable>
+  );
+}
+
+const NATIVE = Platform.OS !== 'web';
+
+/** Při změně hodnoty prvek krátce „pulzne“ (zvětší se a pružně vrátí) – potvrzení, že se něco započítalo. */
+function Pulse({ trigger, children }: { trigger: number; children: React.ReactNode }) {
+  const reduce = useReducedMotion();
+  const [s] = useState(() => new Animated.Value(1));
+  const first = useRef(trigger);
+  useEffect(() => {
+    if (first.current === trigger || reduce) return;
+    first.current = trigger;
+    s.setValue(1.12);
+    spring(s, 1, { response: 0.35, damping: 0.55 }).start();
+  }, [trigger, s, reduce]);
+  return <Animated.View style={{ alignSelf: 'flex-start', transform: [{ scale: s }] }}>{children}</Animated.View>;
+}
+
+/**
+ * Řádek série při tréninku: hotové ustoupí (ztlumí se), aktuální dostane obrys,
+ * aby bylo na první pohled jasné, co se zvedá teď.
+ */
+function SetRow({
+  dim,
+  current,
+  ring,
+  style,
+  children,
+}: {
+  dim: boolean;
+  current: boolean;
+  ring: string;
+  style: StyleProp<ViewStyle>;
+  children: React.ReactNode;
+}) {
+  const reduce = useReducedMotion();
+  const [o] = useState(() => new Animated.Value(dim ? 0.55 : 1));
+  const [f] = useState(() => new Animated.Value(current ? 1 : 0));
+  useEffect(() => {
+    Animated.timing(o, { toValue: dim ? 0.55 : 1, duration: reduce ? 0 : 260, useNativeDriver: NATIVE }).start();
+  }, [dim, o, reduce]);
+  useEffect(() => {
+    Animated.timing(f, { toValue: current ? 1 : 0, duration: reduce ? 0 : 220, useNativeDriver: NATIVE }).start();
+  }, [current, f, reduce]);
+  return (
+    <Animated.View style={[style, { flexDirection: 'row', alignItems: 'center', gap: 8, opacity: o }]}>
+      <Animated.View pointerEvents="none" style={[styles.focusRing, { borderColor: ring, opacity: f }]} />
+      {children}
+    </Animated.View>
   );
 }

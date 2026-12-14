@@ -235,6 +235,57 @@ export function PressScale({
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
+/**
+ * Ikona, která se při změně (☐ → ☑, ♡ → ♥) nepřepne skokem, ale prolne:
+ * stará se zmenší a rozmaže, nová naskočí z rozmazání. Na webu s rozostřením, v telefonu bez něj.
+ */
+export function SwapIcon({ name, size = 24, color }: { name: IconName; size?: number; color?: string }) {
+  const { colors } = useSettings();
+  const reduce = useReducedMotion();
+  const c = color ?? colors.text;
+  const [prev, setPrev] = React.useState<{ name: IconName; color: string } | null>(null);
+  const last = React.useRef({ name, color: c });
+  const [p] = React.useState(() => new Animated.Value(1));
+  React.useEffect(() => {
+    const was = last.current;
+    last.current = { name, color: c };
+    if (was.name === name) return;
+    setPrev(was);
+    p.setValue(0);
+    const anim = reduce
+      ? Animated.timing(p, { toValue: 1, duration: 120, useNativeDriver: Platform.OS !== 'web' })
+      : spring(p, 1, { response: 0.28 });
+    anim.start(({ finished }) => finished && setPrev(null));
+    return () => anim.stop();
+  }, [name, c, p, reduce]);
+  const blur = (from: number, to: number) =>
+    Platform.OS === 'web' && !reduce ? { filter: p.interpolate({ inputRange: [0, 1], outputRange: [`blur(${from}px)`, `blur(${to}px)`] }) } : null;
+  const sc = (from: number, to: number) => (reduce ? 1 : p.interpolate({ inputRange: [0, 1], outputRange: [from, to] }));
+  return (
+    <View style={{ width: size, height: size }}>
+      {prev && (
+        <Animated.View
+          style={[
+            StyleSheet.absoluteFill,
+            { opacity: p.interpolate({ inputRange: [0, 0.6], outputRange: [1, 0], extrapolate: 'clamp' }), transform: [{ scale: sc(1, 0.5) }] },
+            blur(0, 4) as object,
+          ]}
+        >
+          <Ionicons name={prev.name} size={size} color={prev.color} />
+        </Animated.View>
+      )}
+      <Animated.View
+        style={[
+          { opacity: prev ? p.interpolate({ inputRange: [0.2, 1], outputRange: [0, 1], extrapolate: 'clamp' }) : 1, transform: [{ scale: prev ? sc(0.5, 1) : 1 }] },
+          prev ? (blur(4, 0) as object) : null,
+        ]}
+      >
+        <Ionicons name={name} size={size} color={c} />
+      </Animated.View>
+    </View>
+  );
+}
+
 export function Row({ children, style, gap = 8 }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; gap?: number }) {
   return <View style={[{ flexDirection: 'row', alignItems: 'center', gap }, style]}>{children}</View>;
 }
