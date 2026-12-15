@@ -8,7 +8,7 @@ import { ageGroupLabel, formatCategory, sinclairTotal } from '../../lib/categori
 import { getClub } from '../../lib/clubs';
 import { formatMonth } from '../../lib/date';
 import type { ChallengeVideo, Profile } from '../../lib/types';
-import { formatBodyweight, formatNumber, toDisplay } from '../../lib/units';
+import { formatNumber, toDisplay } from '../../lib/units';
 import { useSettings } from '../../providers/SettingsProvider';
 import { BLUE, FLAG, FONTS } from '../../lib/theme';
 import { ClubBadge } from '../ClubBadge';
@@ -118,14 +118,9 @@ export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own
           </View>
           {sinclair !== null ? (
             <Row style={styles.sinclairRow}>
-              <View style={{ gap: 2 }}>
-                <T style={styles.kicker} color={colors.text}>
-                  {t('pr.sinclair').toUpperCase()}
-                </T>
-                <T v="caption" muted>
-                  {formatBodyweight(profile.bodyweight, settings.unit)}
-                </T>
-              </View>
+              <T style={styles.kicker} color={colors.text}>
+                {t('pr.sinclair').toUpperCase()}
+              </T>
               <T style={styles.sinclairValue} color={colors.accentText}>
                 {formatNumber(sinclair, 1)}
               </T>
