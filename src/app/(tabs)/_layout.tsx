@@ -13,7 +13,7 @@ import { useSettings } from '../../providers/SettingsProvider';
 import type { TKey } from '../../lib/i18n';
 import { emitTabEnter } from '../../lib/tabReset';
 import { SIDEBAR_WIDTH, useIsDesktop } from '../../lib/layout';
-import { radius, rounded, sportPalette } from '../../lib/theme';
+import { radius, rounded } from '../../lib/theme';
 import { CountBadge } from '../../components/SocialButtons';
 import { useInbox } from '../../providers/InboxProvider';
 
@@ -129,15 +129,13 @@ const CENTER = 'training';
  */
 function FloatingTabBar({ state, emitter, navigateToTab }: Pick<BottomTabBarProps, 'state' | 'emitter' | 'navigateToTab'>) {
   const bottomInset = useBottomInset();
-  const { colors: appColors, t, tap } = useSettings();
+  const { colors, t, tap } = useSettings();
   const { profile } = useAuth();
   const inbox = useInbox();
   const inboxCount = inbox.unread + inbox.requests;
   const reduce = useReducedMotion();
   const current = state.routes[state.index]?.name;
   const video = current === 'challenge';
-  // profil je vždy tmavě modrý, lišta pod ním taky
-  const colors = current === 'profile' ? sportPalette : appColors;
   const n = state.routes.length;
   const [w, setW] = React.useState(0);
   const itemW = w > 0 ? (w - 2 * INSET) / n : 0;

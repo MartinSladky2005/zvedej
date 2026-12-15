@@ -4,14 +4,15 @@ import { router } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { api, type UserStats } from '../../lib/api';
-import { ageGroupLabel, formatCategory, sinclairCoefficient, sinclairTotal } from '../../lib/categories';
+import { ageGroupLabel, formatCategory, sinclairTotal } from '../../lib/categories';
 import { getClub } from '../../lib/clubs';
 import { formatMonth } from '../../lib/date';
 import type { ChallengeVideo, Profile } from '../../lib/types';
-import { formatBodyweight, formatNumber, toDisplay } from '../../lib/units';
+import { formatBodyweight, formatNumber, formatWeight } from '../../lib/units';
 import { useSettings } from '../../providers/SettingsProvider';
-import { BLUE } from '../../lib/theme';
-import { Avatar, Banner, Button, Empty, Row, T } from '../ui';
+import { BLUE, radius } from '../../lib/theme';
+import { ClubBadge } from '../ClubBadge';
+import { Avatar, Banner, Button, Card, Chip, Empty, Row, Stat, T } from '../ui';
 import { SocialActions } from './SocialActions';
 
 export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own: boolean; onRefresh?: () => Promise<void> }) {
@@ -26,26 +27,6 @@ export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own
   const sinclair =
     total && profile.gender && profile.bodyweight ? sinclairTotal(profile.gender, profile.bodyweight, Math.round(total)) : null;
   const tile = Math.floor((width - 4) / 3);
-  const kg = (v: number | null | undefined) => (v ? formatNumber(toDisplay(v, settings.unit), 0) : '—');
-  const category = [
-    profile.ageGroup ? ageGroupLabel(profile.ageGroup, profile.gender, settings.lang) : null,
-    profile.weightCategory ? formatCategory(profile.weightCategory) : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
-  // počet přátel jen u vlastního profilu (tlačítko Přátelé)
-  const [friends, setFriends] = useState<number | null>(null);
-  useEffect(() => {
-    if (!own) return;
-    let alive = true;
-    api
-      .friendsOverview()
-      .then((o) => alive && setFriends(o.friends.length))
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [own]);
   const incomplete = own && (!profile.clubId || !profile.weightCategory || !profile.prSnatch);
 
   const load = useCallback(async () => {
@@ -84,74 +65,55 @@ export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own
         />
       }
     >
-      <View style={{ paddingHorizontal: 16, paddingTop: 18, paddingBottom: 16, gap: 16 }}>
-        {/* kdo jsem */}
-        <Row gap={14} style={{ alignItems: 'center' }}>
-          <Avatar uri={profile.avatarUrl} name={name} size={64} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <T v="h2" numberOfLines={2}>
-              {name || '—'}
-            </T>
-            <T v="small" muted style={{ fontWeight: '600' }} numberOfLines={1}>
-              {club ? (
-                <T
-                  v="small"
-                  color={colors.primaryText}
-                  style={{ fontWeight: '700' }}
-                  onPress={() => router.push(`/club/${club.id}`)}
-                >
-                  {club.name}
-                </T>
-              ) : null}
-              {club && category ? ' · ' : ''}
-              {category}
-            </T>
-          </View>
-        </Row>
-        {profile.motto ? (
-          <T muted style={{ fontStyle: 'italic', marginTop: -6 }}>
-            „{profile.motto}“
-          </T>
-        ) : null}
-
-        {/* osobní rekordy a z nich spočítaný Sinclair */}
-        <View style={[styles.card, { backgroundColor: colors.surface }]}>
-          <Row>
-            <Record label={t('pr.snatch')} value={kg(profile.prSnatch)} unit={settings.unit} />
-            <Record label={t('pr.cj')} value={kg(profile.prCleanJerk)} unit={settings.unit} />
-            <Record label={t('pr.total')} value={kg(total)} unit={settings.unit} />
+      <View style={{ padding: 16, gap: 12 }}>
+        <Row gap={18}>
+          <Avatar uri={profile.avatarUrl} name={name} size={86} ring />
+          <Row style={{ flex: 1, justifyContent: 'space-around' }} gap={0}>
+            <Stat value={stats.videos} label={t('pr.videos')} />
+            <Stat value={stats.likes} label={t('pr.likes')} />
+            <Stat value={stats.wins} label={t('pr.wins')} />
           </Row>
-          {sinclair !== null ? (
-            <Row style={[styles.sinclair, { borderColor: colors.border }]}>
-              <View style={{ gap: 1 }}>
-                <T v="caption" color={colors.accentText} style={styles.sinclairLabel}>
-                  {t('pr.sinclair').toUpperCase()}
-                </T>
-                <T style={styles.sinclairValue}>{formatNumber(sinclair, 1)}</T>
-              </View>
-              <View style={{ alignItems: 'flex-end', gap: 3 }}>
-                <Meta
-                  label={t('pr.sinclairCoef')}
-                  value={formatNumber(sinclairCoefficient(profile.gender!, profile.bodyweight!), 3)}
-                />
-                <Meta label={t('pr.bodyweightShort')} value={formatBodyweight(profile.bodyweight, settings.unit)} />
-              </View>
-            </Row>
-          ) : own && total ? (
-            <Pressable onPress={() => router.push('/profile-edit')} style={[styles.sinclair, { borderColor: colors.border }]}>
-              <T v="caption" color={colors.accentText} style={[styles.sinclairLabel, { flex: 1 }]}>
-                {t('pr.sinclair').toUpperCase()}
+        </Row>
+        <View style={{ gap: 2 }}>
+          <T v="h3">{name || '—'}</T>
+          {profile.motto ? (
+            // úvodní uvozovka visí do okraje, takže text lícuje se jménem nad ním
+            <View>
+              <T aria-hidden style={{ fontStyle: 'italic', position: 'absolute', left: -7 }}>
+                „
               </T>
-              <T v="small" color={colors.primaryText} style={{ fontWeight: '700' }}>
-                {t('pr.sinclairMissing')}
-              </T>
-              <Ionicons name="chevron-forward" size={16} color={colors.primaryText} />
-            </Pressable>
+              <T style={{ fontStyle: 'italic' }}>{profile.motto}“</T>
+            </View>
           ) : null}
         </View>
-
-        {own ? (
-          <Row gap={8}>
+        <Row style={{ flexWrap: 'wrap' }} gap={6}>
+          {club && (
+            <Pressable
+              onPress={() => router.push(`/club/${club.id}`)}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 7,
+                paddingLeft: 6,
+                paddingRight: 12,
+                paddingVertical: 5,
+                borderRadius: radius.pill,
+                borderWidth: 1,
+                borderColor: colors.border,
+                backgroundColor: colors.surface,
+              }}
+            >
+              <ClubBadge club={club} size={22} />
+              <T style={{ fontWeight: '600', fontSize: 13 }}>{club.name}</T>
+            </Pressable>
+          )}
+          {profile.ageGroup && (
+            <Chip icon="people-outline" label={ageGroupLabel(profile.ageGroup, profile.gender, settings.lang)} />
+          )}
+          {profile.weightCategory && <Chip icon="scale-outline" label={formatCategory(profile.weightCategory)} />}
+        </Row>
+        {own && (
+          <Row>
             <Button
               kind="secondary"
               small
@@ -160,28 +122,42 @@ export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own
               style={{ flex: 1 }}
               onPress={() => router.push('/profile-edit')}
             />
-            <Button
-              kind="secondary"
-              small
-              title={friends !== null ? `${t('soc.friends')} · ${friends}` : t('soc.friends')}
-              icon="people-outline"
-              style={{ flex: 1 }}
-              onPress={() => router.push('/friends')}
-            />
           </Row>
-        ) : (
-          <SocialActions userId={profile.id} />
         )}
+        {!own && <SocialActions userId={profile.id} />}
         {incomplete && <Banner text={t('pr.completeProfile')} />}
+
+        <Card>
+          <T v="label" muted>
+            {t('pr.prs')}
+          </T>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <PR label={t('pr.snatch')} value={formatWeight(profile.prSnatch, settings.unit)} />
+            <PR label={t('pr.cj')} value={formatWeight(profile.prCleanJerk, settings.unit)} />
+            <PR label={t('pr.total')} value={formatWeight(total, settings.unit)} strong />
+          </Row>
+          {sinclair !== null && (
+            <Row style={{ justifyContent: 'center', gap: 22, flexWrap: 'wrap', marginTop: 4 }}>
+              <T v="small" muted style={{ textAlign: 'center' }}>
+                {t('pr.sinclair')}:{' '}
+                <T v="small" style={{ fontWeight: '800' }}>
+                  {formatNumber(sinclair, 2)}
+                </T>
+              </T>
+              <T v="small" muted style={{ textAlign: 'center' }}>
+                {t('pr.bodyweight')}:{' '}
+                <T v="small" style={{ fontWeight: '800' }}>
+                  {formatBodyweight(profile.bodyweight, settings.unit)}
+                </T>
+              </T>
+            </Row>
+          )}
+        </Card>
       </View>
 
       <Row style={[styles.gridHeader, { borderColor: colors.border }]}>
+        <Ionicons name="grid-outline" size={18} color={colors.text} />
         <T v="label">{own ? t('pr.myVideos') : t('pr.videos')}</T>
-        <Row gap={12}>
-          <Count icon="videocam-outline" n={stats.videos} label={t('pr.videos')} />
-          <Count icon="heart-outline" n={stats.likes} label={t('pr.likes')} />
-          {stats.wins > 0 && <Count icon="trophy-outline" n={stats.wins} label={t('pr.wins')} />}
-        </Row>
       </Row>
       {videos.length === 0 ? (
         <Empty icon="videocam-outline" text={t('pr.noVideos')} />
@@ -219,61 +195,23 @@ export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own
   );
 }
 
-function Record({ label, value, unit }: { label: string; value: string; unit: string }) {
+function PR({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+  const { colors } = useSettings();
   return (
-    <View style={{ flex: 1, alignItems: 'center', paddingVertical: 14, gap: 1 }}>
-      <T style={styles.recordValue}>
+    <View style={{ alignItems: 'center', flex: 1 }}>
+      <T v="h2" color={strong ? colors.primaryText : undefined}>
         {value}
-        {value !== '—' ? <T v="caption" muted style={{ fontWeight: '700' }}>{` ${unit}`}</T> : null}
       </T>
-      <T v="caption" muted style={{ fontWeight: '700' }}>
+      <T v="caption" muted>
         {label}
       </T>
     </View>
   );
 }
 
-function Count({ icon, n, label }: { icon: 'videocam-outline' | 'heart-outline' | 'trophy-outline'; n: number; label: string }) {
-  const { colors } = useSettings();
-  return (
-    <View accessible accessibilityLabel={`${label}: ${n}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-      <Ionicons name={icon} size={15} color={colors.textMuted} />
-      <T v="small" muted style={{ fontWeight: '700', fontVariant: ['tabular-nums'] }}>
-        {n}
-      </T>
-    </View>
-  );
-}
-
-function Meta({ label, value }: { label: string; value: string }) {
-  const { colors } = useSettings();
-  return (
-    <T v="caption" muted style={{ fontWeight: '600' }}>
-      {label}{' '}
-      <T v="caption" color={colors.text} style={{ fontWeight: '800' }}>
-        {value}
-      </T>
-    </T>
-  );
-}
-
 const styles = StyleSheet.create({
-  card: { borderRadius: 18, borderCurve: 'continuous', overflow: 'hidden' },
-  recordValue: { fontSize: 22, lineHeight: 27, fontWeight: '800', letterSpacing: -0.5, fontVariant: ['tabular-nums'] },
-  sinclair: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 6,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
-  sinclairLabel: { fontWeight: '800', letterSpacing: 1.5 },
-  sinclairValue: { fontSize: 28, lineHeight: 32, fontWeight: '800', letterSpacing: -0.8, fontVariant: ['tabular-nums'] },
   gridHeader: {
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
+    justifyContent: 'center',
     paddingVertical: 10,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
