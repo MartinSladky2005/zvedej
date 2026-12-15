@@ -8,11 +8,11 @@ import { ageGroupLabel, formatCategory, sinclairTotal } from '../../lib/categori
 import { getClub } from '../../lib/clubs';
 import { formatMonth } from '../../lib/date';
 import type { ChallengeVideo, Profile } from '../../lib/types';
-import { formatBodyweight, formatNumber, formatWeight } from '../../lib/units';
+import { formatBodyweight, formatNumber, toDisplay } from '../../lib/units';
 import { useSettings } from '../../providers/SettingsProvider';
-import { BLUE, radius } from '../../lib/theme';
+import { BLUE, FLAG, FONTS } from '../../lib/theme';
 import { ClubBadge } from '../ClubBadge';
-import { Avatar, Banner, Button, Card, Chip, Empty, Row, Stat, T } from '../ui';
+import { Avatar, Banner, Button, Empty, Row, T } from '../ui';
 import { SocialActions } from './SocialActions';
 
 export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own: boolean; onRefresh?: () => Promise<void> }) {
@@ -27,6 +27,12 @@ export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own
   const sinclair =
     total && profile.gender && profile.bodyweight ? sinclairTotal(profile.gender, profile.bodyweight, Math.round(total)) : null;
   const tile = Math.floor((width - 4) / 3);
+  const category = [
+    profile.ageGroup ? ageGroupLabel(profile.ageGroup, profile.gender, settings.lang) : null,
+    profile.weightCategory ? formatCategory(profile.weightCategory) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
   const incomplete = own && (!profile.clubId || !profile.weightCategory || !profile.prSnatch);
 
   const load = useCallback(async () => {
@@ -65,99 +71,89 @@ export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own
         />
       }
     >
-      <View style={{ padding: 16, gap: 12 }}>
-        <Row gap={18}>
-          <Avatar uri={profile.avatarUrl} name={name} size={86} ring />
-          <Row style={{ flex: 1, justifyContent: 'space-around' }} gap={0}>
-            <Stat value={stats.videos} label={t('pr.videos')} />
-            <Stat value={stats.likes} label={t('pr.likes')} />
-            <Stat value={stats.wins} label={t('pr.wins')} />
-          </Row>
-        </Row>
-        <View style={{ gap: 2 }}>
-          <T v="h3">{name || '—'}</T>
-          {profile.motto ? (
-            // úvodní uvozovka visí do okraje, takže text lícuje se jménem nad ním
-            <View>
-              <T aria-hidden style={{ fontStyle: 'italic', position: 'absolute', left: -7 }}>
-                „
+      <View style={{ padding: 16, gap: 18 }}>
+        {/* plakát: zkosený červený pruh s modrým klínem, jméno velkými písmeny */}
+        <View style={styles.poster}>
+          <View style={styles.posterWedge} />
+          <View style={styles.posterBody}>
+            <View style={{ flex: 1, gap: 8 }}>
+              <T style={styles.posterName} color="#FFF" numberOfLines={3}>
+                {(profile.firstName || '—').toUpperCase()}
+                {profile.lastName ? `\n${profile.lastName.toUpperCase()}` : ''}
               </T>
-              <T style={{ fontStyle: 'italic' }}>{profile.motto}“</T>
-            </View>
-          ) : null}
-        </View>
-        <Row style={{ flexWrap: 'wrap' }} gap={6}>
-          {club && (
-            <Pressable
-              onPress={() => router.push(`/club/${club.id}`)}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 7,
-                paddingLeft: 6,
-                paddingRight: 12,
-                paddingVertical: 5,
-                borderRadius: radius.pill,
-                borderWidth: 1,
-                borderColor: colors.border,
-                backgroundColor: colors.surface,
-              }}
-            >
-              <ClubBadge club={club} size={22} />
-              <T style={{ fontWeight: '600', fontSize: 13 }}>{club.name}</T>
-            </Pressable>
-          )}
-          {profile.ageGroup && (
-            <Chip icon="people-outline" label={ageGroupLabel(profile.ageGroup, profile.gender, settings.lang)} />
-          )}
-          {profile.weightCategory && <Chip icon="scale-outline" label={formatCategory(profile.weightCategory)} />}
-        </Row>
-        {own && (
-          <Row>
-            <Button
-              kind="secondary"
-              small
-              title={t('pr.edit')}
-              icon="create-outline"
-              style={{ flex: 1 }}
-              onPress={() => router.push('/profile-edit')}
-            />
-          </Row>
-        )}
-        {!own && <SocialActions userId={profile.id} />}
-        {incomplete && <Banner text={t('pr.completeProfile')} />}
-
-        <Card>
-          <T v="label" muted>
-            {t('pr.prs')}
-          </T>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <PR label={t('pr.snatch')} value={formatWeight(profile.prSnatch, settings.unit)} />
-            <PR label={t('pr.cj')} value={formatWeight(profile.prCleanJerk, settings.unit)} />
-            <PR label={t('pr.total')} value={formatWeight(total, settings.unit)} strong />
-          </Row>
-          {sinclair !== null && (
-            <Row style={{ justifyContent: 'center', gap: 22, flexWrap: 'wrap', marginTop: 4 }}>
-              <T v="small" muted style={{ textAlign: 'center' }}>
-                {t('pr.sinclair')}:{' '}
-                <T v="small" style={{ fontWeight: '800' }}>
-                  {formatNumber(sinclair, 2)}
+              {club ? (
+                <Pressable onPress={() => router.push(`/club/${club.id}`)} hitSlop={6} style={styles.posterClub}>
+                  <ClubBadge club={club} size={24} />
+                  <T style={styles.posterMeta} color="#FFF" numberOfLines={1}>
+                    {club.name.toUpperCase()}
+                  </T>
+                </Pressable>
+              ) : null}
+              {category ? (
+                <T style={[styles.posterMeta, { opacity: 0.85 }]} color="#FFF" numberOfLines={1}>
+                  {category.toUpperCase()}
                 </T>
-              </T>
-              <T v="small" muted style={{ textAlign: 'center' }}>
-                {t('pr.bodyweight')}:{' '}
-                <T v="small" style={{ fontWeight: '800' }}>
+              ) : null}
+            </View>
+            <View style={styles.posterAvatar}>
+              <Avatar uri={profile.avatarUrl} name={name} size={72} />
+            </View>
+          </View>
+        </View>
+
+        {profile.motto ? (
+          <T muted style={{ fontStyle: 'italic', textAlign: 'center' }}>
+            „{profile.motto}“
+          </T>
+        ) : null}
+
+        {/* rekordy mezi dvěma silnými linkami */}
+        <View>
+          <View style={[styles.lines, { borderColor: colors.text }]}>
+            <Lift label={t('pr.snatch')} value={profile.prSnatch} />
+            <View style={[styles.vsep, { backgroundColor: colors.border }]} />
+            <Lift label={t('pr.cj')} value={profile.prCleanJerk} />
+            <View style={[styles.vsep, { backgroundColor: colors.border }]} />
+            <Lift label={t('pr.total')} value={total} />
+          </View>
+          {sinclair !== null ? (
+            <Row style={styles.sinclairRow}>
+              <View style={{ gap: 2 }}>
+                <T style={styles.kicker} color={colors.text}>
+                  {t('pr.sinclair').toUpperCase()}
+                </T>
+                <T v="caption" muted>
                   {formatBodyweight(profile.bodyweight, settings.unit)}
                 </T>
+              </View>
+              <T style={styles.sinclairValue} color={colors.accentText}>
+                {formatNumber(sinclair, 1)}
               </T>
             </Row>
-          )}
-        </Card>
+          ) : null}
+        </View>
+
+        {own ? (
+          <Button
+            kind="secondary"
+            small
+            title={t('pr.edit')}
+            icon="create-outline"
+            onPress={() => router.push('/profile-edit')}
+          />
+        ) : (
+          <SocialActions userId={profile.id} />
+        )}
+        {incomplete && <Banner text={t('pr.completeProfile')} />}
       </View>
 
       <Row style={[styles.gridHeader, { borderColor: colors.border }]}>
-        <Ionicons name="grid-outline" size={18} color={colors.text} />
         <T v="label">{own ? t('pr.myVideos') : t('pr.videos')}</T>
+        <Row gap={12}>
+          <Count icon="videocam-outline" n={stats.videos} label={t('pr.videos')} />
+          <Count icon="heart-outline" n={stats.likes} label={t('pr.likes')} />
+          {stats.wins > 0 && <Count icon="trophy-outline" n={stats.wins} label={t('pr.wins')} />}
+        </Row>
       </Row>
       {videos.length === 0 ? (
         <Empty icon="videocam-outline" text={t('pr.noVideos')} />
@@ -195,23 +191,92 @@ export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own
   );
 }
 
-function PR({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
-  const { colors } = useSettings();
+/** číslo rekordu – kurzíva jako na plakátu (zkosením, ať funguje i s vlastním písmem na iOS) */
+function Lift({ label, value }: { label: string; value: number | null | undefined }) {
+  const { settings, colors } = useSettings();
   return (
-    <View style={{ alignItems: 'center', flex: 1 }}>
-      <T v="h2" color={strong ? colors.primaryText : undefined}>
-        {value}
+    <View style={{ flex: 1, alignItems: 'center', paddingVertical: 10, gap: 2 }}>
+      <T style={styles.liftValue} color={colors.text}>
+        {value ? formatNumber(toDisplay(value, settings.unit), 0) : '—'}
       </T>
-      <T v="caption" muted>
-        {label}
+      <T style={styles.kickerSmall} muted>
+        {label.toUpperCase()}
       </T>
     </View>
   );
 }
 
+function Count({ icon, n, label }: { icon: 'videocam-outline' | 'heart-outline' | 'trophy-outline'; n: number; label: string }) {
+  const { colors } = useSettings();
+  return (
+    <View accessible accessibilityLabel={`${label}: ${n}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+      <Ionicons name={icon} size={15} color={colors.textMuted} />
+      <T v="small" muted style={{ fontWeight: '700', fontVariant: ['tabular-nums'] }}>
+        {n}
+      </T>
+    </View>
+  );
+}
+
+const SKEW = '-3deg';
+const ITALIC = [{ skewX: '-9deg' }] as const;
+
 const styles = StyleSheet.create({
+  poster: {
+    backgroundColor: FLAG.red,
+    borderRadius: 8,
+    borderCurve: 'continuous',
+    overflow: 'hidden',
+    transform: [{ skewY: SKEW }],
+    marginVertical: 8,
+  },
+  posterWedge: {
+    position: 'absolute',
+    top: -20,
+    bottom: -20,
+    right: -40,
+    width: 150,
+    backgroundColor: FLAG.blue,
+    transform: [{ skewX: '-18deg' }],
+  },
+  posterBody: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 18,
+    paddingLeft: 18,
+    paddingRight: 16,
+    transform: [{ skewY: '3deg' }],
+  },
+  posterName: { fontFamily: FONTS.black, fontSize: 30, lineHeight: 31, letterSpacing: -0.8 },
+  posterClub: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start' },
+  posterMeta: { fontFamily: FONTS.bold, fontSize: 11.5, letterSpacing: 1.6 },
+  posterAvatar: { borderRadius: 40, borderWidth: 3, borderColor: '#FFF' },
+  lines: { flexDirection: 'row', borderTopWidth: 3, borderBottomWidth: 3 },
+  vsep: { width: StyleSheet.hairlineWidth, marginVertical: 10 },
+  liftValue: {
+    fontFamily: FONTS.black,
+    fontSize: 30,
+    lineHeight: 36,
+    letterSpacing: -1,
+    fontVariant: ['tabular-nums'],
+    transform: ITALIC,
+  },
+  kicker: { fontFamily: FONTS.bold, fontSize: 12, letterSpacing: 2 },
+  kickerSmall: { fontFamily: FONTS.bold, fontSize: 10.5, letterSpacing: 1.4 },
+  sinclairRow: { justifyContent: 'space-between', alignItems: 'center', paddingTop: 12 },
+  sinclairValue: {
+    fontFamily: FONTS.black,
+    fontSize: 40,
+    lineHeight: 46,
+    letterSpacing: -1.5,
+    fontVariant: ['tabular-nums'],
+    transform: ITALIC,
+    paddingRight: 4,
+  },
   gridHeader: {
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
     paddingVertical: 10,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
