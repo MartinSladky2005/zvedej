@@ -39,3 +39,29 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Projekt Zvedej – pravidla od majitele
+
+- **Komunikuj česky.** Odpovědi, popisy změn i texty v aplikaci (cs/sk/en překlady v `src/lib/i18n.ts`).
+- **Všechny změny commitni a pushni rovnou do `main`** (majitel to výslovně povolil). Push do main spustí `.github/workflows/deploy-web.yml`, který web nasadí na GitHub Pages: https://martinsladky2005.github.io/zvedej/. Nasazení ověříš tak, že `git log -1 --format=%s origin/gh-pages` obsahuje `Deploy <krátký sha>`.
+- **Nenavrhuj Figmu.** Návrhy vzhledu dělej jako HTML makety vyrenderované přes Playwright do PNG (ukládají se do `docs/navrhy/`) a pošli je jako obrázek.
+- **Majitel používá webovou verzi (PWA) přidanou na plochu iPhonu.** Vše musí fungovat v Safari na iOS. Po nasazení se změna projeví po zavření a znovuotevření aplikace.
+- Při návrzích vzhledu raději nabídni víc variant a nech majitele vybrat, než abys hádal. Aplikace je světlá (bílá) s barvami české vlajky (modrá `#11457E`, červená `#D7141A`).
+
+## Backend
+
+- Supabase projekt „Zvedej!“ (id `garpwfoocaolslxargee`). Migrace v `supabase/migrations/`, edge funkce v `supabase/functions/`.
+- Správci aplikace (`profiles.is_admin = true`): Martin Sladký a Martin Vejvoda. Správce může ve výzvě skrýt video (`admin_remove_video`).
+- Web Push: VAPID klíče jsou v Supabase Vault. Soukromý klíč nikdy nečti, nevypisuj ani nepřenášej.
+
+## Ověření před pushnutím
+
+1. `npx tsc --noEmit`
+2. `npx expo lint` (pozor na pravidla react-hooks/set-state-in-effect a react-hooks/refs)
+3. `npx jest`
+4. U změn vzhledu screenshot přes Playwright (viewport 390×844):
+   - `CI=1 npx expo start --web --port 8099`
+   - demo přihlášení: „Vyzkoušet bez účtu (demo)“ → „Souhlasím“ → „Přeskočit“
+   - záložky: `[role=tab][aria-label="Profil"]:visible`
+
+`expo start` upravuje `tsconfig.json`, po ukončení serveru proto spusť `git checkout tsconfig.json` (a server ukonči přes `pkill -f "expo start"`).
