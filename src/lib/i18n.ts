@@ -249,7 +249,6 @@ const cs = {
   'pr.myVideos': 'Moje videa z výzvy',
   'pr.noVideos': 'Zatím žádná videa. Nahrát je můžeš ve výzvě Vzpěrač měsíce.',
   'pr.completeProfile': 'Doplň si profil – klub, kategorii a osobáky.',
-  'pr.categoryAuto': 'Navrhnout podle hmotnosti',
 
   // nastavení
   'st.appearance': 'Vzhled',
@@ -1350,7 +1349,6 @@ const en: Dict = {
   'pr.myVideos': 'My challenge videos',
   'pr.noVideos': 'No videos yet. You can upload them in the Lifter of the Month challenge.',
   'pr.completeProfile': 'Complete your profile – club, category and PRs.',
-  'pr.categoryAuto': 'Suggest from bodyweight',
   'st.appearance': 'Appearance',
   'st.theme': 'Mode',
   'st.theme.system': 'System',
@@ -2447,7 +2445,6 @@ const sk: Dict = {
   'pr.myVideos': 'Moje videá z výzvy',
   'pr.noVideos': 'Zatiaľ žiadne videá. Nahrať ich môžeš vo výzve Vzpierač mesiaca.',
   'pr.completeProfile': 'Doplň si profil – klub, kategóriu a osobáky.',
-  'pr.categoryAuto': 'Navrhnúť podľa hmotnosti',
   'st.appearance': 'Vzhľad',
   'st.theme': 'Režim',
   'st.theme.system': 'Systém',

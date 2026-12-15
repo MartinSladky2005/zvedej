@@ -59,6 +59,12 @@ export default function ProfileEdit() {
 
   if (!p || !session) return null;
   const set = (patch: Partial<Profile>) => setP({ ...p, ...patch });
+  // po změně hmotnosti, pohlaví nebo věkové skupiny se váhovka vybere sama (např. 84 kg → 85 kg); ručně jde přepnout
+  const setAuto = (patch: Partial<Profile>) => {
+    const next = { ...p, ...patch };
+    if (next.gender && next.bodyweight) next.weightCategory = categoryForBodyweight(next.gender, next.ageGroup, next.bodyweight);
+    setP(next);
+  };
   const groups = eligibleAgeGroups(p.birthYear);
   const cats = p.gender ? categoriesFor(p.gender, p.ageGroup) : [];
 
@@ -189,7 +195,7 @@ export default function ProfileEdit() {
                 key={g}
                 label={g === 'M' ? t('pr.male') : t('pr.female')}
                 on={p.gender === g}
-                onPress={() => set({ gender: g, weightCategory: null })}
+                onPress={() => setAuto({ gender: g, weightCategory: null })}
               />
             ))}
           </Row>
@@ -204,7 +210,7 @@ export default function ProfileEdit() {
                 label={ageGroupLabel(g, p.gender, settings.lang)}
                 on={p.ageGroup === g}
                 onPress={() =>
-                  set({
+                  setAuto({
                     ageGroup: g as AgeGroupId,
                     // dorost má jiné kategorie – nevalidní kategorii zrušíme
                     weightCategory:
@@ -217,20 +223,9 @@ export default function ProfileEdit() {
             ))}
           </Row>
 
-          <Row style={{ justifyContent: 'space-between' }}>
-            <T v="label" muted>
-              {t('pr.weightCategory')}
-            </T>
-            {p.gender && p.bodyweight && (
-              <Button
-                small
-                kind="ghost"
-                icon="scale-outline"
-                title={t('pr.categoryAuto')}
-                onPress={() => set({ weightCategory: categoryForBodyweight(p.gender!, p.ageGroup, p.bodyweight!) })}
-              />
-            )}
-          </Row>
+          <T v="label" muted>
+            {t('pr.weightCategory')}
+          </T>
           {p.gender ? (
             <Row style={{ flexWrap: 'wrap' }} gap={6}>
               {cats.map((c) => (
@@ -296,7 +291,7 @@ export default function ProfileEdit() {
             style={{ alignSelf: 'stretch' }}
             onPress={() => {
               const eligible = eligibleAgeGroups(year);
-              set({
+              setAuto({
                 birthYear: year,
                 ageGroup: p.ageGroup && eligible.includes(p.ageGroup) ? p.ageGroup : suggestAgeGroup(year),
               });
@@ -313,7 +308,7 @@ export default function ProfileEdit() {
         min={30}
         decimals
         onClose={() => setBwSheet(false)}
-        onSave={(bodyweight) => set({ bodyweight })}
+        onSave={(bodyweight) => setAuto({ bodyweight })}
         onClear={() => set({ bodyweight: null })}
       />
     </Screen>
