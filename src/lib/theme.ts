@@ -102,6 +102,19 @@ export const darkPalette: Palette = {
   other: '#8B93A0',
 };
 
+/** tmavě modrá „sportovní“ paleta – profil je v ní vždy, ve světlém i tmavém režimu */
+export const sportPalette: Palette = {
+  ...darkPalette,
+  bg: '#08172C',
+  surface: '#10233D',
+  surfaceAlt: '#16304F',
+  border: '#1E3555',
+  text: '#F3F6FA',
+  textMuted: '#8FA3BE',
+  primarySoft: '#16304F',
+  tabBar: '#0B1C33',
+};
+
 /** Písmo Plus Jakarta Sans (zaoblené, dobře čitelné) pro nadpisy, čísla a tlačítka; běžné věty a odstavce mají systémové písmo */
 export const FONTS = {
   black: 'PlusJakartaSans_800ExtraBold',

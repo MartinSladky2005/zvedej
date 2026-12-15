@@ -87,63 +87,60 @@ export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own
       <View style={{ paddingHorizontal: 16, paddingTop: 18, paddingBottom: 16, gap: 16 }}>
         {/* kdo jsem */}
         <Row gap={14} style={{ alignItems: 'center' }}>
-          <Avatar uri={profile.avatarUrl} name={name} size={76} ring />
-          <View style={{ flex: 1, gap: 3 }}>
+          <Avatar uri={profile.avatarUrl} name={name} size={64} />
+          <View style={{ flex: 1, gap: 2 }}>
             <T v="h2" numberOfLines={2}>
               {name || '—'}
             </T>
-            {club ? (
-              <Pressable onPress={() => router.push(`/club/${club.id}`)} hitSlop={6}>
-                <T v="small" color={colors.primaryText} style={{ fontWeight: '700' }} numberOfLines={1}>
+            <T v="small" muted style={{ fontWeight: '600' }} numberOfLines={1}>
+              {club ? (
+                <T
+                  v="small"
+                  color={colors.primaryText}
+                  style={{ fontWeight: '700' }}
+                  onPress={() => router.push(`/club/${club.id}`)}
+                >
                   {club.name}
                 </T>
-              </Pressable>
-            ) : null}
-            {category ? (
-              <T v="small" muted style={{ fontWeight: '600' }} numberOfLines={1}>
-                {category}
-              </T>
-            ) : null}
+              ) : null}
+              {club && category ? ' · ' : ''}
+              {category}
+            </T>
           </View>
         </Row>
         {profile.motto ? (
-          <T muted style={{ fontStyle: 'italic', marginTop: -4 }}>
+          <T muted style={{ fontStyle: 'italic', marginTop: -6 }}>
             „{profile.motto}“
           </T>
         ) : null}
 
-        {/* rekordy + Sinclair jako jeden celek */}
-        <View style={{ gap: 8 }}>
-          <View style={[styles.records, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        {/* osobní rekordy a z nich spočítaný Sinclair */}
+        <View style={[styles.card, { backgroundColor: colors.surface }]}>
+          <Row>
             <Record label={t('pr.snatch')} value={kg(profile.prSnatch)} unit={settings.unit} />
-            <View style={[styles.sep, { backgroundColor: colors.border }]} />
             <Record label={t('pr.cj')} value={kg(profile.prCleanJerk)} unit={settings.unit} />
-            <View style={[styles.sep, { backgroundColor: colors.border }]} />
-            <Record label={t('pr.total')} value={kg(total)} unit={settings.unit} strong />
-          </View>
-
+            <Record label={t('pr.total')} value={kg(total)} unit={settings.unit} />
+          </Row>
           {sinclair !== null ? (
-            <View style={[styles.sinclair, { backgroundColor: INK }]}>
-              <View style={{ gap: 2 }}>
-                <T v="label" color="rgba(255,255,255,0.7)">
-                  {t('pr.sinclair')}
+            <Row style={[styles.sinclair, { borderColor: colors.border }]}>
+              <View style={{ gap: 1 }}>
+                <T v="caption" color={colors.accentText} style={styles.sinclairLabel}>
+                  {t('pr.sinclair').toUpperCase()}
                 </T>
-                <T style={styles.sinclairValue} color="#FFF">
-                  {formatNumber(sinclair, 1)}
-                </T>
+                <T style={styles.sinclairValue}>{formatNumber(sinclair, 1)}</T>
               </View>
-              <View style={{ alignItems: 'flex-end', gap: 4 }}>
-                <Meta label={t('pr.sinclairCoef')} value={formatNumber(sinclairCoefficient(profile.gender!, profile.bodyweight!), 3)} />
+              <View style={{ alignItems: 'flex-end', gap: 3 }}>
+                <Meta
+                  label={t('pr.sinclairCoef')}
+                  value={formatNumber(sinclairCoefficient(profile.gender!, profile.bodyweight!), 3)}
+                />
                 <Meta label={t('pr.bodyweightShort')} value={formatBodyweight(profile.bodyweight, settings.unit)} />
               </View>
-            </View>
+            </Row>
           ) : own && total ? (
-            <Pressable
-              onPress={() => router.push('/profile-edit')}
-              style={[styles.sinclairEmpty, { borderColor: colors.border }]}
-            >
-              <T v="label" muted style={{ flex: 1 }}>
-                {t('pr.sinclair')}
+            <Pressable onPress={() => router.push('/profile-edit')} style={[styles.sinclair, { borderColor: colors.border }]}>
+              <T v="caption" color={colors.accentText} style={[styles.sinclairLabel, { flex: 1 }]}>
+                {t('pr.sinclair').toUpperCase()}
               </T>
               <T v="small" color={colors.primaryText} style={{ fontWeight: '700' }}>
                 {t('pr.sinclairMissing')}
@@ -222,19 +219,15 @@ export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own
   );
 }
 
-/** tmavě modrá závodní karta (stejná ve světlém i tmavém režimu) */
-const INK = '#0A3666';
-
-function Record({ label, value, unit, strong }: { label: string; value: string; unit: string; strong?: boolean }) {
-  const { colors } = useSettings();
+function Record({ label, value, unit }: { label: string; value: string; unit: string }) {
   return (
-    <View style={{ flex: 1, alignItems: 'center', paddingVertical: 12, gap: 2 }}>
+    <View style={{ flex: 1, alignItems: 'center', paddingVertical: 14, gap: 1 }}>
+      <T style={styles.recordValue}>
+        {value}
+        {value !== '—' ? <T v="caption" muted style={{ fontWeight: '700' }}>{` ${unit}`}</T> : null}
+      </T>
       <T v="caption" muted style={{ fontWeight: '700' }}>
         {label}
-      </T>
-      <T style={styles.recordValue} color={strong ? colors.primaryText : colors.text}>
-        {value}
-        {value !== '—' ? <T v="small" muted style={{ fontWeight: '700' }}>{` ${unit}`}</T> : null}
       </T>
     </View>
   );
@@ -253,10 +246,11 @@ function Count({ icon, n, label }: { icon: 'videocam-outline' | 'heart-outline' 
 }
 
 function Meta({ label, value }: { label: string; value: string }) {
+  const { colors } = useSettings();
   return (
-    <T v="caption" color="rgba(255,255,255,0.6)" style={{ fontWeight: '600' }}>
+    <T v="caption" muted style={{ fontWeight: '600' }}>
       {label}{' '}
-      <T v="caption" color="#FFF" style={{ fontWeight: '800' }}>
+      <T v="caption" color={colors.text} style={{ fontWeight: '800' }}>
         {value}
       </T>
     </T>
@@ -264,36 +258,19 @@ function Meta({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  records: {
-    flexDirection: 'row',
-    alignItems: 'stretch',
-    borderRadius: 16,
-    borderCurve: 'continuous',
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-  sep: { width: StyleSheet.hairlineWidth, marginVertical: 12 },
-  recordValue: { fontSize: 24, lineHeight: 29, fontWeight: '800', letterSpacing: -0.5, fontVariant: ['tabular-nums'] },
+  card: { borderRadius: 18, borderCurve: 'continuous', overflow: 'hidden' },
+  recordValue: { fontSize: 22, lineHeight: 27, fontWeight: '800', letterSpacing: -0.5, fontVariant: ['tabular-nums'] },
   sinclair: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 14,
-    paddingHorizontal: 18,
-    borderRadius: 16,
-    borderCurve: 'continuous',
-  },
-  sinclairValue: { fontSize: 34, lineHeight: 38, fontWeight: '800', letterSpacing: -1, fontVariant: ['tabular-nums'] },
-  sinclairEmpty: {
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: 6,
     paddingVertical: 12,
     paddingHorizontal: 16,
-    borderRadius: 16,
-    borderCurve: 'continuous',
-    borderWidth: 1,
-    borderStyle: 'dashed',
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
+  sinclairLabel: { fontWeight: '800', letterSpacing: 1.5 },
+  sinclairValue: { fontSize: 28, lineHeight: 32, fontWeight: '800', letterSpacing: -0.8, fontVariant: ['tabular-nums'] },
   gridHeader: {
     justifyContent: 'space-between',
     paddingHorizontal: 16,

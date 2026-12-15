@@ -4,7 +4,7 @@ import * as Haptics from 'expo-haptics';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Appearance, Platform } from 'react-native';
 import { LOCALES, translate, type Lang, type TKey } from '../lib/i18n';
-import { darkPalette, lightPalette, type Palette } from '../lib/theme';
+import { darkPalette, lightPalette, sportPalette, type Palette } from '../lib/theme';
 import type { RestSound } from '../lib/restSound';
 import { setDecimalSeparator, type Unit } from '../lib/units';
 
@@ -125,6 +125,13 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     [settings, ready, update, isDark],
   );
 
+  return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
+}
+
+/** Část obrazovky ve vlastní (tmavé) paletě – např. profil. */
+export function SportTheme({ children }: { children: React.ReactNode }) {
+  const parent = useSettings();
+  const value = useMemo<Ctx>(() => ({ ...parent, colors: sportPalette, isDark: true }), [parent]);
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }
 
