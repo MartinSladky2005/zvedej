@@ -223,7 +223,9 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
     overflow: 'hidden',
     transform: [{ skewY: SKEW }],
-    marginVertical: 8,
+    // pruh je posunutý o 10 výš než texty (marginTop -2 místo 8, víc místa nahoře v posterBody)
+    marginTop: -2,
+    marginBottom: 18,
   },
   posterWedge: {
     position: 'absolute',
@@ -238,7 +240,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingVertical: 18,
+    paddingTop: 28,
+    paddingBottom: 8,
     paddingLeft: 18,
     paddingRight: 16,
     transform: [{ skewY: '3deg' }],
