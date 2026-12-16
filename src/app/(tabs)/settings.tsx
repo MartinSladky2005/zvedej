@@ -226,6 +226,13 @@ export default function SettingsScreen() {
               toggle={profile?.showBodyweight ?? false}
               onToggle={(showBodyweight) => saveProfile({ showBodyweight }).catch(() => {})}
             />
+            <ListItem
+              icon="radio-button-on-outline"
+              title={t('soc.showActivity')}
+              subtitle={t('soc.showActivityHint')}
+              toggle={profile?.showActivity ?? true}
+              onToggle={(showActivity) => saveProfile({ showActivity }).catch(() => {})}
+            />
             <ListItem icon="ban-outline" title={t('safety.blockedUsers')} onPress={() => router.push('/blocked')} />
           </ListGroup>
 

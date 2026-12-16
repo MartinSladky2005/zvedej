@@ -865,6 +865,15 @@ export function createDemoBackend(): Backend {
       if (!me) return 0;
       return (await messageRows(me)).filter((m) => m.recipientId === me && !m.readAt).length;
     },
+    async touchPresence() {},
+    async presence(userIds) {
+      // v demu je první přítel „aktivní teď“, ostatní byli aktivní před chvílí
+      const now = Date.now();
+      return Object.fromEntries(userIds.map((id, i) => [id, new Date(now - i * 23 * 60000).toISOString()]));
+    },
+    typingChannel() {
+      return { send() {}, close() {} };
+    },
     async inbox(): Promise<InboxSummary> {
       const me = (await session())?.userId;
       if (!me) return { unread: 0, requests: 0, lastMessage: null, lastRequest: null };
@@ -1016,7 +1025,8 @@ export function createDemoBackend(): Backend {
           createdAt: l.createdAt,
           maxes: d?.maxes ?? {},
           recentWellness: d?.wellnessShareCoach ? (d.wellness ?? []) : [],
-          planWeekdays: l.status === 'accepted' && d ? Array.from(new Set((activePlan(d)?.days ?? []).flatMap((x) => x.weekdays))) : [],
+          planWeekdays:
+            l.status === 'accepted' && d ? Array.from(new Set((activePlan(d)?.days ?? []).flatMap((x) => x.weekdays))) : [],
           recentLogs: (d?.logs ?? [])
             .filter((x) => x.date >= from)
             .map((x) => (l.shareBodyweight ? x : { ...x, bodyweight: null })),

@@ -11,6 +11,8 @@ import { confirm, notify } from '../../lib/dialog';
 import { useBottomInset } from '../../lib/insets';
 import { radius, rounded } from '../../lib/theme';
 import type { FriendStatus, Message, Profile } from '../../lib/types';
+import { activityLabel, isOnline } from '../../lib/presence';
+import { usePresence } from '../../hooks/usePresence';
 import { useSettings } from '../../providers/SettingsProvider';
 import { GuestGate } from '../../components/GuestGate';
 import { useAuth } from '../../providers/AuthProvider';
@@ -38,6 +40,38 @@ function ChatScreenInner() {
   const [report, setReport] = useState<ReportTarget | null>(null);
   const listRef = useRef<FlatList<Message>>(null);
   const onBlockedChange = useCallback((b: boolean) => setBlocked(b), []);
+  const { profile } = useAuth();
+  const seenAt = usePresence([id], profile?.showActivity !== false)[id];
+  // „píše…“ přes živý kanál; bez nového signálu zmizí po 6 s
+  const [typing, setTyping] = useState(false);
+  const typingChan = useRef<ReturnType<typeof api.typingChannel> | null>(null);
+  const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastTypingSent = useRef(0);
+  useEffect(() => {
+    const ch = api.typingChannel(id, (on) => {
+      if (typingTimer.current) clearTimeout(typingTimer.current);
+      setTyping(on);
+      if (on) typingTimer.current = setTimeout(() => setTyping(false), 6000);
+    });
+    typingChan.current = ch;
+    return () => {
+      ch.send(false);
+      ch.close();
+      typingChan.current = null;
+      if (typingTimer.current) clearTimeout(typingTimer.current);
+    };
+  }, [id]);
+  const onChangeText = (v: string) => {
+    setText(v);
+    const now = Date.now();
+    if (v.trim() && now - lastTypingSent.current > 2500) {
+      lastTypingSent.current = now;
+      typingChan.current?.send(true);
+    } else if (!v.trim() && lastTypingSent.current) {
+      lastTypingSent.current = 0;
+      typingChan.current?.send(false);
+    }
+  };
 
   // podržením cizí zprávy ji lze nahlásit
   const askReport = async (m: Message) => {
@@ -65,7 +99,14 @@ function ChatScreenInner() {
         const list = await api.listMessages(id);
         if (!alive) return;
         // rozeslané zprávy, které ještě čekají na server, se při obnovení neztratí
-        setMessages((prev) => [...list, ...prev.filter((m) => m.id.startsWith(PENDING) && !list.some((x) => x.body === m.body && x.senderId === m.senderId && x.createdAt >= m.createdAt))]);
+        setMessages((prev) => [
+          ...list,
+          ...prev.filter(
+            (m) =>
+              m.id.startsWith(PENDING) &&
+              !list.some((x) => x.body === m.body && x.senderId === m.senderId && x.createdAt >= m.createdAt),
+          ),
+        ]);
         if (list.some((m) => m.recipientId === me && !m.readAt)) api.markRead(id).catch(() => {});
       } catch {}
     };
@@ -92,6 +133,8 @@ function ChatScreenInner() {
     };
     setMessages((l) => [...l, temp]);
     setText('');
+    lastTypingSent.current = 0;
+    typingChan.current?.send(false);
     setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 50);
     try {
       const m = await api.sendMessage(id, body);
@@ -120,6 +163,10 @@ function ChatScreenInner() {
   };
 
   const theyWrote = messages.some((m) => m.senderId === id);
+  // potvrzení „Zobrazeno“ jen pod mou poslední zprávou, pokud po ní druhý nic nenapsal
+  const lastMine = [...messages].reverse().find((m) => m.senderId === me && !m.id.startsWith(PENDING));
+  const lastIsMine = !!lastMine && messages[messages.length - 1]?.senderId === me;
+  const activity = typing ? t('soc.typing') : activityLabel(seenAt, t);
   const name = user ? `${user.firstName} ${user.lastName}` : '';
 
   return (
@@ -129,10 +176,22 @@ function ChatScreenInner() {
         center={
           <Pressable onPress={() => router.push(`/user/${id}`)}>
             <Row gap={8}>
-              <Avatar uri={user?.avatarUrl} name={name} size={30} />
-              <T v="h3" numberOfLines={1}>
-                {name}
-              </T>
+              <Avatar uri={user?.avatarUrl} name={name} size={30} online={isOnline(seenAt)} />
+              <View style={{ flexShrink: 1 }}>
+                <T v="h3" numberOfLines={1}>
+                  {name}
+                </T>
+                {activity ? (
+                  <T
+                    v="caption"
+                    numberOfLines={1}
+                    color={typing ? colors.primaryText : isOnline(seenAt) ? colors.successText : colors.textMuted}
+                    style={{ fontWeight: '700', marginTop: -1 }}
+                  >
+                    {activity}
+                  </T>
+                ) : null}
+              </View>
             </Row>
           </Pressable>
         }
@@ -145,6 +204,28 @@ function ChatScreenInner() {
           keyExtractor={(m) => m.id}
           contentContainerStyle={{ padding: 16, gap: 8 }}
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
+          ListFooterComponent={
+            typing ? (
+              <View
+                accessibilityLabel={t('soc.typing')}
+                style={{
+                  alignSelf: 'flex-start',
+                  marginTop: 8,
+                  paddingHorizontal: 14,
+                  paddingVertical: 9,
+                  ...rounded(radius.lg),
+                  borderBottomLeftRadius: 4,
+                  backgroundColor: colors.surface,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                }}
+              >
+                <T muted style={{ fontSize: 18, lineHeight: 20, letterSpacing: 2, fontWeight: '800' }}>
+                  •••
+                </T>
+              </View>
+            ) : undefined
+          }
           ListHeaderComponent={
             <View style={{ gap: 8 }}>
               {status !== 'friends' && <Banner text={theyWrote ? t('soc.requestHint') : t('soc.notFriendHint')} />}
@@ -181,6 +262,7 @@ function ChatScreenInner() {
                 </Pressable>
                 <T v="caption" muted style={{ marginTop: 2, marginHorizontal: 6 }}>
                   {new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(new Date(item.createdAt))}
+                  {lastIsMine && item.id === lastMine?.id ? ` · ${item.readAt ? t('soc.seen') : t('soc.sent')}` : ''}
                 </T>
               </View>
             );
@@ -211,7 +293,7 @@ function ChatScreenInner() {
           >
             <TextInput
               value={text}
-              onChangeText={setText}
+              onChangeText={onChangeText}
               placeholder={t('soc.writeMessage')}
               placeholderTextColor={colors.textMuted}
               multiline

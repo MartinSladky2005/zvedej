@@ -50,8 +50,15 @@ export function InboxProvider({ children }: { children: React.ReactNode }) {
 
   const busy = useRef(false);
 
+  const lastTouch = useRef(0);
+
   const refresh = useCallback(() => {
     if (!uid || busy.current) return;
+    // „jsem v aplikaci“ pro aktivitu přátel – nejvýš jednou za minutu
+    if (Date.now() - lastTouch.current > 60000) {
+      lastTouch.current = Date.now();
+      api.touchPresence().catch(() => {});
+    }
     busy.current = true;
     api
       .inbox()

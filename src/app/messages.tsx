@@ -6,6 +6,9 @@ import { Avatar, Empty, Header, IconButton, Loading, Row, Screen, Segmented, T }
 import { api } from '../lib/api';
 import { useSession } from '../hooks/useSession';
 import type { Conversation } from '../lib/types';
+import { isOnline } from '../lib/presence';
+import { usePresence } from '../hooks/usePresence';
+import { useAuth } from '../providers/AuthProvider';
 import { useSettings } from '../providers/SettingsProvider';
 
 export default function MessagesScreen() {
@@ -26,6 +29,11 @@ export default function MessagesScreen() {
     return () => clearInterval(id);
   }, [load]);
 
+  const { profile } = useAuth();
+  const presence = usePresence(
+    (list ?? []).map((c) => c.user.id),
+    profile?.showActivity !== false,
+  );
   const inbox = (list ?? []).filter((c) => !c.isRequest);
   const requests = (list ?? []).filter((c) => c.isRequest);
   const shown = tab === 'inbox' ? inbox : requests;
@@ -71,7 +79,12 @@ export default function MessagesScreen() {
           renderItem={({ item }) => (
             <Pressable onPress={() => router.push(`/chat/${item.user.id}`)} style={{ paddingVertical: 8 }}>
               <Row gap={12}>
-                <Avatar uri={item.user.avatarUrl} name={`${item.user.firstName} ${item.user.lastName}`} size={52} />
+                <Avatar
+                  uri={item.user.avatarUrl}
+                  name={`${item.user.firstName} ${item.user.lastName}`}
+                  size={52}
+                  online={isOnline(presence[item.user.id])}
+                />
                 <View style={{ flex: 1 }}>
                   <Row style={{ justifyContent: 'space-between' }}>
                     <T style={{ fontSize: 16, fontWeight: item.unread ? '800' : '700', flex: 1 }} numberOfLines={1}>

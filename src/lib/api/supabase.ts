@@ -1,7 +1,7 @@
 import { clearLocalUserData } from '../localData';
 import 'react-native-url-polyfill/auto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 import { SUPABASE_ANON_KEY, SUPABASE_URL, WEB_URL } from '../config';
 import { ageOn } from '../age';
@@ -47,6 +47,7 @@ function mapProfile(r: Row): Profile {
     prCleanJerk: r.pr_clean_jerk === null || r.pr_clean_jerk === undefined ? null : Number(r.pr_clean_jerk),
     bodyweight: r.bodyweight === null || r.bodyweight === undefined ? null : Number(r.bodyweight),
     showBodyweight: !!r.show_bodyweight,
+    showActivity: r.show_activity ?? true,
     isPublic: r.is_public ?? true,
     isAdmin: !!r.is_admin,
     isCoach: !!r.is_coach,
@@ -70,6 +71,7 @@ function profileToRow(p: Partial<Profile>): Row {
     ['prSnatch', 'pr_snatch'],
     ['prCleanJerk', 'pr_clean_jerk'],
     ['showBodyweight', 'show_bodyweight'],
+    ['showActivity', 'show_activity'],
     ['isCoach', 'is_coach'],
     ['isPublic', 'is_public'],
   ];
@@ -285,7 +287,10 @@ export function createSupabaseBackend(): Backend {
       await sb.auth.refreshSession();
     },
     async resetPassword(email, captchaToken) {
-      const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { captchaToken: captchaToken ?? undefined, redirectTo: webRedirect() });
+      const { error } = await sb.auth.resetPasswordForEmail(email.trim(), {
+        captchaToken: captchaToken ?? undefined,
+        redirectTo: webRedirect(),
+      });
       if (error) throw error;
     },
     async signOut() {
@@ -623,6 +628,36 @@ export function createSupabaseBackend(): Backend {
         .eq('recipient_id', me)
         .is('read_at', null);
       return count ?? 0;
+    },
+    async touchPresence() {
+      await sb.rpc('touch_presence');
+    },
+    async presence(userIds) {
+      if (!userIds.length) return {};
+      const { data } = await sb.from('presence').select('user_id, last_seen_at').in('user_id', userIds);
+      return Object.fromEntries((data ?? []).map((r: Row) => [r.user_id, r.last_seen_at]));
+    },
+    typingChannel(userId, onTyping) {
+      let me: string | null = null;
+      let ch: RealtimeChannel | null = null;
+      let closed = false;
+      myId().then((id) => {
+        if (closed || !id) return;
+        me = id;
+        ch = sb.channel(`typing:${[id, userId].sort().join(':')}`, { config: { broadcast: { self: false } } });
+        ch.on('broadcast', { event: 'typing' }, ({ payload }) => {
+          if (payload?.from === userId) onTyping(!!payload.typing);
+        }).subscribe();
+      });
+      return {
+        send(typing) {
+          if (ch && me) ch.send({ type: 'broadcast', event: 'typing', payload: { from: me, typing } }).catch(() => {});
+        },
+        close() {
+          closed = true;
+          if (ch) sb.removeChannel(ch);
+        },
+      };
     },
     async inbox(): Promise<InboxSummary> {
       const empty: InboxSummary = { unread: 0, requests: 0, lastMessage: null, lastRequest: null };

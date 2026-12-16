@@ -259,7 +259,9 @@ export function SwapIcon({ name, size = 24, color }: { name: IconName; size?: nu
     return () => anim.stop();
   }, [name, c, p, reduce]);
   const blur = (from: number, to: number) =>
-    Platform.OS === 'web' && !reduce ? { filter: p.interpolate({ inputRange: [0, 1], outputRange: [`blur(${from}px)`, `blur(${to}px)`] }) } : null;
+    Platform.OS === 'web' && !reduce
+      ? { filter: p.interpolate({ inputRange: [0, 1], outputRange: [`blur(${from}px)`, `blur(${to}px)`] }) }
+      : null;
   const sc = (from: number, to: number) => (reduce ? 1 : p.interpolate({ inputRange: [0, 1], outputRange: [from, to] }));
   return (
     <View style={{ width: size, height: size }}>
@@ -267,7 +269,10 @@ export function SwapIcon({ name, size = 24, color }: { name: IconName; size?: nu
         <Animated.View
           style={[
             StyleSheet.absoluteFill,
-            { opacity: p.interpolate({ inputRange: [0, 0.6], outputRange: [1, 0], extrapolate: 'clamp' }), transform: [{ scale: sc(1, 0.5) }] },
+            {
+              opacity: p.interpolate({ inputRange: [0, 0.6], outputRange: [1, 0], extrapolate: 'clamp' }),
+              transform: [{ scale: sc(1, 0.5) }],
+            },
             blur(0, 4) as object,
           ]}
         >
@@ -276,7 +281,10 @@ export function SwapIcon({ name, size = 24, color }: { name: IconName; size?: nu
       )}
       <Animated.View
         style={[
-          { opacity: prev ? p.interpolate({ inputRange: [0.2, 1], outputRange: [0, 1], extrapolate: 'clamp' }) : 1, transform: [{ scale: prev ? sc(0.5, 1) : 1 }] },
+          {
+            opacity: prev ? p.interpolate({ inputRange: [0.2, 1], outputRange: [0, 1], extrapolate: 'clamp' }) : 1,
+            transform: [{ scale: prev ? sc(0.5, 1) : 1 }],
+          },
           prev ? (blur(4, 0) as object) : null,
         ]}
       >
@@ -486,7 +494,10 @@ export function Segmented<K extends string>({
 }) {
   const { colors, tap } = useSettings();
   const reduce = useReducedMotion();
-  const index = Math.max(0, options.findIndex((o) => o.key === value));
+  const index = Math.max(
+    0,
+    options.findIndex((o) => o.key === value),
+  );
   const [w, setW] = React.useState(0);
   const [x] = React.useState(() => new Animated.Value(0));
   const itemW = w > 0 ? (w - 6) / options.length : 0;
@@ -565,7 +576,17 @@ export function Chip({ label, on, onPress, icon }: { label: string; on?: boolean
 
 /* ------------------------------ Display ----------------------------- */
 
-export function Avatar({ uri, name, size = 44, ring }: { uri?: string | null; name?: string; size?: number; ring?: boolean }) {
+function AvatarImage({
+  uri,
+  name,
+  size = 44,
+  ring,
+}: {
+  uri?: string | null;
+  name?: string;
+  size?: number;
+  ring?: boolean;
+}) {
   const { colors } = useSettings();
   const initials = (name ?? '?')
     .split(' ')
@@ -593,6 +614,47 @@ export function Avatar({ uri, name, size = 44, ring }: { uri?: string | null; na
   return <View style={{ padding: 3, borderRadius: size, borderWidth: 2.5, borderColor: colors.primary }}>{inner}</View>;
 }
 
+export function Avatar({
+  online,
+  ...props
+}: {
+  uri?: string | null;
+  name?: string;
+  size?: number;
+  ring?: boolean;
+  /** zelená tečka vpravo dole – přítel je teď v aplikaci */
+  online?: boolean;
+}) {
+  if (!online) return <AvatarImage {...props} />;
+  const dot = Math.max(10, Math.round((props.size ?? 44) * 0.28));
+  return (
+    <View>
+      <AvatarImage {...props} />
+      <OnlineDot size={dot} />
+    </View>
+  );
+}
+
+function OnlineDot({ size }: { size: number }) {
+  const { colors } = useSettings();
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        right: 0,
+        bottom: 0,
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: '#31C55E',
+        borderWidth: Math.max(2, size * 0.18),
+        borderColor: colors.bg,
+      }}
+    />
+  );
+}
+
 export function Stat({ value, label }: { value: string | number; label: string }) {
   return (
     <View style={{ alignItems: 'center', minWidth: 56, flexShrink: 1 }}>
@@ -603,7 +665,6 @@ export function Stat({ value, label }: { value: string | number; label: string }
     </View>
   );
 }
-
 
 export function SectionTitle({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
   return (
@@ -836,8 +897,7 @@ export function Sheet({
     PanResponder.create({
       // úchyt a záhlaví patří jen panelu: dotyk se převezme hned (tlačítko zavřít uvnitř má přednost)
       onStartShouldSetPanResponder: () => !latest.current.fadeOnly,
-      onMoveShouldSetPanResponder: (_, g) =>
-        !latest.current.fadeOnly && Math.abs(g.dy) > 6 && Math.abs(g.dy) > Math.abs(g.dx),
+      onMoveShouldSetPanResponder: (_, g) => !latest.current.fadeOnly && Math.abs(g.dy) > 6 && Math.abs(g.dy) > Math.abs(g.dx),
       // chycení uprostřed pohybu: pokračuje se z místa, kde panel právě je
       onPanResponderGrant: () => y.stopAnimation(),
       onPanResponderMove: (_, g) => {
@@ -939,9 +999,7 @@ export function Skeleton({
   const { colors } = useSettings();
   const pulse = React.useContext(PulseContext);
   return (
-    <Animated.View
-      style={[{ width, height, ...rounded(r), backgroundColor: colors.surfaceAlt, opacity: pulse ?? 1 }, style]}
-    />
+    <Animated.View style={[{ width, height, ...rounded(r), backgroundColor: colors.surfaceAlt, opacity: pulse ?? 1 }, style]} />
   );
 }
 
@@ -980,7 +1038,19 @@ export function Loading({ rows = 3 }: { rows?: number }) {
     <SkeletonGroup>
       <View style={{ padding: 16, gap: 10 }}>
         {Array.from({ length: rows }, (_, i) => (
-          <View key={i} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
+          <View
+            key={i}
+            style={[
+              styles.card,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 12,
+              },
+            ]}
+          >
             <Skeleton width={44} height={44} r={22} />
             <View style={{ flex: 1, gap: 8 }}>
               <Skeleton width={i % 2 ? '55%' : '70%'} height={14} />
@@ -1054,12 +1124,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: radius.pill, borderCurve: 'continuous',
+    borderRadius: radius.pill,
+    borderCurve: 'continuous',
     borderWidth: 1,
   },
   group: { ...rounded(radius.lg), borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   listIcon: { width: 24, alignItems: 'center', justifyContent: 'center' },
-  sheet: { borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, ...(Platform.OS === 'web' ? null : { borderCurve: 'continuous' as const }), paddingTop: 8 },
+  sheet: {
+    borderTopLeftRadius: radius.sheet,
+    borderTopRightRadius: radius.sheet,
+    ...(Platform.OS === 'web' ? null : { borderCurve: 'continuous' as const }),
+    paddingTop: 8,
+  },
   grabberArea: { paddingTop: 2, paddingBottom: 12, alignItems: 'center' },
   grabber: { width: 40, height: 5, borderRadius: radius.pill },
 });

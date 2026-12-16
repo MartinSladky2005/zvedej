@@ -21,7 +21,9 @@ import type {
   ModerationNotice,
   MonthlyWinner,
   Profile,
-  TrainingData, IllegalCategory } from '../types';
+  TrainingData,
+  IllegalCategory,
+} from '../types';
 
 export interface Session {
   userId: string;
@@ -130,6 +132,12 @@ export interface Backend {
   markRead(userId: string): Promise<void>;
   unreadCount(): Promise<number>;
   inbox(): Promise<InboxSummary>;
+  /** zapíše „teď jsem v aplikaci“ (aktivita pro přátele) */
+  touchPresence(): Promise<void>;
+  /** kdy byli uživatelé naposledy aktivní – vrací jen přátele, kteří aktivitu sdílejí */
+  presence(userIds: string[]): Promise<Record<string, string>>;
+  /** živý kanál „píše…“ mezi mnou a druhým uživatelem */
+  typingChannel(userId: string, onTyping: (typing: boolean) => void): TypingChannel;
 
   // bezpečnost a moderace
   blockUser(userId: string): Promise<void>;
@@ -162,7 +170,12 @@ export interface Backend {
   coachTeam(): Promise<TeamMember[]>;
 
   /* push notifikace (mobilní aplikace přes Expo, web přes Web Push) */
-  registerPushToken(token: string, platform: 'ios' | 'android', lang: string, prefs: { coach: boolean; messages: boolean }): Promise<void>;
+  registerPushToken(
+    token: string,
+    platform: 'ios' | 'android',
+    lang: string,
+    prefs: { coach: boolean; messages: boolean },
+  ): Promise<void>;
   unregisterPushToken(token: string): Promise<void>;
   /** odběr oznámení ve webové aplikaci (PushSubscription.toJSON()) */
   registerWebPush(sub: unknown, lang: string, prefs: { coach: boolean; messages: boolean }): Promise<void>;
@@ -214,4 +227,9 @@ export interface Backend {
 
   // ČSV
   fetchFeed(kind: 'calendar' | 'news'): Promise<FeedItem[]>;
+}
+
+export interface TypingChannel {
+  send(typing: boolean): void;
+  close(): void;
 }

@@ -54,6 +54,8 @@ export interface Profile {
   bodyweight: number | null;
   /** Hmotnost (a Sinclair) vidí i ostatní – výchozí ne */
   showBodyweight: boolean;
+  /** přátelé vidí, kdy byl naposledy v aplikaci */
+  showActivity?: boolean;
   isPublic: boolean;
   /** jen vlastní profil: nezletilý (do 18 let) */
   isMinor?: boolean;
