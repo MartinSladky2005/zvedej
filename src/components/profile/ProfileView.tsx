@@ -32,7 +32,7 @@ export function ProfileView({ profile, own, onRefresh }: { profile: Profile; own
     profile.weightCategory ? formatCategory(profile.weightCategory) : null,
   ]
     .filter(Boolean)
-    .join(' · ');
+    .join(' / ');
   const incomplete = own && (!profile.clubId || !profile.weightCategory || !profile.prSnatch);
 
   const load = useCallback(async () => {
