@@ -66,7 +66,8 @@ const PRIVACY: Record<Lang, LegalSection[]> = {
       p: [
         'Aplikaci mohou používat osoby od 13 let. Samostatně mohou souhlas se zpracováním údajů dát osoby od 15 let v Česku (zákon č. 110/2019 Sb., § 7) a od 16 let na Slovensku a v ostatních zemích (čl. 8 GDPR).',
         'Mladší uživatelé (13 až 14, resp. 15 let) mohou do potvrzení souhlasu zákonného zástupce používat jen tréninkový deník. Rodiči pošleme odkaz, kde si přečte, co aplikace dělá, a souhlas potvrdí svým jménem, e-mailem a prohlášením, že je zákonným zástupcem. Tyto údaje a čas souhlasu uchováváme jako doklad. Souhlas lze kdykoli odvolat e-mailem.',
-        'Nezletilí (do 18 let) mají profil ve výchozím stavu skrytý ve vyhledávání a psát jim mohou jen přátelé a vlastní trenér. Trenér z jiného klubu se k nezletilému nepřipojí. Nezletilým nezobrazujeme reklamu ani je neprofilujeme.',
+        'Kdo uvidí váš profil: skrytý (neveřejný) profil vidí jen vaši přátelé a ti, kdo vám poslali žádost o přátelství, váš trenér nebo svěřenci, lidé, se kterými si píšete, a správci aplikace. Veřejný profil, profil trenéra a autora videa ve výzvě vidí i ostatní registrovaní uživatelé. Hosté bez účtu nevidí profil nezletilého nikdy.',
+        'Nezletilí (do 18 let) mají profil ve výchozím stavu skrytý a psát jim mohou jen přátelé a vlastní trenér. Trenér z jiného klubu se k nezletilému nepřipojí. Nezletilým nezobrazujeme reklamu ani je neprofilujeme.',
         'Pokud zjistíme, že účet patří osobě mladší 13 let nebo že souhlas rodiče chybí, účet omezíme nebo smažeme.',
       ],
     },
@@ -155,7 +156,8 @@ const PRIVACY: Record<Lang, LegalSection[]> = {
       p: [
         'Aplikáciu môžu používať osoby od 13 rokov. Samostatne môžu súhlas so spracúvaním údajov dať osoby od 16 rokov na Slovensku a v ostatných krajinách (čl. 8 GDPR) a od 15 rokov v Česku.',
         'Mladší používatelia môžu do potvrdenia súhlasu zákonného zástupcu používať len tréningový denník. Rodičovi pošleme odkaz, kde súhlas potvrdí svojím menom, e-mailom a vyhlásením, že je zákonným zástupcom. Tieto údaje a čas súhlasu uchovávame ako doklad. Súhlas možno kedykoľvek odvolať e-mailom.',
-        'Neplnoletí (do 18 rokov) majú profil predvolene skrytý vo vyhľadávaní a písať im môžu len priatelia a vlastný tréner. Neplnoletým nezobrazujeme reklamu ani ich neprofilujeme.',
+        'Kto uvidí váš profil: skrytý (neverejný) profil vidia len vaši priatelia a tí, ktorí vám poslali žiadosť o priateľstvo, váš tréner alebo zverenci, ľudia, s ktorými si píšete, a správcovia aplikácie. Verejný profil, profil trénera a autora videa vo výzve vidia aj ostatní registrovaní používatelia. Hostia bez účtu nevidia profil neplnoletého nikdy.',
+        'Neplnoletí (do 18 rokov) majú profil predvolene skrytý a písať im môžu len priatelia a vlastný tréner. Neplnoletým nezobrazujeme reklamu ani ich neprofilujeme.',
       ],
     },
     {
@@ -236,7 +238,8 @@ const PRIVACY: Record<Lang, LegalSection[]> = {
       p: [
         'The app is for people aged 13 and over. People can give consent on their own from 15 in Czechia (Act No. 110/2019, s. 7) and from 16 in Slovakia and other countries (Art. 8 GDPR).',
         'Younger users can only use the training log until a parent or legal guardian confirms consent via a link, with their name, e-mail and a declaration that they are the legal guardian. We keep these details and the time of consent as proof. Consent can be withdrawn at any time by e-mail.',
-        'Minors (under 18) have their profile hidden from search by default and can only be messaged by friends and their own coach. We show no advertising to minors and do not profile them.',
+        'Who sees your profile: a hidden (non-public) profile is visible only to your friends and people who sent you a friend request, your coach or athletes, people you message with, and the app administrators. A public profile, a coach profile and the profile of a challenge video author are also visible to other registered users. Guests without an account never see a minor\'s profile.',
+        'Minors (under 18) have their profile hidden by default and can only be messaged by friends and their own coach. We show no advertising to minors and do not profile them.',
       ],
     },
     {
