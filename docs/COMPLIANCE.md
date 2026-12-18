@@ -39,7 +39,7 @@ Stav k 10. 12. 2026. Nejde o právní radu – před spuštěním pro veřejnost
 1. **Doplnit provozovatele** v `src/data/legal.ts` (`OPERATOR`): jméno / název, adresa, IČO, kontaktní e-mail.
    Bez toho jsou dokumenty neplatné. ⚠️ Zvaž založení s. r. o. nebo spolku (omezí osobní odpovědnost).
 2. **Smlouvy o zpracování (DPA)** se zpracovateli – stačí odsouhlasit v jejich administraci:
-   - Supabase: Settings → Legal → Data Processing Addendum (region EU – Frankfurt),
+   - Supabase: Settings → Legal → Data Processing Addendum (region EU – Irsko, eu-west-1),
    - GitHub (Pages) a případně Cloudflare: jejich DPA platí automaticky v obchodních podmínkách,
    - e-mailová služba pro souhlas rodičů (např. Resend) – DPA a ověřená doména.
 3. **Záznamy o činnostech zpracování** (GDPR čl. 30) – jednoduchá tabulka: jaké údaje, proč, jak dlouho,

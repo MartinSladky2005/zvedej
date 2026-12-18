@@ -301,7 +301,7 @@ export function createSupabaseBackend(): Backend {
     async deleteAccount() {
       const me = await myId();
       if (me) {
-        for (const bucket of ['avatars', 'challenge-videos']) {
+        for (const bucket of ['avatars', 'challenge-videos', 'training-videos']) {
           const { data } = await sb.storage.from(bucket).list(me, { limit: 1000 });
           if (data?.length) await sb.storage.from(bucket).remove(data.map((f) => `${me}/${f.name}`));
         }

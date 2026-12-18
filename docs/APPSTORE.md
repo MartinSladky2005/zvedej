@@ -7,10 +7,10 @@ jako další lokalizace). Při změně názvu aplikace je potřeba upravit náze
 
 | Pole v App Store Connect | URL |
 | --- | --- |
-| Zásady ochrany osobních údajů (Privacy Policy URL) | https://zvedej-app.github.io/zvedej/legal/privacy |
-| Podpora (Support URL) | https://zvedej-app.github.io/zvedej/legal/contact |
-| Marketingová stránka (nepovinné) | https://zvedej-app.github.io/zvedej/ |
-| Podmínky použití (do popisu / EULA) | https://zvedej-app.github.io/zvedej/legal/terms |
+| Zásady ochrany osobních údajů (Privacy Policy URL) | https://martinsladky2005.github.io/zvedej/legal/privacy |
+| Podpora (Support URL) | https://martinsladky2005.github.io/zvedej/legal/contact |
+| Marketingová stránka (nepovinné) | https://martinsladky2005.github.io/zvedej/ |
+| Podmínky použití (do popisu / EULA) | https://martinsladky2005.github.io/zvedej/legal/terms |
 
 Google Play navíc chce odkaz na smazání účtu – stačí stránka kontaktu (smazání je i přímo v aplikaci: Nastavení → Smazat účet).
 

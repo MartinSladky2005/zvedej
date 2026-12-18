@@ -20,6 +20,7 @@ import {
   T,
 } from '../components/ui';
 import { api } from '../lib/api';
+import { isSafeWebUrl } from '../lib/safePath';
 import { confirm, notify, toast } from '../lib/dialog';
 import type { TKey } from '../lib/i18n';
 import type { ContentReport, ModerationAction, ModerationAppeal } from '../lib/types';
@@ -213,7 +214,7 @@ export default function ModerationScreen() {
                       </T>
                     </View>
                   ) : null}
-                  {r.videoUrl ? (
+                  {isSafeWebUrl(r.videoUrl) ? (
                     <Button
                       small
                       kind="ghost"
