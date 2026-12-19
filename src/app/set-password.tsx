@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { ScrollView } from 'react-native';
 import { Banner, Button, Field, Header, IconButton, Screen } from '../components/ui';
 import { api } from '../lib/api';
+import { PASSWORD_MIN } from '../lib/config';
 import { notify, toast } from '../lib/dialog';
 import { useSettings } from '../providers/SettingsProvider';
 
@@ -14,7 +15,7 @@ export default function SetPasswordScreen() {
   const [busy, setBusy] = useState(false);
 
   const save = async () => {
-    if (pw.length < 6) return notify(t('auth.invalid'));
+    if (pw.length < PASSWORD_MIN) return notify(t('auth.invalid', { n: PASSWORD_MIN }));
     if (pw !== pw2) return notify(t('guest.passwordMismatch'));
     setBusy(true);
     try {

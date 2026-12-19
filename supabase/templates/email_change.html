@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="cs">
+<body style="margin:0;padding:0;background:#f4f6f9;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1a1a1a">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f6f9;padding:24px 12px">
+    <tr><td align="center">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:14px;overflow:hidden">
+        <tr><td style="height:6px;background:#11457E"></td></tr>
+        <tr><td style="padding:28px 28px 8px">
+          <div style="font-size:22px;font-weight:800;color:#11457E">Zvedej<span style="color:#D7141A">!</span></div>
+          <h1 style="font-size:20px;margin:18px 0 8px">Potvrď nový e-mail</h1>
+          <p style="font-size:15px;line-height:1.5;margin:0 0 22px">Požádal(a) jsi o změnu e-mailu u účtu v aplikaci Zvedej! na adresu {{ .NewEmail }}. Změnu potvrdíš klepnutím na tlačítko níže.</p>
+          <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#11457E;color:#ffffff;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:10px">Potvrdit změnu</a>
+          <p style="font-size:13px;line-height:1.5;color:#666;margin:22px 0 0">Pokud tlačítko nefunguje, zkopíruj tento odkaz do prohlížeče:<br><span style="word-break:break-all">{{ .ConfirmationURL }}</span></p>
+          <p style="font-size:13px;line-height:1.5;color:#666;margin:14px 0 24px">Pokud jsi o změnu nežádal(a), e-mail ignoruj a změň si heslo.</p>
+        </td></tr>
+        <tr><td style="padding:14px 28px;background:#fafafa;font-size:12px;color:#888">Tento e-mail ti poslala aplikace Zvedej! Neodpovídej na něj.</td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

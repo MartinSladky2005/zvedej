@@ -7,6 +7,7 @@ import { ParentNote } from '../components/ParentNote';
 import { LEGAL_UPDATED } from '../data/legal';
 import type { Country } from '../lib/types';
 import { api } from '../lib/api';
+import { PASSWORD_MIN } from '../lib/config';
 import { ageOn, MIN_AGE, parseBirthDate } from '../lib/age';
 import { notify } from '../lib/dialog';
 import { useAuth } from '../providers/AuthProvider';
@@ -32,7 +33,7 @@ export default function AccountScreen() {
     if (!firstName.trim() || !lastName.trim()) return notify(t('auth.nameRequired'));
     if (!birthDate) return notify(t('auth.birthInvalid'));
     if (ageOn(birthDate, new Date()) < MIN_AGE) return notify(t('auth.underAge'));
-    if (!email.includes('@')) return notify(t('auth.invalid'));
+    if (!email.includes('@')) return notify(t('auth.invalid', { n: PASSWORD_MIN }));
     if (!consent) return notify(t('auth.consentRequired'));
     setBusy(true);
     try {

@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { Banner, Button, Field, Row, Segmented, T } from '../components/ui';
 import { api } from '../lib/api';
+import { PASSWORD_MIN } from '../lib/config';
 import { LANG_LABELS, type Lang } from '../lib/i18n';
 import { radius, rounded } from '../lib/theme';
 import { useBottomInset, useTopInset } from '../lib/insets';
@@ -72,7 +73,8 @@ export default function AuthScreen() {
   };
 
   const submit = async () => {
-    if (!email.includes('@') || password.length < 6) return notify(t('auth.invalid'));
+    if (!email.includes('@') || password.length < (mode === 'login' ? 6 : PASSWORD_MIN))
+      return notify(t('auth.invalid', { n: mode === 'login' ? 6 : PASSWORD_MIN }));
     if (needCaptcha()) return;
     setBusy(true);
     setMsg(null);
@@ -410,7 +412,7 @@ export default function AuthScreen() {
               small
               title={t('auth.forgot')}
               onPress={async () => {
-                if (!email.includes('@')) return notify(t('auth.invalid'));
+                if (!email.includes('@')) return notify(t('auth.invalid', { n: PASSWORD_MIN }));
                 if (needCaptcha()) return;
                 try {
                   await api.resetPassword(email, captcha);

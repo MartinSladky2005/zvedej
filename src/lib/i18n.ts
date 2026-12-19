@@ -51,7 +51,7 @@ const cs = {
   'auth.resetSent': 'Poslali jsme ti e-mail pro obnovení hesla.',
   'auth.checkEmail': 'Zkontroluj e-mail a potvrď registraci.',
   'auth.demo': 'Vyzkoušet bez účtu (demo)',
-  'auth.invalid': 'Vyplň e-mail a heslo (min. 6 znaků).',
+  'auth.invalid': 'Vyplň e-mail a heslo (min. {n} znaků).',
   'auth.terms': 'Registrací souhlasíš s pravidly aplikace a zpracováním údajů.',
 
   // ČSV
@@ -1168,7 +1168,7 @@ const en: Dict = {
   'auth.resetSent': 'We sent you a password reset e-mail.',
   'auth.checkEmail': 'Check your e-mail to confirm your registration.',
   'auth.demo': 'Try without an account (demo)',
-  'auth.invalid': 'Enter e-mail and password (min. 6 characters).',
+  'auth.invalid': 'Enter e-mail and password (min. {n} characters).',
   'auth.terms': 'By signing up you agree to the app rules and data processing.',
   'csv.calendar': 'Competition calendar',
   'csv.news': 'News',
@@ -2273,7 +2273,7 @@ const sk: Dict = {
   'auth.resetSent': 'Poslali sme ti e-mail na obnovenie hesla.',
   'auth.checkEmail': 'Skontroluj e-mail a potvrď registráciu.',
   'auth.demo': 'Vyskúšať bez účtu (demo)',
-  'auth.invalid': 'Vyplň e-mail a heslo (min. 6 znakov).',
+  'auth.invalid': 'Vyplň e-mail a heslo (min. {n} znakov).',
   'auth.terms': 'Registráciou súhlasíš s pravidlami aplikácie a spracovaním údajov.',
   'csv.calendar': 'Kalendár pretekov',
   'csv.news': 'Novinky',

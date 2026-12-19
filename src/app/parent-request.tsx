@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { Platform, ScrollView, Share, View } from 'react-native';
 import { Banner, Button, Card, Field, Header, IconButton, Row, Screen, T } from '../components/ui';
 import { api } from '../lib/api';
+import { PASSWORD_MIN } from '../lib/config';
 import { notify, toast } from '../lib/dialog';
 import { useAuth } from '../providers/AuthProvider';
 import { useSettings } from '../providers/SettingsProvider';
@@ -18,7 +19,7 @@ export default function ParentRequestScreen() {
   const [result, setResult] = useState<{ link: string; emailed: boolean } | null>(null);
 
   const send = async () => {
-    if (!email.includes('@')) return notify(t('auth.invalid'));
+    if (!email.includes('@')) return notify(t('auth.invalid', { n: PASSWORD_MIN }));
     setBusy(true);
     try {
       setResult(await api.requestParentConsent(email));

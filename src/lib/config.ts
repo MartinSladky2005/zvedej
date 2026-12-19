@@ -32,3 +32,6 @@ export const FEEDBACK_EMAIL = process.env.EXPO_PUBLIC_FEEDBACK_EMAIL ?? '';
  * Bez klíče se CAPTCHA nezobrazuje (vývoj, demo). Klíč patří i do Supabase → Authentication → Bot protection.
  */
 export const TURNSTILE_SITE_KEY = process.env.EXPO_PUBLIC_TURNSTILE_SITE_KEY ?? '';
+
+/** Minimální délka nového hesla (stejně nastavit v Supabase → Authentication → Password). Přihlášení starším kratším heslem funguje dál. */
+export const PASSWORD_MIN = 8;
