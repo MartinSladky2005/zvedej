@@ -69,9 +69,6 @@ export interface Profile {
   isCoach?: boolean;
   /** Správce: vidí přehled nahlášení */
   isAdmin?: boolean;
-  /** Účet zablokovaný moderátorem (nemůže psát ani nahrávat) */
-  bannedAt?: string | null;
-  banReason?: string | null;
   createdAt: string;
 }
 

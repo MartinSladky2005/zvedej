@@ -11,6 +11,13 @@ export function isSafeWebUrl(url: unknown): url is string {
   }
 }
 
+/** Odkaz mailto: jen pro obyčejnou e-mailovou adresu – cizí text nesmí přidat ?bcc=, &body= apod. (audit I-03). */
+export function safeMailto(email: unknown, subject: string): string | null {
+  if (typeof email !== 'string' || email.length > 254) return null;
+  if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(email)) return null;
+  return `mailto:${email}?subject=${encodeURIComponent(subject)}`;
+}
+
 /** Je to vnitřní cesta aplikace? Žádné cizí adresy, schémata (javascript:, https:) ani „//host“. */
 export function isSafeAppPath(url: unknown): url is string {
   if (typeof url !== 'string' || url.length > 300) return false;

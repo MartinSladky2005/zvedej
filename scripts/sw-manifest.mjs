@@ -17,7 +17,7 @@ walk(dist);
 
 // předem: kód aplikace, styly, písma a zvuky; obrázky (loga klubů…) se uloží až při zobrazení
 const pre = files.filter(
-  (f) => f.startsWith('_expo/static/') || /\.(ttf|otf|woff2?|mp3|wav|m4a)$/i.test(f) || /^(logo192|logo512|apple-touch-icon)\.png$|^manifest\.json$/.test(f),
+  (f) => f.startsWith('_expo/static/') || /\.(ttf|otf|woff2?|mp3|wav|m4a)$/i.test(f) || /^(logo192|logo512|apple-touch-icon)\.png$|^manifest\.json$|^pwa-[a-z]+\.js$/.test(f),
 );
 const hash = createHash('sha1');
 for (const f of pre) hash.update(f + statSync(join(dist, f)).size);

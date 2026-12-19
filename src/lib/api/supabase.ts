@@ -30,6 +30,9 @@ import { fetchFeedCached } from './feeds';
 type Row = Record<string, any>;
 
 const AUTHOR_COLS = 'id, first_name, last_name, avatar_url, club_id';
+// is_admin, banned_at a ban_reason databáze ostatním nevydá (audit N-03) – vybíráme proto sloupce výslovně
+const PROFILE_COLS =
+  'id, first_name, last_name, avatar_url, motto, club_id, gender, birth_year, age_group, weight_category, pr_snatch, pr_clean_jerk, bodyweight, show_bodyweight, show_activity, is_public, is_coach, created_at';
 
 function mapProfile(r: Row): Profile {
   return {
@@ -49,10 +52,8 @@ function mapProfile(r: Row): Profile {
     showBodyweight: !!r.show_bodyweight,
     showActivity: r.show_activity ?? true,
     isPublic: r.is_public ?? true,
-    isAdmin: !!r.is_admin,
+    isAdmin: false,
     isCoach: !!r.is_coach,
-    bannedAt: r.banned_at ?? null,
-    banReason: r.ban_reason ?? null,
     createdAt: r.created_at,
   };
 }
@@ -313,12 +314,14 @@ export function createSupabaseBackend(): Backend {
     },
 
     async getProfile(id) {
-      const { data, error } = await sb.from('profiles').select('*').eq('id', id).maybeSingle();
+      const { data, error } = await sb.from('profiles').select(PROFILE_COLS).eq('id', id).maybeSingle();
       if (error) throw error;
       if (!data) return null;
       const p = mapProfile(data);
       // vlastní hmotnost a soukromé údaje (věk, souhlas rodiče, verze podmínek) jsou v soukromé tabulce
       if (id === (await myId())) {
+        const { data: admin } = await sb.rpc('is_admin');
+        p.isAdmin = admin === true;
         const { data: priv } = await sb.from('profile_private').select('*').eq('user_id', id).maybeSingle();
         p.bodyweight = priv?.bodyweight === null || priv?.bodyweight === undefined ? null : Number(priv.bodyweight);
         if (priv) {
@@ -504,7 +507,7 @@ export function createSupabaseBackend(): Backend {
       if (error) throw error;
       const rows = (data ?? []) as Row[];
       const ids = Array.from(new Set(rows.flatMap((r) => [r.requester_id, r.addressee_id]).filter((id: string) => id !== me)));
-      const { data: ps } = ids.length ? await sb.from('profiles').select('*').in('id', ids) : { data: [] as Row[] };
+      const { data: ps } = ids.length ? await sb.from('profiles').select(PROFILE_COLS).in('id', ids) : { data: [] as Row[] };
       const byId = new Map((ps ?? []).map((p: Row) => [p.id as string, mapProfile(p)]));
       const out: FriendsOverview = { friends: [], incoming: [], outgoing: [] };
       for (const r of rows) {
@@ -571,7 +574,7 @@ export function createSupabaseBackend(): Backend {
       }
       const ids = [...byUser.keys()];
       if (!ids.length) return [];
-      const [{ data: ps }, overview] = await Promise.all([sb.from('profiles').select('*').in('id', ids), this.friendsOverview()]);
+      const [{ data: ps }, overview] = await Promise.all([sb.from('profiles').select(PROFILE_COLS).in('id', ids), this.friendsOverview()]);
       const friendIds = new Set(overview.friends.map((f) => f.id));
       return (ps ?? [])
         .map((p: Row) => {
@@ -718,7 +721,7 @@ export function createSupabaseBackend(): Backend {
       if (error) throw error;
       const ids = (data ?? []).map((r: Row) => r.blocked_id as string);
       if (!ids.length) return [];
-      const { data: ps } = await sb.from('profiles').select('*').in('id', ids);
+      const { data: ps } = await sb.from('profiles').select(PROFILE_COLS).in('id', ids);
       return (ps ?? []).map(mapProfile);
     },
     async isBlockedByMe(userId) {
@@ -963,7 +966,7 @@ export function createSupabaseBackend(): Backend {
       if (error) throw error;
     },
     async getCoach(coachId) {
-      const { data } = await sb.from('profiles').select('*').eq('id', coachId).maybeSingle();
+      const { data } = await sb.from('profiles').select(PROFILE_COLS).eq('id', coachId).maybeSingle();
       return data && data.is_coach ? mapProfile(data) : null;
     },
     async myAssignedPlans() {

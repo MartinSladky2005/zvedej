@@ -20,7 +20,7 @@ import {
   T,
 } from '../components/ui';
 import { api } from '../lib/api';
-import { isSafeWebUrl } from '../lib/safePath';
+import { isSafeWebUrl, safeMailto } from '../lib/safePath';
 import { confirm, notify, toast } from '../lib/dialog';
 import type { TKey } from '../lib/i18n';
 import type { ContentReport, ModerationAction, ModerationAppeal } from '../lib/types';
@@ -156,15 +156,16 @@ export default function ModerationScreen() {
                       <T v="small" muted>
                         {t('mod.notifier')}: {[r.notifierName, r.notifierEmail].filter(Boolean).join(' · ') || t('dsa.anonymous')}
                       </T>
-                      {r.notifierEmail ? (
+                      {safeMailto(r.notifierEmail, t('mod.replySubject')) ? (
                         <Button
                           small
                           kind="ghost"
                           icon="mail-outline"
                           title={t('mod.replyNotifier')}
-                          onPress={() =>
-                            Linking.openURL(`mailto:${r.notifierEmail}?subject=${encodeURIComponent(t('mod.replySubject'))}`)
-                          }
+                          onPress={() => {
+                            const href = safeMailto(r.notifierEmail, t('mod.replySubject'));
+                            if (href) Linking.openURL(href);
+                          }}
                           style={{ alignSelf: 'flex-start' }}
                         />
                       ) : null}
