@@ -179,7 +179,7 @@ async function readAsArrayBuffer(uri: string) {
 }
 
 function extFromMime(mime: string, fallback: string) {
-  const m = mime.split('/')[1];
+  const m = mime.split(';')[0].trim().split('/')[1];
   if (!m) return fallback;
   if (m === 'quicktime') return 'mov';
   if (m === 'jpeg') return 'jpg';
@@ -768,7 +768,19 @@ export function createSupabaseBackend(): Backend {
     async listReports(status) {
       const { data, error } = await sb.rpc('admin_list_reports', { p_status: status === 'open' ? 'open' : null });
       if (error) throw error;
-      return (data ?? []).map(mapReport);
+      const reports = (data ?? []).map(mapReport);
+      // Skrytá videa leží v neveřejném bucketu moderated-videos – správce dostane dočasný odkaz (1 h).
+      const prefix = '/object/public/challenge-videos/';
+      const hidden = reports.filter((r: ContentReport) => r.videoHidden && r.videoUrl?.includes(prefix));
+      if (hidden.length) {
+        const paths = hidden.map((r: ContentReport) => decodeURIComponent(r.videoUrl!.split(prefix)[1]));
+        const { data: signed } = await sb.storage.from('moderated-videos').createSignedUrls(paths, 60 * 60);
+        hidden.forEach((r: ContentReport, i: number) => {
+          const url = signed?.[i]?.signedUrl;
+          if (url && !signed?.[i]?.error) r.videoUrl = url;
+        });
+      }
+      return reports;
     },
     async adminRemoveVideo(videoId, reason) {
       const { error } = await sb.rpc('admin_remove_video', { p_video: videoId, p_reason: reason });

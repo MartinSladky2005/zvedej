@@ -4,6 +4,7 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
 import { api } from '../../lib/api';
+import { canCompressVideo, compressVideo } from '../../lib/compressVideo';
 import { confirm, notify } from '../../lib/dialog';
 import { FONTS, radius, rounded } from '../../lib/theme';
 import type { TrainingVideo, WorkoutComment } from '../../lib/types';
@@ -60,10 +61,14 @@ export function LogFeedback({ athleteId, logId }: { athleteId: string; logId: st
     const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['videos'], videoMaxDuration: 60 });
     if (r.canceled || !r.assets?.[0]) return;
     const a = r.assets[0];
-    if (a.fileSize && a.fileSize > MAX_MB * 1024 * 1024) return notify(t('ch.tooBig', { mb: MAX_MB }));
+    const pickLimit = canCompressVideo() ? 4 * MAX_MB : MAX_MB; // na webu se větší video nejdřív zmenší
+    if (a.fileSize && a.fileSize > pickLimit * 1024 * 1024) return notify(t('ch.tooBig', { mb: MAX_MB }));
     setUploading(true);
     try {
-      const v = await api.uploadTrainingVideo(athleteId, logId, a.uri, a.mimeType ?? 'video/mp4');
+      const small = await compressVideo(a.uri, { originalSize: a.fileSize ?? null });
+      const size = small?.size ?? a.fileSize;
+      if (size && size > MAX_MB * 1024 * 1024) return notify(t('ch.tooBig', { mb: MAX_MB }));
+      const v = await api.uploadTrainingVideo(athleteId, logId, small?.uri ?? a.uri, small?.mimeType ?? a.mimeType ?? 'video/mp4');
       setVideos((l) => [...l, v]);
     } catch {
       notify(t('common.error'));

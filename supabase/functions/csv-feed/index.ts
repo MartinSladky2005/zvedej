@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
 
   const feed = new URL(req.url).searchParams.get('feed') ?? 'news';
-  const url = FEEDS[feed];
+  const url = Object.hasOwn(FEEDS, feed) ? FEEDS[feed] : undefined;
   if (!url) return new Response('Unknown feed', { status: 400, headers: cors });
 
   const hit = cache.get(feed);
@@ -53,7 +53,8 @@ Deno.serve(async (req) => {
       cache.set(feed, { at: Date.now(), body });
     } catch (e) {
       // když web ČSV neodpovídá, vrátíme poslední známou verzi
-      if (!body) return new Response(`Upstream error: ${e}`, { status: 502, headers: cors });
+      console.error('csv-feed upstream', feed, String(e));
+      if (!body) return new Response('Upstream error', { status: 502, headers: cors });
     }
   }
 
