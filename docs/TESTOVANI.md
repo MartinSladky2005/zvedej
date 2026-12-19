@@ -6,7 +6,7 @@ Návod pro testery. Každý scénář má kroky a co se má stát. Když se stan
 
 ## 0. Instalace na iPhone
 
-1. V **Safari** otevři odkaz na aplikaci (zatím https://martinsladky2005.github.io/zvedej/).
+1. V **Safari** otevři odkaz na aplikaci (zatím https://sladkymartin2005.github.io/zvedej/).
 2. Klepni na **Sdílet** (čtverec se šipkou) → **Přidat na plochu** → **Přidat**.
 3. Aplikaci spouštěj vždy z ikony na ploše, ne ze Safari (jinak nefungují upozornění).
 4. Po každé aktualizaci aplikaci úplně zavři (přejetím nahoru v přepínači aplikací) a znovu otevři.

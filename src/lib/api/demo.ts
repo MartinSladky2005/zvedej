@@ -1314,7 +1314,7 @@ export function createDemoBackend(): Backend {
       const base =
         typeof window !== 'undefined' && window.location
           ? window.location.origin + (window.location.pathname.startsWith('/zvedej') ? '/zvedej/' : '/')
-          : 'https://martinsladky2005.github.io/zvedej/';
+          : 'https://sladkymartin2005.github.io/zvedej/';
       return { link: `${base}parent/${token}`, emailed: false };
     },
     async parentConsentInfo(token) {

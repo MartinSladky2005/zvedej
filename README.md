@@ -120,7 +120,7 @@ v simulátoru nebo v prohlížeči (`w`).
    Pro webovou verzi na GitHub Pages patří obě hodnoty do *Settings → Secrets and variables → Actions*
    (workflow `deploy-web.yml` je při sestavení vloží do aplikace). Bez nich web běží v demo režimu.
 5. V *Authentication → URL Configuration* nastav **Site URL** a **Redirect URLs** na adresu webu
-   (`https://martinsladky2005.github.io/zvedej/`), jinak odkazy z potvrzovacích e-mailů nefungují.
+   (`https://sladkymartin2005.github.io/zvedej/`), jinak odkazy z potvrzovacích e-mailů nefungují.
 6. Témata výzvy přidávej do tabulky `monthly_challenges` (příklad v `supabase/seed.sql`). Uživatelům se zobrazí
    až 1. den daného měsíce.
 

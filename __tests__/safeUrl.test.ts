@@ -26,7 +26,7 @@ describe('isSafeAppPath', () => {
 
 describe('WEB_URL', () => {
   it('výchozí adresa je skutečný web aplikace (ne cizí doména)', () => {
-    if (!process.env.EXPO_PUBLIC_WEB_URL) expect(WEB_URL).toBe('https://martinsladky2005.github.io/zvedej/');
+    if (!process.env.EXPO_PUBLIC_WEB_URL) expect(WEB_URL).toBe('https://sladkymartin2005.github.io/zvedej/');
   });
 });
 

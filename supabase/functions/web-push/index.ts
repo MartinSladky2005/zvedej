@@ -9,7 +9,7 @@ import webpush from 'npm:web-push@3.6.7';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 let keys: { publicKey: string; privateKey: string } | null = null;
-const subject = Deno.env.get('VAPID_SUBJECT') ?? 'https://martinsladky2005.github.io/zvedej/';
+const subject = Deno.env.get('VAPID_SUBJECT') ?? 'https://sladkymartin2005.github.io/zvedej/';
 
 const sb = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', {
   auth: { persistSession: false },

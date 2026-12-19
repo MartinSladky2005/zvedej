@@ -43,7 +43,7 @@ Docs: https://docs.expo.dev/eas/index.md
 ## Projekt Zvedej – pravidla od majitele
 
 - **Komunikuj česky.** Odpovědi, popisy změn i texty v aplikaci (cs/sk/en překlady v `src/lib/i18n.ts`).
-- **Všechny změny commitni a pushni rovnou do `main`** (majitel to výslovně povolil). Push do main spustí `.github/workflows/deploy-web.yml`, který web nasadí na GitHub Pages: https://martinsladky2005.github.io/zvedej/. Nasazení ověříš tak, že `git log -1 --format=%s origin/gh-pages` obsahuje `Deploy <krátký sha>`.
+- **Všechny změny commitni a pushni rovnou do `main`** (majitel to výslovně povolil). Push do main spustí `.github/workflows/deploy-web.yml`, který web nasadí na GitHub Pages: https://sladkymartin2005.github.io/zvedej/. Nasazení ověříš tak, že `git log -1 --format=%s origin/gh-pages` obsahuje `Deploy <krátký sha>`.
 - **Nenavrhuj Figmu.** Návrhy vzhledu dělej jako HTML makety vyrenderované přes Playwright do PNG (ukládají se do `docs/navrhy/`) a pošli je jako obrázek.
 - **Majitel používá webovou verzi (PWA) přidanou na plochu iPhonu.** Vše musí fungovat v Safari na iOS. Po nasazení se změna projeví po zavření a znovuotevření aplikace.
 - Při návrzích vzhledu raději nabídni víc variant a nech majitele vybrat, než abys hádal. Aplikace je světlá (bílá) s barvami české vlajky (modrá `#11457E`, červená `#D7141A`).

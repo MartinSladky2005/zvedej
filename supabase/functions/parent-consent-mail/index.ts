@@ -4,7 +4,7 @@
 // Proměnné (Project Settings → Edge Functions → Secrets):
 //   RESEND_API_KEY  – klíč služby Resend (https://resend.com), případně jiné e-mailové služby
 //   MAIL_FROM       – odesílatel, např. "Zvedej <noreply@vase-domena.cz>" (ověřená doména)
-//   APP_URL         – adresa webové aplikace, např. https://martinsladky2005.github.io/zvedej/
+//   APP_URL         – adresa webové aplikace, např. https://sladkymartin2005.github.io/zvedej/
 // SUPABASE_URL a SUPABASE_SERVICE_ROLE_KEY dodává Supabase automaticky.
 // Bez RESEND_API_KEY funkce vrátí { sent: false } a aplikace nabídne odkaz ke sdílení.
 
@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
 
   const key = Deno.env.get('RESEND_API_KEY');
   const from = Deno.env.get('MAIL_FROM');
-  const appUrl = (Deno.env.get('APP_URL') ?? 'https://martinsladky2005.github.io/zvedej/').replace(/\/?$/, '/');
+  const appUrl = (Deno.env.get('APP_URL') ?? 'https://sladkymartin2005.github.io/zvedej/').replace(/\/?$/, '/');
   if (!key || !from) return json({ sent: false, reason: 'no_mail_provider' });
 
   // adresu rodiče a jméno dítěte čteme z databáze (ne od klienta) – nelze zneužít k rozesílání

@@ -18,7 +18,7 @@ Co aplikace řeší sama a co je potřeba zapnout v Supabase a Cloudflare po zal
 ## Zapnout po založení projektu
 
 ### 1. CAPTCHA (Cloudflare Turnstile)
-1. dash.cloudflare.com → Turnstile → Add widget. Hostname: `martinsladky2005.github.io` (a vlastní doména, pokud bude). Režim: Managed.
+1. dash.cloudflare.com → Turnstile → Add widget. Hostname: `sladkymartin2005.github.io` (a vlastní doména, pokud bude). Režim: Managed.
 2. Do EAS / `.env` přidej `EXPO_PUBLIC_TURNSTILE_SITE_KEY=<site key>`.
 3. Supabase → Authentication → Attack Protection → Enable Captcha protection → Turnstile → vlož **secret key**.
 4. Supabase → Edge Functions: nasaď `submit-report` a nastav secret `TURNSTILE_SECRET=<secret key>`.
